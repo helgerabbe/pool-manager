@@ -137,7 +137,7 @@ ${editorVorlagenText()}`,
     response_json_schema: editorSchema,
   });
   const vorlage = BEFUELLBAR.includes(r.vorlage) ? r.vorlage : 'fokus';
-  return { ...folie, ...r, vorlage, folientyp: FOLIEN_VORLAGEN[vorlage]?.folientyp || folie.folientyp, id: folie.id, verbund: folie.verbund, status: 'fertig' };
+  return { ...folie, ...r, vorlage, standard: undefined, folientyp: FOLIEN_VORLAGEN[vorlage]?.folientyp || folie.folientyp, id: folie.id, verbund: folie.verbund, status: 'fertig' };
 }
 
 /** Eine neue Folie nach Wunsch. editor = true: nur Vorlagen, die den Inhalt anzeigen (Seiteneditor). */
