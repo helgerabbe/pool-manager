@@ -1,47 +1,77 @@
 import React from 'react';
-import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { DragDropContext, Draggable } from '@hello-pangea/dnd';
+import { Plus } from 'lucide-react';
 import BausteinZeile from './BausteinZeile';
-import PhasenKopf from './PhasenKopf';
-import { folieVerschieben } from '@/lib/stundenbaukasten';
+import PhasenContainer from './PhasenContainer';
+import { folieVerschieben, methodenFarben, neuePhase } from '@/lib/stundenbaukasten';
 
-/** Vertikaler Stundenablauf in optionalen Phasen; Reihenfolge per Ziehen. */
-export default function AblaufZeitleiste({ bausteine, kopf, onReihenfolge, onOeffnen, onEntfernen, onFolieHinzu, onFolien, onBearbeiten, onPhase, onTitel }) {
+/**
+ * Arbeitsfläche (2026-12-09): Phasen-Container untereinander, darin die Bausteine.
+ * Bausteine lassen sich innerhalb und zwischen Phasen ziehen; Phasen sind benennbar,
+ * verschiebbar und dürfen leer sein. Änderungen gehen als Patch { bausteine | phasenfolge } hinaus.
+ */
+export default function AblaufZeitleiste({ phasenfolge, bausteine, kopf, onPatch, onLeerHinzu, onOeffnen, onEntfernen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onTyp }) {
+  const farben = methodenFarben(bausteine);
+  const inPhase = (pid) => bausteine.filter((b) => b.phase_id === pid);
+  const nr = {};
+  bausteine.forEach((b, i) => { nr[b.id] = i + 1; });
+
   const ende = ({ source, destination, type }) => {
-    if (!destination || destination.index === source.index) return;
+    if (!destination) return;
     if (type === 'folie') {
-      if (destination.droppableId !== source.droppableId) return;
+      if (destination.droppableId !== source.droppableId || destination.index === source.index) return;
       const b = bausteine.find((x) => `folien:${x.id}` === source.droppableId);
       onFolien(b, folieVerschieben(b.folien, source.index, destination.index));
       return;
     }
-    const l = [...bausteine]; const [x] = l.splice(source.index, 1); l.splice(destination.index, 0, x);
-    onReihenfolge(l);
+    const von = source.droppableId.slice(6);
+    const nach = destination.droppableId.slice(6);
+    if (von === nach && source.index === destination.index) return;
+    const listen = Object.fromEntries(phasenfolge.map((p) => [p.id, inPhase(p.id)]));
+    const [x] = listen[von].splice(source.index, 1);
+    listen[nach].splice(destination.index, 0, { ...x, phase_id: nach });
+    onPatch({ bausteine: phasenfolge.flatMap((p) => listen[p.id]) });
   };
-  if (!bausteine.length) return (
-    <div className="rounded-2xl border-2 border-dashed p-12 text-center text-sm text-muted-foreground">
-      Leg einfach los: rechts einen leeren Block anlegen, eine Methode wählen oder eine Folie hineinziehen.
-    </div>
-  );
+
+  const setzePhasen = (liste) => onPatch({ phasenfolge: liste });
+  const tauschen = (i, j) => { const l = [...phasenfolge]; [l[i], l[j]] = [l[j], l[i]]; setzePhasen(l); };
+  const aufloesen = (i) => {
+    const p = phasenfolge[i];
+    const drin = inPhase(p.id);
+    if (drin.length && !window.confirm(`Phase „${p.name || `Phase ${i + 1}`}“ auflösen? Ihre ${drin.length} Baustein(e) rücken in die benachbarte Phase.`)) return;
+    const ziel = phasenfolge[i - 1] || phasenfolge[i + 1];
+    onPatch({ phasenfolge: phasenfolge.filter((x) => x.id !== p.id), bausteine: bausteine.map((b) => (b.phase_id === p.id ? { ...b, phase_id: ziel.id } : b)) });
+  };
+  const phaseEinfuegen = (i) => { const l = [...phasenfolge]; l.splice(i + 1, 0, neuePhase('')); setzePhasen(l); };
+
   return (
     <DragDropContext onDragEnd={ende}>
-      <Droppable droppableId="ablauf">
-        {(p) => (
-          <div ref={p.innerRef} {...p.droppableProps} className="space-y-3">
-            {bausteine.map((b, i) => (
-              <Draggable key={b.id} draggableId={b.id} index={i}>
-                {(d) => (
-                  <div ref={d.innerRef} {...d.draggableProps} className="space-y-2">
-                    <PhasenKopf phase={b.phase} neu={!!b.phase} onPhase={(ph) => onPhase(b, ph)} />
-                    <BausteinZeile b={b} nr={i + 1} kopf={kopf} griff={d.dragHandleProps} onOeffnen={(n) => onOeffnen(b.id, n)} onEntfernen={() => onEntfernen(b.id)}
-                      onFolieHinzu={(f) => onFolieHinzu(b, f)} onFolien={(l) => onFolien(b, l)} onBearbeiten={(n) => onBearbeiten(b, n)} onTitel={(titel) => onTitel(b, titel)} onZeit={(z) => onTitel(b, null, z)} />
-                  </div>
-                )}
-              </Draggable>
-            ))}
-            {p.placeholder}
-          </div>
-        )}
-      </Droppable>
+      <div className="space-y-1">
+        {phasenfolge.map((p, i) => (
+          <React.Fragment key={p.id}>
+            <PhasenContainer phase={p} nr={i + 1} anzahl={phasenfolge.length} bausteine={inPhase(p.id)}
+              onName={(name) => setzePhasen(phasenfolge.map((x) => (x.id === p.id ? { ...x, name } : x)))}
+              onHoch={() => tauschen(i, i - 1)} onRunter={() => tauschen(i, i + 1)} onEntfernen={() => aufloesen(i)}
+              onLeerHinzu={() => onLeerHinzu(p.id)}>
+              {inPhase(p.id).map((b, j) => (
+                <Draggable key={b.id} draggableId={b.id} index={j}>
+                  {(d) => (
+                    <div ref={d.innerRef} {...d.draggableProps}>
+                      <BausteinZeile b={b} nr={nr[b.id]} kopf={kopf} griff={d.dragHandleProps} farbe={farben[b.id]}
+                        onOeffnen={(n) => onOeffnen(b.id, n)} onEntfernen={() => onEntfernen(b.id)}
+                        onFolieHinzu={(f) => onFolieHinzu(b, f)} onFolien={(l) => onFolien(b, l)} onBearbeiten={(n) => onBearbeiten(b, n)}
+                        onTitel={(titel) => onTitel(b, titel)} onZeit={(z) => onTitel(b, null, z)} onTyp={(typ) => onTyp(b, typ)} />
+                    </div>
+                  )}
+                </Draggable>
+              ))}
+            </PhasenContainer>
+            <button onClick={() => phaseEinfuegen(i)} className="group flex w-full items-center gap-2 py-1 text-[11px] text-transparent hover:text-muted-foreground">
+              <span className="h-px flex-1 group-hover:bg-border" /><Plus className="h-3 w-3" /> Phase hier einfügen<span className="h-px flex-1 group-hover:bg-border" />
+            </button>
+          </React.Fragment>
+        ))}
+      </div>
     </DragDropContext>
   );
 }
