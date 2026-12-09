@@ -3,13 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, Pencil, Layers, ListTree } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SchnellAnlegenDialog from './SchnellAnlegenDialog';
-import AnlegenMitWizardDialog from './AnlegenMitWizardDialog';
 import FachStundenListe from './FachStundenListe';
 import FachBloeckeListe from './FachBloeckeListe';
 import FachEinheitLoeschenButton from './FachEinheitLoeschenButton';
 import StrukturStatusButton from './StrukturStatusButton';
 import EinheitProfilButton from './EinheitProfilButton';
-import StundeAusVerlaufButton from './StundeAusVerlaufButton';
 import AusBibliothekButton from '@/components/bibliothek/AusBibliothekButton';
 import {
   useStundeAnlegen, useUebungsblockAnlegen, useUnterrichtseinheitUmbenennen,
@@ -25,7 +23,6 @@ import {
  * Lernszenarios (Dashboards, Freigabe, Moodle-Kurs) — sie ist reine Ordnung.
  */
 export default function FachEinheitKarte({ unterrichtseinheit, stunden = [], bloecke = [], besitzerEmail, lerngruppenProfil }) {
-  const [stundeOffen, setStundeOffen] = useState(false);
   const [blockOffen, setBlockOffen] = useState(false);
   const [umbenennenOffen, setUmbenennenOffen] = useState(false);
   const navigate = useNavigate();
@@ -66,7 +63,6 @@ export default function FachEinheitKarte({ unterrichtseinheit, stunden = [], blo
           </Button>
           <EinheitProfilButton unterrichtseinheit={unterrichtseinheit} lerngruppenProfil={lerngruppenProfil} />
           <StrukturStatusButton unterrichtseinheitId={unterrichtseinheit.id} />
-          <StundeAusVerlaufButton unterrichtseinheitId={unterrichtseinheit.id} />
           <AusBibliothekButton unterrichtseinheit={unterrichtseinheit} besitzerEmail={besitzerEmail} />
           <Button size="sm" variant="outline" onClick={() => setBlockOffen(true)} className="gap-2 border-bundle-border bg-bundle-soft text-bundle hover:bg-bundle-soft/70 hover:text-bundle">
             <Plus className="w-4 h-4" /> Neue selbstständige Übung
@@ -88,24 +84,8 @@ export default function FachEinheitKarte({ unterrichtseinheit, stunden = [], blo
         <FachBloeckeListe bloecke={bloecke} unterrichtseinheit={unterrichtseinheit} />
       </div>
 
-      <AnlegenMitWizardDialog
-        open={stundeOffen}
-        onOpenChange={setStundeOffen}
-        titel={`Neue Stunde in „${unterrichtseinheit.titel}"`}
-        label="Arbeitstitel der Stunde *"
-        platzhalter="z. B. Einstieg Groß- und Kleinschreibung"
-        hinweis="Fach, Jahrgang und Unterrichtseinheit stehen schon fest."
-        wizardText="Mit KI-Generator planen"
-        selbstText="Phasen selbst anlegen"
-        laeuft={stundeAnlegen.isPending}
-        onSubmit={(name, weg, reset) => stundeAnlegen.mutate(name, {
-          onSuccess: (stunde) => {
-            reset();
-            setStundeOffen(false);
-            navigate(`/unterrichtsstunde/${stunde.id}${weg === 'selbst' ? '?tab=regieblatt' : ''}`);
-          },
-        })}
-      />
+      {/* 2026-12-09: Stunden entstehen nur noch im Stundenbaukasten. Regieblatt (KI-Generator),
+          Stundenplaner-Prototyp und alter Player sind hier ausgeblendet; ihre Routen bleiben bestehen. */}
 
       {/* Übungsblock: bewusst OHNE KI-Assistenten. Die Lehrkraft weiß beim
           Anlegen meist schon, welche Übung sie will — die Assistenten
