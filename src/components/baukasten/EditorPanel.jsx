@@ -45,11 +45,17 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
   const i = Math.min(nr, Math.max(folien.length - 1, 0));
   const folie = folien[i];
   const gespraech = b.gespraech || [];
-  const ende = React.useRef(null);
+  const scroller = React.useRef(null);
+  const anzahl = React.useRef(gespraech.length);
 
   React.useEffect(() => { setNr(startFolie); }, [b.id, startFolie]);
   React.useEffect(() => { setModus((b.folien || []).length ? 'aendern' : 'neu'); setFragen(null); setFein(false); }, [b.id]);
-  React.useEffect(() => { ende.current?.scrollIntoView({ block: 'nearest' }); }, [gespraech.length, denkt]);
+  // Nur den Editor selbst ans Gesprächsende scrollen (nicht die ganze Seite), und nur bei neuen Nachrichten.
+  React.useEffect(() => {
+    if (gespraech.length === anzahl.current && !denkt) return;
+    anzahl.current = gespraech.length;
+    const el = scroller.current; if (el) el.scrollTop = el.scrollHeight;
+  }, [gespraech.length, denkt]);
 
   const setze = (patch) => onAendern({ ...b, ...patch });
   const merken = (eintraege, patch = {}) => setze({ ...patch, gespraech: [...gespraech, ...eintraege].slice(-30) });
@@ -102,7 +108,7 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
   const feinAendern = (liste) => setze({ folien: folien.map((f) => (f.id === folie.id ? { ...f, feinschliff: { ...f.feinschliff, [ansicht]: liste } } : f)) });
 
   return (
-    <aside className={`flex shrink-0 flex-col border-l bg-background ${breit ? 'w-[64vw]' : 'w-[34rem]'}`}>
+    <aside className={`flex h-full shrink-0 flex-col border-l bg-background ${breit ? 'w-[64vw]' : 'w-[32rem]'}`}>
       {/* Kopf */}
       <div className="space-y-2 border-b p-4">
         <div className="flex items-center gap-2">
@@ -131,7 +137,7 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
         )}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
         {/* Folien und Vorschau */}
         <div className="space-y-3 p-4">
           <div className="flex items-center gap-2">
@@ -192,7 +198,6 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
             <div key={j} className={`rounded-xl px-3 py-2 text-sm ${m.role === 'user' ? 'ml-10 bg-muted' : 'mr-10 border bg-card'}`}>{m.content}</div>
           ))}
           {denkt && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Der Assistent arbeitet …</p>}
-          <div ref={ende} />
           {!methodenVorlage && folien.length > 0 && (
             <div className="flex w-fit rounded-lg border p-0.5 text-xs">
               {[['aendern', `Folie ${i + 1} ändern`], ['neu', 'Neue Folie dahinter']].map(([k, l]) => (
