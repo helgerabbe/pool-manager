@@ -15,7 +15,7 @@ export default function ZeitPopover({ b, onZeit }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"><Clock className="h-3 w-3" />{zeitText(b)}</button>
+        <button className="flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"><Clock className="h-3 w-3" />{zeitText(b)}</button>
       </PopoverTrigger>
       <PopoverContent className="w-72 space-y-4">
         <div>
