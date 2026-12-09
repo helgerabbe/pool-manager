@@ -69,7 +69,7 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
       .then((r) => { if (!ab) setFragen(r || { fragen: [] }); })
       .catch(() => { if (!ab) setFragen({ fragen: [] }); })
       .finally(() => { if (!ab) setDenkt(false); });
-    return () => { ab = true; };
+    return () => { ab = true; setDenkt(false); };
   }, [b.id, methodenVorlage]);
 
   const senden = async (eingabe) => {
