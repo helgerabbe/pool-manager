@@ -8,12 +8,20 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (user.role !== 'user') return Response.json({ role: user.role });
+    if (user.role !== 'user' && user.role !== 'schueler') return Response.json({ role: user.role });
 
     const email = (user.email || '').toLowerCase();
     const treffer = await base44.asServiceRole.entities.Schueler.filter({ email }, '-created_date', 1);
     const schueler = treffer[0];
-    if (!schueler) return Response.json({ role: user.role });
+    if (!schueler) {
+      // Die Schülerliste entscheidet: Steht das Konto dort nicht (mehr),
+      // ist es eine Lehrkraft und bekommt die normale Pool-Manager-Ansicht.
+      if (user.role === 'schueler') {
+        await base44.asServiceRole.entities.User.update(user.id, { role: 'user' });
+      }
+      return Response.json({ role: 'user' });
+    }
+    if (user.role === 'schueler') return Response.json({ role: 'schueler' });
 
     if (schueler.user_id !== user.id) {
       await base44.asServiceRole.entities.Schueler.update(schueler.id, { user_id: user.id });
