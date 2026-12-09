@@ -477,3 +477,47 @@ Die 24 Übungen sind ausgeblendet, vorher sync_status 'new'. Daraus wurden 22 Au
 - **Unverändert:** Wissensspeicher, Abschlüsse, die zwei Projekte.
 - **Nachgearbeitet (2026-12-09):** „Passende Antigene und Antikörper zeichnen" ist jetzt eine Handlungsaufgabe (Arbeitsauftrag = bisheriger Auftragstext, Material „Buch S. 28, Papier und Stifte", Bestätigung „Ich habe meine Zeichnung fertig.", Aufgabenstellung an der Aufgabe geleert). Der KI-Lückentext 4ac09 ist ein normaler Lückentext ohne KI mit elf Lücken aus dem bisherigen Infotext („Antibiotikatestheraus" berichtigt) und heißt „Lückentext: Wirkung von Antibiotika und Antibiotikatest".
 - **Arbeitspläne angepasst (2026-12-09):** Sicherung: `mp/private/69cb7e99726da2a1d81bee50/app-users/69cb7e99726da2a1d81bee51/e4c7196aa412aef09a6991f1fe72be42_backup_arbeitsplaene_nat_gesundheit_2026-12-09.json`. In allen vier Plänen sind die 16 Einzelbausteine entfernt, die jetzt in einem Lernpaket liegen, ebenso die sieben dadurch leeren KI-Bündel. Die Lernpakete standen schon in allen Plänen. Alle Aufgaben standen in G- und E-Plänen, deshalb bleibt das Niveau „GE". Die Gesamtaufgabe „7.3 Ablauf der spezifischen Immunabwehr" bleibt im KI-Bündel von Themenfeld 7. Das Projekt „Pandemie in Deutschland – Podcast" stand in keinem Plan und steht jetzt im Projektbereich der E-Pläne hinter dem Vortrag.
+
+## Einheit Demokratie (umgewandelt am 2026-12-09)
+
+Die 28 Übungen sind ausgeblendet, vorher sync_status 'new'. Aus 28 Übungen wurden 28 Aufgaben, alle Entwürfe mit „GE" und „Pflicht". Zusammengefasst wurde nichts. Reihenfolge im Lernpaket: erst die übrigen Aufgaben, KI-Tutor-Aufgaben am Ende; innerhalb der Gruppen vorhandene vor neuen, sonst nach Reihenfolge und Anlegedatum der Übungen.
+
+| Übung | Lernpaket | Titel | Element |
+|---|---|---|---|
+| 8267b | Demokratie bedeutet Mitmachen | Quiz: Demokratie bedeutet Mitmachen | katalog (Miniquiz) |
+| b523b | Demokratie bedeutet Mitmachen | Politische Begriffe zuordnen und nachschlagen | katalog (Begriffe zuordnen) |
+| 4d088 | Partizipationsformen | Politische Partizipation erklären | brian |
+| 2f60b | Demokratie ist nicht selbstverständlich | Lückentexte: Herkunft und Geschichte der Demokratie | katalog ×2 (Lückentext) |
+| 31548 | Demokratie ist nicht selbstverständlich | Quiz: Grundwissen Demokratie | katalog (Miniquiz) |
+| ac2b2 | Demokratie ist nicht selbstverständlich | Wie Demokratie weltweit bedroht wird | brian |
+| 7c06f | LP1 - Parteien | Parteien: Geschichte, Ziele und Haltungen (M3) | offen, leer |
+| b8ced | LP2 - Wahl | Die Wahlrechtsgrundsätze zuordnen | katalog (Begriffe zuordnen) |
+| 32f09 | LP3 - Weimar | Der Aufstieg der NSDAP 1928 bis 1933 | offen, leer |
+| fe3c2 | LP 4: Gesetzgebung | Aufgaben des Bundespräsidenten (Buch S. 116, Nr. 1) | offen, leer |
+| a3adc | Die 3 Säulen der Gewaltenteilung | Lückentext: Die drei Gewalten | katalog (Lückentext) |
+| 59e98 | Die 3 Säulen der Gewaltenteilung | Begriffe zur Gewaltenteilung zuordnen | katalog (Begriffe zuordnen) |
+| 0b79e | Die 3 Säulen der Gewaltenteilung | Quiz: Gewaltenteilung | katalog (Miniquiz) |
+| cf124 | Die Einschränkung von Grundrechten | Wann dürfen Grundrechte eingeschränkt werden? | offen, leer |
+| 0f538 | An welchen Stellen unterwandere ich … | Negative Meinungen zu Parteien belegen (Buch S. 144) | offen, leer |
+| 97c62 | An welchen Stellen unterwandere ich … | Wahlbeteiligung und Parteimitglieder: Grafiken analysieren (Buch S. 144–145) | offen, leer |
+| 035b0 | Demokratiegefährdung durch Extremismus und Populismus | Quiz: Extremismus und Populismus | katalog (Miniquiz) |
+| 8125b | Was ist die vierte Gewalt? | Medien als vierte Gewalt erklären | aufgabe |
+| dc529 | Der Einfluss von Medien auf unsere Meinung | Quiz: Wie Medien berichten | katalog (Miniquiz) |
+| 347dd | Der Einfluss von Medien auf unsere Meinung | Das Sender-Empfänger-Modell erläutern | offen |
+| e4103 | Fake News und Social Media | Fünf kritische Fragen gegen Fake News | offen |
+| 5be14 | Fake News und Social Media | Begriffe zu Fake News und Social Media zuordnen | katalog (Begriffe zuordnen) |
+| 8645c | Fake News und Social Media | Quiz: Social Media und Fake News | katalog (Miniquiz) |
+| 8af92 | Verantwortung der Medien und Nutzer | Quiz: Pressefreiheit und Verantwortung der Medien | katalog (Miniquiz) |
+| 97da8 | Verantwortung der Medien und Nutzer | Rechte und Pflichten von Medien beschreiben | aufgabe |
+| 8dfb2 | Einfluss von Interessenverbänden … | Fallbeispiel Verbrenner-Aus: Wer beeinflusst die Politik? | material |
+| 24ebb | Einfluss von Interessenverbänden … | Begriffe zu Interessenverbänden und Gewerkschaften zuordnen | katalog (Begriffe zuordnen) |
+| f8934 | Einfluss von Interessenverbänden … | Quiz: Lobbyismus | katalog (Miniquiz) |
+
+- **2f60b:** Die zwei „Varianten" sind verschiedene Texte (Geschichte der Demokratie; Wort und Herrschaftsformen), keine gleichwertigen Fassungen. Deshalb zwei Elemente nacheinander statt „1 von 2".
+- **Aufgabensequenzen ausgepackt (3):** 8125b und 97da8 (je eine Freitextfrage mit KI-Rückmeldung), 8dfb2 (ein PDF-Material); Kennungen und Inhalte unverändert, der Auftragstext steht als Aufgabenstellung an der Aufgabe. 97da8 hat keine Musterlösung und ist damit unvollständig. 8dfb2 hat nur das Material und den Arbeitsauftrag „Untersuche, wie …“, aber keine Frage zum Beantworten.
+- **KI-Tutor (2):** Die Abschlussregel fehlte und ist ergänzt, abgeleitet aus der internen Anweisung. Dialogname = Titel. ac2b2 verweist auf einen Text und ein Video „im Materialbereich“; an der Übung hing kein Material.
+- **Offen, leer (7):** keine fertige Fassung, Auftragstext als Aufgabenstellung und Kurzbeschreibung. Unvollständig.
+- **Übergreifende Aufgaben eingeordnet (Inhalt unverändert, „GE", „Pflicht"):** Die Gemeinde → Demokratie bedeutet Mitmachen; Aufrufe untersuchen und Demokratische Mitwirkungsrechte wahrnehmen → Partizipationsformen; Vom Kreuz auf dem Wahlzettel zur Sitzverteilung und Wahlabend und jetzt?! → LP2 - Wahl; Gleichschaltung 1933 → Die Einschränkung von Grundrechten; Wahlbeteiligung der Bundestagswahlen - Grafik → An welchen Stellen unterwandere ich …; Projekte stärken Demokratie → Demokratiegefährdung durch Extremismus und Populismus; Einfluss von Medien → Der Einfluss von Medien auf unsere Meinung; Analyse von Fake News → Fake News und Social Media; Einfluss von Interessenverbänden … → gleichnamiges Lernpaket.
+- **Doppelung:** „Wahlbeteiligung der Bundestagswahlen - Grafik" (nur eine leere Freitextfrage) und 97c62 behandeln dieselbe Grafik M1.
+- **Nicht angefasst:** „Analyse eines nationalistischen Zeitungsartikels von 1914" und „Das Attentat von Sarajevo" gehören zur Einheit, hängen aber an einem Themenfeld, das es in der Einheit nicht gibt (Erster Weltkrieg). Vermutlich aus einer anderen Einheit kopiert.
+- **Unverändert:** Wissensspeicher, Abschlüsse, die drei Projekte. Die Arbeitspläne sind nicht angepasst.
