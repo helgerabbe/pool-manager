@@ -307,3 +307,22 @@ Die 23 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. A
 | 5968c | Unit task: Respectful behavior | 1 | Discuss your rules for respectful behaviour | brian |
 | b09c4 | Great Barrier Reef 1 | 1 | Great Barrier Reef: Match the sentence halves | katalog |
 | 60175 | Fire at the sheep station | 1 | Right or wrong? Fire at the sheep station | katalog |
+
+## Einheit Einführung in die Poolzeit (umgewandelt am 2026-12-09)
+
+Die 7 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'synced' (nicht 'new' wie bei den anderen Einheiten: sie waren schon im Kurs). Aus 7 Übungen wurden 7 Aufgaben, alle Entwürfe mit „GE" und „Pflicht", jeweils hinter den schon vorhandenen Aufgaben. Zusammengefasst wurde nichts. Die Titelliste wurde der Lehrkraft erst nach der Umwandlung gezeigt.
+
+| Übung | Lernpaket | Platz | Titel | Element |
+|---|---|---|---|---|
+| 2a979 | Die Freiheits-Leiter | 2 | Freiarbeitsrang und Menüleiste in der App finden | katalog (Bildbeschriftung) |
+| d9267 | Die Freiheits-Leiter | 3 | Quiz: Die Stufen der Freiheits-Leiter | katalog (Miniquiz) |
+| ec26d | Die Regeln in der Poolzeit | 1 | Gebots- und Verbotsschilder zur Poolzeit | offen |
+| 1a259 | Sport, Kunst & Musik | 1 | Die Schritte der Sportkurswahl ordnen | katalog (Sortierung) |
+| 8d781 | Sport, Kunst & Musik | 2 | Kurse beschreiben: Satzanfänge zuordnen (1 von 2) | katalog (Begriffe zuordnen) |
+| 13be6 | Einchecken bitte! (Das Buchungssystem) | 2 | Lückentext: So funktioniert das Buchungssystem | katalog (Lückentext) |
+| 2e286 | Einchecken bitte! (Das Buchungssystem) | 3 | Erkläre, wie du dich in einen Poolzeit-Raum einbuchst | brian |
+
+- **ec26d:** Die freigegebene Fassung ist ein ganzes HTML-Dokument, kein Fragment (div.aufgabe). Sie liegt deshalb in `offen.snapshot_html`, `offen.fragment` ist leer. Die Schüleransicht zeigt sie so; in der Werkstatt lässt sie sich erst nach einem Umbau zum Fragment bearbeiten.
+- **2e286:** Die Abschlussregel fehlte. Ergänzt, abgeleitet aus der internen Anweisung (nach drei bis vier Fragen eine Einschätzung geben).
+- **8d781:** Die zwei Varianten sind nicht gleichwertig. Variante 1 (Sport- und MuKuBi-Kurse) passt zum Lernpaket, Variante 2 (Sprach- und Naturwissenschaftskurse) nicht; ihre Aussagen sind nicht geprüft. Der Lehrkraft gemeldet.
+- **Unverändert:** Wissensspeicher und Abschlüsse der vier Lernpakete, die vorhandenen Aufgaben „Erstellung eines Plans für Poolzeiten" und „Regeln für das Buchungssystem: Was ist wichtig?", das Projekt „Alternative Organisation". Die Arbeitspläne sind nicht angepasst.
