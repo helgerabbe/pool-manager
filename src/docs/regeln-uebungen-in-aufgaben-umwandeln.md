@@ -522,3 +522,31 @@ Die 28 Übungen sind ausgeblendet, vorher sync_status 'new'. Aus 28 Übungen wur
 - **Nicht angefasst:** „Analyse eines nationalistischen Zeitungsartikels von 1914" und „Das Attentat von Sarajevo" gehören zur Einheit, hängen aber an einem Themenfeld, das es in der Einheit nicht gibt (Erster Weltkrieg). Vermutlich aus einer anderen Einheit kopiert.
 - **Unverändert:** Wissensspeicher, Abschlüsse, die drei Projekte.
 - **Arbeitspläne angepasst (2026-12-09):** Sicherung: `mp/private/69cb7e99726da2a1d81bee50/app-users/69cb7e99726da2a1d81bee51/77d3599a103f1f19cb745489be21581c_backup_arbeitsplaene_demokratie_2026-12-09.json`. Entfernt sind die Einzelbausteine, die jetzt in einem Lernpaket liegen (G-Pläne je 7, E-Pläne je 8), und die dadurch leeren KI-Bündel (je Plan 4). Die Lernpakete standen schon in den Plänen; „An welchen Stellen unterwandere ich …“ steht weiter nur in den E-Plänen. Niveau nach den bisherigen Plänen: „Aufrufe untersuchen“ stand nur im G-Plan und ist jetzt „G“; „Demokratische Mitwirkungsrechte wahrnehmen“ und „Wahlabend und jetzt?!“ standen nur in den E-Plänen und sind jetzt „E“. „Gleichschaltung 1933“ und „Projekte stärken Demokratie“ standen in keinem Plan; auf Wunsch der Lehrkraft jetzt „E“. Das Projekt „Der Faktencheck-Guide“ stand in keinem Plan und steht jetzt im Projektbereich der E-Pläne hinter den beiden anderen. Die Aufgaben aller drei Projekte sind jetzt „E“ (vorher Faktencheck-Guide und „Politische Entscheidungen betreffen uns alle“ „GE“).
+
+## Nachtrag Berufliche Selbstverwirklichung (2026-12-09)
+
+Eine Übung war bei der Umwandlung übersehen worden: 6af9c (offene Aufgabe mit fertiger Fassung, Lernpaket „Bildungswege im Vergleich"). Ausgeblendet (vorher 'new'), neu als „Durchlässigkeit des Bildungssystems: Text und Bild M1 auswerten" auf Platz 1, „GE", „Pflicht", Entwurf. Die zwei KI-Tutor-Aufgaben des Lernpakets rücken auf Platz 2 und 3.
+
+## Einheit Rechtschreibung, Grammatik und Zeichensetzung (umgewandelt am 2026-12-09)
+
+Die 11 Übungen sind ausgeblendet, vorher sync_status 'new'. Daraus wurden 11 Aufgaben, alle Entwürfe mit „GE" und „Pflicht". Die Lernpakete hatten noch keine Aufgaben. Zusammengefasst wurde nichts.
+
+| Übung | Lernpaket | Platz | Titel | Element |
+|---|---|---|---|---|
+| 2acae | Getrennt- und Zusammenschreibung | 1 | Lückentext: Getrennt- und Zusammenschreibung | katalog, leer |
+| d4b84 | Getrennt- und Zusammenschreibung | 2 | Bildbeschriftung: Getrennt- und Zusammenschreibung | katalog, leer |
+| 94785 | Getrennt- und Zusammenschreibung | 3 | Quiz: Getrennt- und Zusammenschreibung | katalog, leer |
+| f8bb7 | s-Schreibung | 1 | Quiz: s-Schreibung | katalog, leer |
+| e7143 | Groß- und Kleinschreibung | 1 | Lückentext: Ausgewogene Ernährung (1 von 4) | katalog mit 4 Varianten |
+| 28702 | Groß- und Kleinschreibung | 2 | Bildbeschriftung: Matrosen in Kiel | katalog |
+| ad22e | Groß- und Kleinschreibung | 3 | Reihenfolgen ordnen | katalog ×3 (Sortierung) |
+| d3848 | Groß- und Kleinschreibung | 4 | Quiz: Italien | katalog (Miniquiz) |
+| 94ea8 | Groß- und Kleinschreibung | 5 | Begriffe zuordnen: Deutsch und Englisch | katalog |
+| d54dc | Groß- und Kleinschreibung | 6 | Offene Aufgabe: Groß- und Kleinschreibung | offen, leer |
+| cd65e | Groß- und Kleinschreibung | 7 | Gespräch mit dem KI-Tutor: Groß- und Kleinschreibung | brian |
+
+- **Testinhalte:** Kein Inhalt passt zum Thema der Einheit (Weinregionen Italiens, Kontinente und Jahreszeiten ordnen, englische Vokabeln, ein Bild „Matrosen in Kiel“, Platzhaltertexte wie „asdfasdf“). Das sieht nach einer Testeinheit aus. Übernommen wurde trotzdem alles unverändert.
+- **e7143:** vier gleichwertige Umformulierungen desselben Textes, deshalb ein Element mit Varianten.
+- **ad22e:** Die drei Varianten sind verschieden (Kontinente, Jahreszeiten, Platzhalter), deshalb drei Elemente nacheinander.
+- **cd65e:** Anweisung und interne Anweisung sind Platzhalter. Eine Abschlussregel ließ sich daraus nicht ableiten und fehlt.
+- **Arbeitspläne:** Keine der Übungen stand als Einzelbaustein in einem Plan, deshalb ist nichts angepasst.
