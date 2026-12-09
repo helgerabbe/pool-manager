@@ -550,3 +550,4 @@ Die 11 Übungen sind ausgeblendet, vorher sync_status 'new'. Daraus wurden 11 Au
 - **ad22e:** Die drei Varianten sind verschieden (Kontinente, Jahreszeiten, Platzhalter), deshalb drei Elemente nacheinander.
 - **cd65e:** Anweisung und interne Anweisung sind Platzhalter. Eine Abschlussregel ließ sich daraus nicht ableiten und fehlt.
 - **Arbeitspläne:** Keine der Übungen stand als Einzelbaustein in einem Plan, deshalb ist nichts angepasst.
+- **Gelöscht am 2026-12-09:** Die Lehrkraft hat bestätigt, dass es eine Testeinheit war. Die Einheit ist mit allen zugehörigen Daten gelöscht (159 Datensätze: Themenfelder, Lernpakete, Lernziele, Übungen, Varianten, Aufgaben, Arbeitsplan-Zuordnungen).
