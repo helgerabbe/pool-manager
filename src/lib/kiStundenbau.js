@@ -113,6 +113,24 @@ ${vorlagenText()}`,
   return { folien: (r.folien || []).map((f, i) => fertig(f, phase, i)), annahmen: r.annahmen || [] };
 }
 
+/** Überarbeitet EINE bestehende Folie nach dem Wunsch der Lehrkraft (Seiteneditor, 2026-12-09). Vorlage darf wechseln, wenn der Wunsch es verlangt. */
+export async function folieUeberarbeiten(stunde, phase, folie, wunsch) {
+  const r = await base44.integrations.Core.InvokeLLM({
+    model: MODELL,
+    prompt: `Du bist der Stundenbau-Assistent. Überarbeite GENAU EINE Folie nach dem Wunsch der Lehrkraft.
+${kontext(stunde, phase, null)}
+Bisherige Folie (JSON): ${JSON.stringify({ ...kurz(folie), vorlage: folie.vorlage, punkte: folie.punkte, satzimpulse: folie.satzimpulse, bild: folie.bild })}
+Wunsch der Lehrkraft (evtl. frei gesprochen): ${wunsch}
+Ändere nur, was der Wunsch verlangt; alles andere bleibt. Behalte die Vorlage, außer der Wunsch verlangt ausdrücklich eine andere Art von Folie.
+${BAUREGELN}
+VORLAGEN:
+${vorlagenText()}`,
+    response_json_schema: folieSchema,
+  });
+  const vorlage = FOLIEN_VORLAGEN[r.vorlage] ? r.vorlage : folie.vorlage;
+  return { ...folie, ...r, vorlage, folientyp: FOLIEN_VORLAGEN[vorlage]?.folientyp || folie.folientyp, id: folie.id, verbund: folie.verbund, status: 'fertig' };
+}
+
 export async function folieAusWunsch(stunde, phase, art, wunsch, folien) {
   const r = await base44.integrations.Core.InvokeLLM({
     model: MODELL,
