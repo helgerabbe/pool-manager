@@ -1,0 +1,212 @@
+import React from 'react';
+import { toast } from 'sonner';
+import { X, Maximize2, Minimize2, Loader2, Send, ChevronLeft, ChevronRight, Trash2, Pencil, SlidersHorizontal, Sparkles, Monitor, Tablet, ChevronDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import FreitextMitSprache from '@/components/stundenplaner/FreitextMitSprache';
+import FolieAnzeige from '@/components/aktivitaetengalerie/foliensatz/FolieAnzeige';
+import FeinschliffRahmen from '@/components/stundenbau/FeinschliffRahmen';
+import { BAUSTEIN_TYPEN, bausteinTyp, alsPhase, hatMethode, folienName, verbundBereich } from '@/lib/stundenbaukasten';
+import { folieAusWunsch, folieUeberarbeiten, vorschlaegeZurPhase, fuelleVorlage } from '@/lib/kiStundenbau';
+import { istFreieFolie } from '@/lib/schnellFolien';
+import FolieHinzuButton from './FolieHinzuButton';
+import FolienTexte from './FolienTexte';
+
+// Welche Art Folie der Assistent für einen Bausteintyp baut.
+const ART_FUER_TYP = {
+  leer: 'Inhaltsfolie', zeigen: 'Inhaltsfolie (die Lehrkraft zeigt oder erklärt)', regie: 'Methodenfolie (Phase ankündigen) oder Organisationsfolie',
+  gespraech: 'Impuls- oder Fokusfolie mit Leitfrage für ein Gespräch', bearbeiten: 'Aufgabenfolie (Schüler bearbeiten eine Aufgabe)',
+  praesentieren: 'Folie, auf der Schüler ihre Ergebnisse präsentieren', plenum: 'Sammlung oder Abstimmung (alle geben ein, die Tafel zeigt das Ergebnis)', methode: 'Folie passend zur Methode',
+};
+const PLATZHALTER = {
+  leer: 'Was soll hier passieren?', zeigen: 'z. B. „Drei Folien, die erklären, wie man den Kreisumfang berechnet“',
+  regie: 'z. B. „Kündige die Partnerarbeit an: zu zweit, 5 Minuten“', gespraech: 'z. B. „Leitfrage: Warum lügen Werbeplakate nie ganz?“',
+  bearbeiten: 'z. B. „Zehn Aufgaben zum Kreisumfang, leicht bis mittel“', praesentieren: 'z. B. „Zwei Paare stellen ihre Mindmap vor“',
+  plenum: 'z. B. „Umfrage: Wie sicher fühlst du dich beim Thema?“', methode: 'Antworte auf die Fragen oder sag, was anders sein soll',
+};
+
+/**
+ * Seiteneditor eines Bausteins (2026-12-09): oben Kopf und Folien, in der Mitte die Vorschau
+ * (Tafel oder Schülergerät), unten das Gespräch mit dem Assistenten. Die Arbeitsfläche bleibt sichtbar.
+ */
+export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, onBreit, onAendern, onSchliessen, onDesign }) {
+  const folien = b.folien || [];
+  const [nr, setNr] = React.useState(startFolie);
+  const [ansicht, setAnsicht] = React.useState('lehrer');
+  const [text, setText] = React.useState('');
+  const [denkt, setDenkt] = React.useState(false);
+  const [modus, setModus] = React.useState(folien.length ? 'aendern' : 'neu');
+  const [fein, setFein] = React.useState(false);
+  const [details, setDetails] = React.useState(false);
+  const [fragen, setFragen] = React.useState(null);
+  const typ = bausteinTyp(b);
+  const methodenVorlage = hatMethode(b) && b.vorlage && folien.length > 0;
+  const i = Math.min(nr, Math.max(folien.length - 1, 0));
+  const folie = folien[i];
+  const gespraech = b.gespraech || [];
+  const ende = React.useRef(null);
+
+  React.useEffect(() => { setNr(startFolie); }, [b.id, startFolie]);
+  React.useEffect(() => { setModus((b.folien || []).length ? 'aendern' : 'neu'); setFragen(null); setFein(false); }, [b.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => { ende.current?.scrollIntoView({ block: 'nearest' }); }, [gespraech.length, denkt]);
+
+  const setze = (patch) => onAendern({ ...b, ...patch });
+  const merken = (eintraege, patch = {}) => setze({ ...patch, gespraech: [...gespraech, ...eintraege].slice(-30) });
+
+  // Methodenvorlage: der Assistent stellt zuerst seine Fragen, jeweils mit fertigem Vorschlag.
+  React.useEffect(() => {
+    if (!methodenVorlage || fragen) return;
+    let ab = false;
+    setDenkt(true);
+    vorschlaegeZurPhase(stundeKi, alsPhase(b), folien)
+      .then((r) => { if (!ab) setFragen(r || { fragen: [] }); })
+      .catch(() => { if (!ab) setFragen({ fragen: [] }); })
+      .finally(() => { if (!ab) setDenkt(false); });
+    return () => { ab = true; };
+  }, [b.id, methodenVorlage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const senden = async (eingabe) => {
+    const wunsch = (eingabe ?? text).trim();
+    if (!wunsch || denkt) return;
+    setText('');
+    setDenkt(true);
+    const phase = alsPhase(b);
+    try {
+      if (methodenVorlage) {
+        const entscheidungen = [...(fragen?.fragen || []).map((q) => `${q.frage} Vorschlag: ${q.vorschlag}`), `Antwort der Lehrkraft: ${wunsch}`].join('\n');
+        const neu = await fuelleVorlage(stundeKi, phase, folien, entscheidungen);
+        merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe die ${neu.length} Folien der Methode mit den Inhalten deiner Stunde gefüllt. Sag mir, was du noch ändern möchtest.` }], { folien: neu, vorlage: false });
+        setModus('aendern');
+      } else if (modus === 'aendern' && folie) {
+        const neu = await folieUeberarbeiten(stundeKi, phase, folie, wunsch);
+        merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe Folie ${i + 1} „${neu.titel || folienName(neu)}“ überarbeitet.` }], { folien: folien.map((f, j) => (j === i ? neu : f)) });
+      } else {
+        const neu = await folieAusWunsch(stundeKi, phase, ART_FUER_TYP[typ] || 'Inhaltsfolie', wunsch, folien);
+        const pos = folien.length ? i + 1 : 0;
+        const liste = [...folien]; liste.splice(pos, 0, neu);
+        merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe die Folie „${neu.titel || folienName(neu)}“ erstellt. Du kannst sie jetzt ändern lassen oder eine weitere dahinter bauen.` }], { folien: liste });
+        setNr(pos); setModus('aendern');
+      }
+    } catch {
+      toast.error('Der Assistent hat nicht geantwortet. Bitte noch einmal versuchen.');
+      setText(wunsch);
+    } finally { setDenkt(false); }
+  };
+
+  const loeschen = () => {
+    const [a, z] = verbundBereich(folien, i);
+    if (z > a && !window.confirm(`Diese Folie ist fest mit ${z - a} weiteren Folie(n) verbunden. Den ganzen Verbund löschen?`)) return;
+    setze({ folien: folien.filter((_, j) => j < a || j > z) }); setNr(Math.max(0, a - 1));
+  };
+  const feinAendern = (liste) => setze({ folien: folien.map((f) => (f.id === folie.id ? { ...f, feinschliff: { ...f.feinschliff, [ansicht]: liste } } : f)) });
+
+  return (
+    <aside className={`flex shrink-0 flex-col border-l bg-background ${breit ? 'w-[64vw]' : 'w-[34rem]'}`}>
+      {/* Kopf */}
+      <div className="space-y-2 border-b p-4">
+        <div className="flex items-center gap-2">
+          <select value={typ === 'methode' ? 'methode' : typ} disabled={typ === 'methode'} aria-label="Bausteintyp"
+            onChange={(e) => setze({ typ: e.target.value, art: e.target.value === 'bearbeiten' ? 'uebung' : b.art === 'uebung' ? 'inhalt' : b.art })}
+            className="h-8 rounded-md border bg-card px-2 text-xs">
+            {typ === 'methode' ? <option value="methode">Methode · {b.methode}</option> : Object.entries(BAUSTEIN_TYPEN).map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}
+          </select>
+          <Input value={b.titel || ''} onChange={(e) => setze({ titel: e.target.value })} placeholder="Titel der Karte" className="h-8 flex-1 font-display font-bold" />
+          <Input value={b.minuten || ''} type="number" onChange={(e) => setze({ minuten: Number(e.target.value) || null })} placeholder="Min." className="h-8 w-16" title="Grober Richtwert" />
+          <button onClick={onBreit} title={breit ? 'Schmaler' : 'Breiter'} className="rounded p-1.5 text-muted-foreground hover:bg-muted">{breit ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
+          <button onClick={onSchliessen} title="Editor schließen" className="rounded p-1.5 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
+        </div>
+        <button onClick={() => setDetails(!details)} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+          <ChevronDown className={`h-3 w-3 transition-transform ${details ? 'rotate-180' : ''}`} /> Beschreibung und Geräte
+        </button>
+        {details && (
+          <div className="space-y-2">
+            <Textarea rows={2} value={b.beschreibung || ''} onChange={(e) => setze({ beschreibung: e.target.value })} placeholder="Was passiert in diesem Baustein?" className="text-sm" />
+            <div className="flex w-fit rounded-lg border p-0.5 text-xs">
+              {[['tafel', 'Nur Tafel'], ['geraet', 'Schüler arbeiten am Gerät']].map(([k, l]) => (
+                <button key={k} onClick={() => setze({ geraet: k })} className={`rounded-md px-2 py-1 ${b.geraet === k ? 'bg-primary text-primary-foreground' : ''}`}>{l}</button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {/* Folien und Vorschau */}
+        <div className="space-y-3 p-4">
+          <div className="flex items-center gap-2">
+            <div className="flex rounded-lg border p-0.5 text-xs">
+              {[['lehrer', 'Tafel', Monitor], ['schueler', 'Schülergerät', Tablet]].map(([k, l, Icon]) => (
+                <button key={k} onClick={() => setAnsicht(k)} className={`flex items-center gap-1 rounded-md px-2 py-1 ${ansicht === k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}><Icon className="h-3.5 w-3.5" />{l}</button>
+              ))}
+            </div>
+            {folien.length > 0 && <>
+              <button disabled={i <= 0} onClick={() => setNr(i - 1)} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+              <span className="text-xs text-muted-foreground">Folie {i + 1} von {folien.length}</span>
+              <button disabled={i >= folien.length - 1} onClick={() => setNr(i + 1)} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+            </>}
+            <div className="ml-auto flex items-center gap-1">
+              <FolieHinzuButton onFolie={(f) => { const l = [...folien]; l.splice(folien.length ? i + 1 : 0, 0, f); setze({ folien: l }); setNr(folien.length ? i + 1 : 0); }} />
+              {folie && istFreieFolie(folie) && <button onClick={() => onDesign(i)} title="Im Foliendesigner bearbeiten" className="rounded p-1.5 text-muted-foreground hover:bg-muted"><Pencil className="h-4 w-4" /></button>}
+              {folie && <button onClick={() => setFein(!fein)} disabled={b.vorlage} title={b.vorlage ? 'Erst die Methode füllen' : 'Manueller Feinschliff: verschieben, ausblenden, Texte per Doppelklick'} className={`rounded p-1.5 hover:bg-muted disabled:opacity-30 ${fein ? 'bg-primary text-primary-foreground hover:bg-primary' : 'text-muted-foreground'}`}><SlidersHorizontal className="h-4 w-4" /></button>}
+              {folie && <button onClick={loeschen} title="Folie löschen" className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive"><Trash2 className="h-4 w-4" /></button>}
+            </div>
+          </div>
+
+          {folie ? (
+            <FeinschliffRahmen key={`${folie.id}${ansicht}`} aktiv={fein} anpassungen={folie.feinschliff?.[ansicht]} onAendern={feinAendern}>
+              <FolieAnzeige folie={folie} ansicht={ansicht} kopf={kopf} />
+            </FeinschliffRahmen>
+          ) : (
+            <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed text-center text-sm text-muted-foreground">
+              <Sparkles className="h-5 w-5" />
+              <p>Noch keine Folie. Beschreib unten, was hier passieren soll,<br />oder lege über „+ Folie“ selbst eine an.</p>
+            </div>
+          )}
+
+          {folien.length > 1 && (
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {folien.map((f, j) => (
+                <button key={f.id || j} onClick={() => setNr(j)} title={folienName(f)} className={`w-24 shrink-0 overflow-hidden rounded border ${j === i ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100'}`}>
+                  <div className="pointer-events-none aspect-video"><div className="origin-top-left scale-[0.125] w-[800%]"><FolieAnzeige folie={f} ansicht={ansicht} kopf={kopf} /></div></div>
+                </button>
+              ))}
+            </div>
+          )}
+          <FolienTexte folien={folien} onFolien={(l) => setze({ folien: l })} />
+        </div>
+
+        {/* Gespräch mit dem Assistenten */}
+        <div className="space-y-2 border-t p-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles className="h-3.5 w-3.5 text-accent" /> Assistent</p>
+          {methodenVorlage && fragen?.fragen?.length > 0 && (
+            <div className="space-y-2 rounded-xl border bg-card p-3 text-sm">
+              {fragen.einleitung && <p>{fragen.einleitung}</p>}
+              <ol className="list-decimal space-y-1.5 pl-5">
+                {fragen.fragen.map((q, j) => <li key={j}><span className="font-medium">{q.frage}</span><br /><span className="text-muted-foreground">Vorschlag: {q.vorschlag}</span></li>)}
+              </ol>
+              <Button size="sm" variant="outline" disabled={denkt} onClick={() => senden('Alle Vorschläge passen so.')}>Vorschläge übernehmen und Folien füllen</Button>
+            </div>
+          )}
+          {gespraech.slice(-8).map((m, j) => (
+            <div key={j} className={`rounded-xl px-3 py-2 text-sm ${m.role === 'user' ? 'ml-10 bg-muted' : 'mr-10 border bg-card'}`}>{m.content}</div>
+          ))}
+          {denkt && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Der Assistent arbeitet …</p>}
+          <div ref={ende} />
+          {!methodenVorlage && folien.length > 0 && (
+            <div className="flex w-fit rounded-lg border p-0.5 text-xs">
+              {[['aendern', `Folie ${i + 1} ändern`], ['neu', 'Neue Folie dahinter']].map(([k, l]) => (
+                <button key={k} onClick={() => setModus(k)} className={`rounded-md px-2 py-1 ${modus === k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>{l}</button>
+              ))}
+            </div>
+          )}
+          <FreitextMitSprache rows={3} value={text} onChange={setText} placeholder={methodenVorlage ? PLATZHALTER.methode : modus === 'aendern' && folie ? 'Was soll an dieser Folie anders werden?' : PLATZHALTER[typ] || PLATZHALTER.leer} />
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={onSchliessen}>Fertig</Button>
+            <Button size="sm" disabled={denkt || !text.trim()} onClick={() => senden()}><Send className="h-4 w-4" /> Senden</Button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
