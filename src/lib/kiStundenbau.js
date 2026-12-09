@@ -113,6 +113,14 @@ ${vorlagenText()}`,
   return { folien: (r.folien || []).map((f, i) => fertig(f, phase, i)), annahmen: r.annahmen || [] };
 }
 
+// Seiteneditor (2026-12-09): nur Vorlagen, die ihren Inhalt auch anzeigen. Die CI-Standardfolien sind feste Grafiken
+// mit Beispieltext, „aufgabe“/„entwurf“/„einschub“ sind Platzhalter – sie zeigen nicht, was die Lehrkraft sich wünscht.
+const NICHT_BEFUELLBAR = ['standard', 'entwurf', 'einschub', 'aufgabe'];
+const BEFUELLBAR = Object.keys(FOLIEN_VORLAGEN).filter((k) => !NICHT_BEFUELLBAR.includes(k));
+const editorSchema = { ...folieSchema, properties: { ...folieSchema.properties, vorlage: { type: 'string', enum: BEFUELLBAR } } };
+const editorVorlagenText = () => vorlagenText().split('\n').filter((z) => !NICHT_BEFUELLBAR.some((k) => z.startsWith(`- ${k} (`))).join('\n');
+const EDITOR_REGEL = `WICHTIG, abweichend von den Bauregeln: KEINE Standardfolie (vorlage "standard") und keine Platzhalter. Wähle eine dieser Vorlagen: ${BEFUELLBAR.join(', ')}. Alles, was die Lehrkraft sich wünscht, muss in den Feldern der Folie stehen (titel, satz, inhalt, punkte, frage, phasen …).`;
+
 /** Überarbeitet EINE bestehende Folie nach dem Wunsch der Lehrkraft (Seiteneditor, 2026-12-09). Vorlage darf wechseln, wenn der Wunsch es verlangt. */
 export async function folieUeberarbeiten(stunde, phase, folie, wunsch) {
   const r = await base44.integrations.Core.InvokeLLM({
@@ -121,17 +129,19 @@ export async function folieUeberarbeiten(stunde, phase, folie, wunsch) {
 ${kontext(stunde, phase, null)}
 Bisherige Folie (JSON): ${JSON.stringify({ ...kurz(folie), vorlage: folie.vorlage, punkte: folie.punkte, satzimpulse: folie.satzimpulse, bild: folie.bild })}
 Wunsch der Lehrkraft (evtl. frei gesprochen): ${wunsch}
-Ändere nur, was der Wunsch verlangt; alles andere bleibt. Behalte die Vorlage, außer der Wunsch verlangt ausdrücklich eine andere Art von Folie.
+Ändere nur, was der Wunsch verlangt; alles andere bleibt. Behalte die Vorlage, außer der Wunsch verlangt ausdrücklich eine andere Art von Folie oder die bisherige Vorlage kann den Inhalt nicht zeigen.
 ${BAUREGELN}
+${EDITOR_REGEL}
 VORLAGEN:
-${vorlagenText()}`,
-    response_json_schema: folieSchema,
+${editorVorlagenText()}`,
+    response_json_schema: editorSchema,
   });
-  const vorlage = FOLIEN_VORLAGEN[r.vorlage] ? r.vorlage : folie.vorlage;
+  const vorlage = BEFUELLBAR.includes(r.vorlage) ? r.vorlage : 'fokus';
   return { ...folie, ...r, vorlage, folientyp: FOLIEN_VORLAGEN[vorlage]?.folientyp || folie.folientyp, id: folie.id, verbund: folie.verbund, status: 'fertig' };
 }
 
-export async function folieAusWunsch(stunde, phase, art, wunsch, folien) {
+/** Eine neue Folie nach Wunsch. editor = true: nur Vorlagen, die den Inhalt anzeigen (Seiteneditor). */
+export async function folieAusWunsch(stunde, phase, art, wunsch, folien, editor = false) {
   const r = await base44.integrations.Core.InvokeLLM({
     model: MODELL,
     prompt: `Du bist der Stundenbau-Assistent. Baue GENAU EINE Folie, die die Lehrkraft in die Phase einfügt.
@@ -139,9 +149,10 @@ ${kontext(stunde, phase, null)}
 Bisherige Folien dieser Phase: ${folien.map(kurzFolie).join(' · ') || 'keine'}
 Gewünschte Art: ${art}. Was auf der Folie zu sehen sein soll: ${wunsch}
 ${BAUREGELN}
+${editor ? EDITOR_REGEL : ''}
 VORLAGEN (wähle die passendste, nicht "entwurf"):
-${vorlagenText()}`,
-    response_json_schema: folieSchema,
+${editor ? editorVorlagenText() : vorlagenText()}`,
+    response_json_schema: editor ? editorSchema : folieSchema,
   });
   return fertig(r, phase, 0);
 }
