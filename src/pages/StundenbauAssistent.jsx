@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Loader2, ArrowLeft, Clock, RefreshCw } from 'lucide-react';
 import useStundenbaukasten from '@/hooks/useStundenbaukasten';
-import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, alsPhase, amEinschubTeilen, einfuegen, neuePhase, BAUSTEIN_TYPEN } from '@/lib/stundenbaukasten';
+import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, amEinschubTeilen, einfuegen, neuePhase, BAUSTEIN_TYPEN } from '@/lib/stundenbaukasten';
 import { vorschlagen, mitVorlage } from '@/lib/kiBaukasten';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
 import BausteinPalette from '@/components/baukasten/BausteinPalette';
