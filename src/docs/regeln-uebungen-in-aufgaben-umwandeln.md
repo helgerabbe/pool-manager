@@ -326,3 +326,27 @@ Die 7 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'synced' 
 - **2e286:** Die Abschlussregel fehlte. Ergänzt, abgeleitet aus der internen Anweisung (nach drei bis vier Fragen eine Einschätzung geben).
 - **8d781:** Die zwei Varianten sind nicht gleichwertig. Variante 1 (Sport- und MuKuBi-Kurse) passt zum Lernpaket, Variante 2 (Sprach- und Naturwissenschaftskurse) nicht; ihre Aussagen sind nicht geprüft. Der Lehrkraft gemeldet.
 - **Unverändert:** Wissensspeicher und Abschlüsse der vier Lernpakete, die vorhandenen Aufgaben „Erstellung eines Plans für Poolzeiten" und „Regeln für das Buchungssystem: Was ist wichtig?", das Projekt „Alternative Organisation". Die Arbeitspläne sind nicht angepasst.
+
+## Einheit Grundlagen Musiktheorie und Epochen (umgewandelt am 2026-12-09)
+
+Die 13 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. Aus 13 Übungen wurden 13 Aufgaben, alle Entwürfe mit „GE" und „Pflicht". Die Lernpakete hatten noch keine Aufgaben. Reihenfolge nach dem Anlegedatum der Übungen, weil die Übungen keine eigene Reihenfolge hatten. Zusammengefasst wurde nichts: Sortierung und Zeitstrahl in „Überblick Musikepochen" behandeln dasselbe, der Zeitstrahl hat aber ein eigenes Bild.
+
+| Übung | Lernpaket | Platz | Titel | Element |
+|---|---|---|---|---|
+| 9a23c | Töne, Noten und das Notensystem | 1 | Töne am Klavier und im Violinschlüssel benennen | katalog (Externer Inhalt) |
+| 8b196 | Rhythmus, Takt und Metrum | 1 | Gespräch mit dem KI-Tutor: Rhythmus, Takt und Metrum | brian, leer |
+| 96ad8 | Rhythmus, Takt und Metrum | 2 | Notenwerte üben: Ganze, Halbe, Viertel und Achtel | katalog (Externer Inhalt) |
+| 448fd | Dur und Moll – Tonarten und ihre Wirkung | 1 | Gespräch mit dem KI-Tutor: Dur und Moll | brian, leer |
+| 1bac8 | Dur und Moll – Tonarten und ihre Wirkung | 2 | Dur- und Mollakkorde am Klavier und in Noten erkennen | katalog (Externer Inhalt) |
+| 234d0 | Intervalle | 1 | Gespräch mit dem KI-Tutor: Intervalle | brian, leer |
+| 5417b | Intervalle | 2 | Intervalle von der Prime bis zur Oktave bestimmen | katalog (Externer Inhalt) |
+| 2bdd4 | Überblick Musikepochen – Zeitleiste und Merkmale | 1 | Die Epochen der Reihe nach ordnen | katalog (Sortierung) |
+| 3f1d2 | Überblick Musikepochen – Zeitleiste und Merkmale | 2 | Die Epochen in den Zeitstrahl eintragen | katalog (Bildbeschriftung) |
+| f4897 | Überblick Musikepochen – Zeitleiste und Merkmale | 3 | Begriffe den Epochen zuordnen | katalog (Begriffe zuordnen), leer |
+| 55969 | Renaissance – Mehrstimmigkeit und neue Klangideale | 1 | Gespräch mit dem KI-Tutor: Renaissance | brian, leer |
+| 7ee69 | Renaissance – Mehrstimmigkeit und neue Klangideale | 2 | Quiz: Renaissance | katalog (KI-Quiz), leer |
+| f62bf | Renaissance – Mehrstimmigkeit und neue Klangideale | 3 | Zuordnungstraining: Renaissance | katalog (Zuordnungstraining), leer |
+
+- **Leer (7):** Die vier KI-Tutor-Gespräche hatten weder Anweisung noch interne Anweisung. Angelegt als geplantes Element mit Kurzbeschreibung. Die drei leeren Katalog-Übungen sind unverändert übernommen. Alle sieben sind unvollständig. Titel aus Format und Lernpaket, weil es keinen Inhalt gab.
+- **Reihenfolge:** Die KI-Tutor-Gespräche wurden früher angelegt als die Übungen auf musicca.com und stehen deshalb vorn. Didaktisch wäre umgekehrt naheliegend; der Lehrkraft gemeldet.
+- **Unverändert:** Wissensspeicher und Abschlüsse, die zwei Aufgaben ohne Lernpaket („Notennamen", „Ein Überblick über die Epochen"). Die Lernpakete Mittelalter, Barock, Klassik, Romantik und die zwei Lernpakete in „Musiktheorie trifft Musikgeschichte" hatten keine Übungen. Die Arbeitspläne sind nicht angepasst.
