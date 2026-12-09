@@ -4,14 +4,13 @@ import { toast } from 'sonner';
 import { Loader2, ArrowLeft, Clock, RefreshCw } from 'lucide-react';
 import useStundenbaukasten from '@/hooks/useStundenbaukasten';
 import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, alsPhase, amEinschubTeilen, einfuegen, neuePhase, BAUSTEIN_TYPEN } from '@/lib/stundenbaukasten';
-import { vorschlagen, fuellen, mitVorlage } from '@/lib/kiBaukasten';
-import { folieAusWunsch } from '@/lib/kiStundenbau';
+import { vorschlagen, mitVorlage } from '@/lib/kiBaukasten';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
 import BausteinPalette from '@/components/baukasten/BausteinPalette';
 import FundamentPanel from '@/components/baukasten/FundamentPanel';
 import AssistentLeiste from '@/components/baukasten/AssistentLeiste';
 import VorschlagsBereich from '@/components/baukasten/VorschlagsBereich';
-import BausteinDetail from '@/components/baukasten/BausteinDetail';
+import EditorPanel from '@/components/baukasten/EditorPanel';
 import AltinhalteHinweis from '@/components/baukasten/AltinhalteHinweis';
 import FolienDesignerDialog from '@/components/baukasten/FolienDesignerDialog';
 import UnterrichtStartenButton from '@/components/baukasten/UnterrichtStartenButton';
@@ -31,6 +30,7 @@ export default function StundenbauAssistent() {
   const [ersetzen, setErsetzen] = React.useState(false);
   const [design, setDesign] = React.useState(null);
   const [bereich, setBereich] = React.useState('bau');
+  const [breit, setBreit] = React.useState(false);
   const wissen = useEinheitWissen(stunde?.unterrichtseinheit_id);
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
@@ -70,7 +70,7 @@ export default function StundenbauAssistent() {
 
   return (
     <div className="flex h-full">
-      {!offenB && bereich === 'bau' && (
+      {!(offenB && breit) && bereich === 'bau' && (
         <aside className="w-64 shrink-0 overflow-y-auto border-r bg-card/50 p-4">
           <p className="mb-3 font-display font-bold">Bibliothek</p>
           <BausteinPalette fundament={bk.fundament} onHinzu={hinzu} onTypHinzu={typHinzu} onPhaseHinzu={phaseHinzu} />
@@ -94,10 +94,6 @@ export default function StundenbauAssistent() {
         <div className="mx-auto max-w-6xl space-y-5 px-8 py-6">
           {bereich !== 'bau' ? (
             <WissensBereich bereich={bereich} wissen={wissen} fundament={bk.fundament} onFundament={() => setFundOffen(true)} onZurueck={() => setBereich('bau')} />
-          ) : offenB ? (
-            <BausteinDetail b={offenB} kopf={kopf} startFolie={detail.folie} laedt={laedt} onAendern={setzeBaustein} onFertig={() => setDetail(null)}
-              onFuellen={() => mitLaden(async () => setzeBaustein(await fuellen(stunde, bk, offenB)))}
-              onEinfuegen={async (pos, art, wunsch) => { const f = await folieAusWunsch(kiStunde(stunde, bk), alsPhase(offenB), art, wunsch, offenB.folien); const l = [...offenB.folien]; l.splice(pos, 0, f); setzeBaustein({ ...offenB, folien: l }); }} />
           ) : (
             <>
               <AssistentLeiste laedt={laedt} leer={!bausteine.length} onVorschlag={vorschlag} />
@@ -105,7 +101,7 @@ export default function StundenbauAssistent() {
               <AltinhalteHinweis offen={bk.offen}
                 onUebernehmen={(i) => aendern({ bausteine: [...bausteine, neuerBaustein('inhalt', { titel: bk.offen[i].titel, folien: bk.offen[i].folien })], offen: bk.offen.filter((_, j) => j !== i) })}
                 onVerwerfen={(i) => aendern({ offen: bk.offen.filter((_, j) => j !== i) })} />
-              <AblaufZeitleiste phasenfolge={phasenfolge} bausteine={bausteine} kopf={kopf} onPatch={aendern}
+              <AblaufZeitleiste phasenfolge={phasenfolge} bausteine={bausteine} kopf={kopf} onPatch={aendern} aktivId={offenB?.id}
                 onLeerHinzu={(pid) => typHinzu('leer', pid)} onTyp={typSetzen}
                 onOeffnen={(bid, folie) => setDetail({ id: bid, folie })} onEntfernen={entfernen}
                 onFolieHinzu={(b, f) => setzeBaustein({ ...b, folien: [...b.folien, f] })}
@@ -119,6 +115,10 @@ export default function StundenbauAssistent() {
           )}
         </div>
       </main>
+      {offenB && bereich === 'bau' && (
+        <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} startFolie={detail.folie || 0} breit={breit} onBreit={() => setBreit(!breit)}
+          onAendern={setzeBaustein} onSchliessen={() => { setDetail(null); setBreit(false); }} onDesign={(i) => setDesign({ bid: offenB.id, i })} />
+      )}
       <FolienDesignerDialog folie={designB?.folien[design.i] || null} onAbbrechen={() => setDesign(null)}
         onOk={(f) => { setzeBaustein({ ...designB, folien: designB.folien.map((x, j) => (j === design.i ? f : x)) }); setDesign(null); }} />
       <FundamentPanel offen={fundOffen} onOffen={setFundOffen} fundament={bk.fundament} onAendern={(fundament) => aendern({ fundament })} />
