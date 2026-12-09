@@ -227,7 +227,7 @@ export function methodenFarben(bausteine) {
 /**
  * Fügt neue Bausteine ein. Der erste Teil landet in der Zielphase; der Abschluss einer geteilten
  * Methode in der letzten Phase, falls diese nach der Zielphase liegt, sonst in einer neuen Phase
- * „Abschluss“ am Ende. Gibt { phasenfolge, bausteine, meldung } zurück.
+ * „Abschluss“ am Ende. Gibt { patch: { phasenfolge, bausteine }, meldung } zurück.
  */
 export function einfuegen(bk, neue, zielPhaseId) {
   const phasenfolge = [...(bk.phasenfolge || [])];
@@ -242,7 +242,8 @@ export function einfuegen(bk, neue, zielPhaseId) {
     else meldung = `„${b.titel}“ liegt am Ende der Stunde in „${letzte.name || 'letzte Phase'}“.`;
     return { ...x, phase_id: letzte.id };
   });
-  return { ...normalisieren({ ...bk, phasenfolge, bausteine: [...(bk.bausteine || []), ...gesetzt] }), meldung };
+  const n = normalisieren({ ...bk, phasenfolge, bausteine: [...(bk.bausteine || []), ...gesetzt] });
+  return { patch: { phasenfolge: n.phasenfolge, bausteine: n.bausteine }, meldung };
 }
 
 export const fundamentText = (f) => [
