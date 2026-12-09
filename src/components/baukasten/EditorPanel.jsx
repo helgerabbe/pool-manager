@@ -174,7 +174,7 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
             <div className="flex gap-1.5 overflow-x-auto pb-1">
               {folien.map((f, j) => (
                 <button key={f.id || j} onClick={() => setNr(j)} title={folienName(f)} className={`w-24 shrink-0 overflow-hidden rounded border ${j === i ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100'}`}>
-                  <div className="pointer-events-none aspect-video"><div className="origin-top-left scale-[0.125] w-[800%]"><FolieAnzeige folie={f} ansicht={ansicht} kopf={kopf} /></div></div>
+                  <div className="pointer-events-none aspect-video overflow-hidden"><div className="origin-top-left scale-[0.125] w-[800%]"><FolieAnzeige folie={f} ansicht={ansicht} kopf={kopf} /></div></div>
                 </button>
               ))}
             </div>
