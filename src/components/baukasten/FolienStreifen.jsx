@@ -9,6 +9,21 @@ import FolieAnzeige from '@/components/aktivitaetengalerie/foliensatz/FolieAnzei
 export default function FolienStreifen({ folien, kopf, onFolie, dropId, onFolien, onBearbeiten }) {
   if (!folien?.length) return <p className="text-xs italic text-muted-foreground py-6">Noch keine Folien – über „+ Folie“ eine Folie oder einen Film einfügen.</p>;
   const verbunden = (i) => folien[i]?.verbund && folien[i].verbund === folien[i + 1]?.verbund;
+  // Ohne dropId (z. B. Vorschläge des Assistenten) nur ansehen: ohne Ziehen, damit kein DragDropContext nötig ist.
+  if (!dropId) {
+    return (
+      <div className="flex gap-2 overflow-x-auto pb-2">
+        {folien.map((f, i) => (
+          <button key={f.id || i} onClick={() => onFolie(i)} className="block w-44 shrink-0 text-left">
+            <div className="aspect-video overflow-hidden rounded-md border bg-card">
+              <div className="pointer-events-none origin-top-left scale-[0.23] w-[435%]"><FolieAnzeige folie={f} kopf={kopf} /></div>
+            </div>
+            <p className="mt-1 truncate text-[11px] text-muted-foreground"><b className="text-foreground">{i + 1}</b> {folienName(f)}</p>
+          </button>
+        ))}
+      </div>
+    );
+  }
   const entfernen = (i) => {
     const [a, z] = verbundBereich(folien, i);
     if (z > a && !window.confirm(`Diese Folie gehört zu einem Verbund aus ${z - a + 1} Folien. Den ganzen Verbund entfernen? (Zum Einzellöschen vorher die Verbindung lösen.)`)) return;
