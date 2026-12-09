@@ -31,6 +31,7 @@ export default function StundenbauAssistent() {
   const [design, setDesign] = React.useState(null);
   const [bereich, setBereich] = React.useState('bau');
   const [breit, setBreit] = React.useState(false);
+  const [hoehe, setHoehe] = React.useState(null);
   const wissen = useEinheitWissen(stunde?.unterrichtseinheit_id);
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
@@ -70,7 +71,8 @@ export default function StundenbauAssistent() {
 
   return (
     <div className="flex h-full">
-      {!(offenB && breit) && bereich === 'bau' && (
+      {/* Während der Editor offen ist, bekommt die Arbeitsfläche den Platz der Bibliothek. */}
+      {!offenB && bereich === 'bau' && (
         <aside className="w-64 shrink-0 overflow-y-auto border-r bg-card/50 p-4">
           <p className="mb-3 font-display font-bold">Bibliothek</p>
           <BausteinPalette fundament={bk.fundament} onHinzu={hinzu} onTypHinzu={typHinzu} onPhaseHinzu={phaseHinzu} />
