@@ -1,8 +1,8 @@
 import React from 'react';
 import { base44 } from '@/api/base44Client';
-import { ueberfuehren } from '@/lib/stundenbaukasten';
+import { ueberfuehren, normalisieren } from '@/lib/stundenbaukasten';
 
-/** Lädt eine Stunde, überführt sie beim ersten Öffnen ins neue Modell und speichert jede Änderung. */
+/** Lädt eine Stunde, überführt sie beim ersten Öffnen ins neue Modell (inkl. Phasen-Container) und speichert jede Änderung. */
 export default function useStundenbaukasten(id) {
   const [stunde, setStunde] = React.useState(null);
   const [einheitTitel, setEinheitTitel] = React.useState('');
@@ -11,8 +11,9 @@ export default function useStundenbaukasten(id) {
   React.useEffect(() => {
     (async () => {
       const s = await base44.entities.Unterrichtsstunde.get(id);
-      if (s.stundenbau?.version !== 2) {
-        s.stundenbau = ueberfuehren(s);
+      if (s.stundenbau?.version !== 2) s.stundenbau = ueberfuehren(s);
+      if (s.stundenbau?.version !== 2 || !Array.isArray(s.stundenbau.phasenfolge) || s.stundenbau.bausteine?.some((b) => !b.phase_id)) {
+        s.stundenbau = normalisieren(s.stundenbau);
         await base44.entities.Unterrichtsstunde.update(s.id, { stundenbau: s.stundenbau });
       }
       ref.current = s.stundenbau;
@@ -22,7 +23,9 @@ export default function useStundenbaukasten(id) {
   }, [id]);
 
   const aendern = React.useCallback(async (patch) => {
-    const neu = { ...ref.current, ...patch };
+    const roh = { ...ref.current, ...patch };
+    // Bausteine oder Phasen geändert: Container-Zuordnung und flache Reihenfolge stimmig halten.
+    const neu = patch.bausteine || patch.phasenfolge ? normalisieren(roh) : roh;
     ref.current = neu;
     setStunde((s) => ({ ...s, stundenbau: neu }));
     await base44.entities.Unterrichtsstunde.update(id, { stundenbau: neu });
