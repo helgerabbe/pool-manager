@@ -13,7 +13,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { BookOpen, LayoutGrid, Package, ClipboardList, Target, Compass, ListChecks, Bot, ShieldCheck, FileCheck2 } from 'lucide-react';
+import { BookOpen, LayoutGrid, Package, ClipboardList, Compass, ListChecks, Bot, ShieldCheck, FileCheck2 } from 'lucide-react';
 import { useRBAC } from '@/hooks/useRBAC';
 import { ROLLEN } from '@/lib/rbac';
 
@@ -101,7 +101,6 @@ const getVisibleTabs = (rolle, isBasismodul = false) => {
         { question: 'Was ist eine Aufgabenvorlage mit Varianten?', answer: 'Du baust eine Übung einmal sauber — zum Beispiel „Berechne den Flächeninhalt". Aus dieser Vorlage macht dir der Pool-Manager auf Knopfdruck weitere Übungen mit anderen Zahlen. So können die Schüler denselben Typ mehrfach trainieren.' },
         { question: 'Wann kann ich ein Lernpaket freigeben?', answer: 'Sobald jede Übung im Paket vollständig ist. Danach ist das Paket geschützt: Wer noch etwas ändern will, muss die Freigabe erst zurücknehmen.' },
         { question: 'Was bedeutet das grüne Schloss?', answer: 'Das Lernpaket ist freigegeben und geschützt. Wenn du doch noch etwas ändern willst, klicke auf das Schloss und nimm die Freigabe zurück.' },
-        { question: 'Was ist der Unterschied zum Reiter „Aufgaben"?', answer: 'Hier im Lernpaket sind die kleinen Grundlagen-Übungen, die sich selbst korrigieren. Im Reiter „Aufgaben" stehen die größeren, offenen Aufgaben, bei denen die Schüler etwas anwenden und der KI-Tutor Rückmeldung gibt.' },
       ],
       docsSlug: 'lernpakete-aktivitaeten',
     },
@@ -128,30 +127,6 @@ const getVisibleTabs = (rolle, isBasismodul = false) => {
         { question: 'Was ist der Erwartungshorizont?', answer: 'Deine Musterlösung: Was muss in einer guten Schülerantwort drinstehen? Der KI-Tutor richtet seine Rückmeldung daran aus. Je genauer du ihn schreibst, desto besser hilft er den Schülern.' },
       ],
       docsSlug: 'ebene-2-allgemeine-aufgaben',
-    },
-  },
-  {
-    value: 'ebene3', label: 'Projekte', icon: Target, step: 6, art: 'projekt',
-    help: {
-      title: 'Projekte — die großen, freien Aufgaben',
-      description: 'Hier legst du die Projekte an: Aufgaben, bei denen die Schüler selbst etwas planen und herstellen — ein Plakat, einen Podcast, eine Präsentation, ein Portfolio. Dafür gibt es keine Musterlösung. Stattdessen sagst du, was am Ende abgegeben werden soll und woran man eine gute Arbeit erkennt. Der KI-Tutor Brian begleitet die Schüler dann über mehrere Stunden durch das Projekt, ohne ihnen die Arbeit abzunehmen.',
-      features: [
-        'Aussuchen: kleinere Anwendungsaufgabe oder größeres Projekt?',
-        'Aus einer groben Idee (auch gesprochen) einen Aufgabenentwurf schreiben lassen',
-        'Anklicken, was abgegeben werden soll: Text · Präsentation · Zeitleiste · Bild · Grafik · Audio — oder etwas Eigenes',
-        'Beschreiben, worauf es dir besonders ankommt, und daraus Bewertungskriterien vorschlagen lassen',
-        'Die Bewertungskriterien nach deinem Geschmack anpassen (Name · Punkte · Beschreibung)',
-        'Festlegen, welche Lernziele die Schüler für das Projekt schon beherrschen müssen',
-        'Die Anweisung für den KI-Tutor auf Knopfdruck aus Aufgabe, Kriterien und Lernzielen zusammenstellen lassen',
-      ],
-      faqs: [
-        { question: 'Anwendungsaufgabe oder Projekt — was ist der Unterschied?', answer: 'Eine Anwendungsaufgabe ist kürzer und klar umrissen, zum Beispiel einen Text analysieren. Ein Projekt ist größer: Die Schüler planen, recherchieren und setzen selbst um — meist über mehrere Stunden.' },
-        { question: 'Wozu muss ich angeben, was abgegeben wird?', answer: 'Damit der KI-Tutor weiß, wohin er die Schüler begleiten soll. Er bewertet das fertige Plakat nicht — aber er hilft beim Erstellen, und dafür muss er wissen, dass es ein Plakat wird. Du kannst mehrere Formen ankreuzen oder eine eigene eintragen.' },
-        { question: 'Was sind die Bewertungskriterien?', answer: 'Statt einer Schulnote gibt es Bereiche wie „Inhaltliche Tiefe" oder „Gestaltung", jeweils mit Punkten und einer kurzen Beschreibung. Die KI schlägt dir passende Bereiche vor. Sie sind kein starres Raster, sondern zeigen dem KI-Tutor, worauf er die Schüler hinweisen soll.' },
-        { question: 'Was macht der KI-Tutor beim Projekt?', answer: 'Er führt die Schüler mit Fragen durch das Projekt, ohne ihnen die Lösung vorzusagen. Seine Anweisung erzeugst du im Reiter „KI-Tutor" mit einem Klick.' },
-        { question: 'Warum soll ich Lernziele zum Projekt angeben?', answer: 'Damit der KI-Tutor weiß, welche Grundlagen die Schüler dafür brauchen. Merkt er, dass jemand etwas nicht kann, schickt er ihn gezielt zurück in das passende Lernpaket.' },
-      ],
-      docsSlug: 'ebene-3-projektaufgaben',
     },
   },
   {
@@ -328,14 +303,18 @@ export default function WorkspaceTabs({ activeTab, onTabChange, isBasismodul = f
   if (istUebungsblock) {
     visibleTabs = [...UEBUNGSBLOCK_TAB_VALUES, 'brian']
       .map((val) => visibleTabs.find((t) => t.value === val))
-      .filter(Boolean)
-      .map((tab, idx) => ({ ...tab, step: idx + 1 }));
+      .filter(Boolean);
   } else if (isBasismodul) {
     visibleTabs = BASISMODUL_TAB_VALUES
       .map((val) => visibleTabs.find((t) => t.value === val))
-      .filter(Boolean)
-      .map((tab, idx) => ({ ...tab, step: idx + 1 }));
+      .filter(Boolean);
+  } else {
+    // 2026-12-09: Der Reiter „Übergreifende Aufgaben" entfällt bei Einheiten.
+    // Alle Aufgaben liegen jetzt in den Lernpaketen; nur der Übungsblock
+    // behält ihn, weil seine Aufgaben noch ohne Lernpaket sind.
+    visibleTabs = visibleTabs.filter((t) => t.value !== 'ebene2');
   }
+  visibleTabs = visibleTabs.map((tab, idx) => ({ ...tab, step: idx + 1 }));
   return (
     <TooltipProvider delayDuration={0}>
       <div className="flex flex-wrap items-center gap-1.5 shrink-0">

@@ -25,7 +25,6 @@ import MoodleExportTab from '@/components/workspace/MoodleExportTab';
 import BrianExportCockpitView from '@/components/export/BrianExportCockpitView';
 import AllgemeineAufgabenView from '@/components/allgemeineAufgaben/AllgemeineAufgabenView';
 import { base44 } from '@/api/base44Client';
-import ProjektaufgabenView from '@/components/projektaufgaben/ProjektaufgabenView';
 import LernpfadeCockpit from '@/components/lernpfade/LernpfadeCockpit';
 import PruefbereichTab from '@/components/pruefung/PruefbereichTab';
 import LoadingOverlay from '@/components/workspace/LoadingOverlay';
@@ -164,6 +163,18 @@ export default function Workspace({ initialEinheitId: initialEinheitIdProp = nul
   // Übungsblock: reduziertes Format (weniger Reiter, keine Projektaufgaben).
   // Siehe lib/einheitFormat — die Regeln stehen dort, nicht hier.
   const istUebungsblockFormat = istUebungsblock(einheit);
+
+  // 2026-12-09: Die Reiter „Übergreifende Aufgaben" und „Projekte" sind
+  // entfernt (nur der Übungsblock behält „Übergreifende Aufgaben"). Alte
+  // Direktlinks dorthin öffnen die Lernpakete; ein mitgegebenes ?aufgabe=
+  // öffnet dort die Aufgabe.
+  useEffect(() => {
+    if (!einheit) return;
+    if (activeTab === 'ebene3' || (activeTab === 'ebene2' && !istUebungsblockFormat)) {
+      handleTabChange('lernpakete');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, einheit?.id, istUebungsblockFormat]);
 
   useEffect(() => {
     if (selectedEinheitId || einheiten.length === 0) return;
@@ -1038,7 +1049,8 @@ export default function Workspace({ initialEinheitId: initialEinheitIdProp = nul
               </ErrorBoundary>
             </TabsContent>
 
-            {/* ── Tab 5: Allgemeine Aufgaben (Ebene 2) ────────────────────────── */}
+            {/* ── Übergreifende Aufgaben (nur noch im Übungsblock) ─────────────── */}
+            {istUebungsblockFormat && (
             <TabsContent value="ebene2" className="data-[state=active]:flex data-[state=inactive]:hidden flex-col flex-1 overflow-hidden m-0 p-0 min-h-0">
               <div className="flex-1 overflow-hidden min-h-0 flex flex-col">
                 <ErrorBoundary label="Allgemeine Aufgaben erstellen">
@@ -1054,22 +1066,7 @@ export default function Workspace({ initialEinheitId: initialEinheitIdProp = nul
                 </ErrorBoundary>
               </div>
             </TabsContent>
-
-            {/* ── Tab 6: Anwendungs- & Projektaufgaben (Ebene 3) ──────────────── */}
-            <TabsContent value="ebene3" className="data-[state=active]:flex data-[state=inactive]:hidden flex-col flex-1 overflow-hidden m-0 p-0 min-h-0">
-              <div className="flex-1 overflow-hidden min-h-0 flex flex-col">
-                <ErrorBoundary label="Anwendungs- und Projektaufgaben">
-                  <ProjektaufgabenView 
-                    einheitId={selectedEinheitId}
-                    einheit={einheit}
-                    kannBearbeiten={kannDieseEinheitBearbeiten && !isLockedByOther}
-                    userEmail={authUser?.email}
-                    userRole={rolle}
-                    isLockedByOther={isLockedByOther}
-                  />
-                </ErrorBoundary>
-              </div>
-            </TabsContent>
+            )}
 
             {/* ── Tab 7: Dashboards (Lernpfad-Architekt) ────────────────────── */}
             <TabsContent value="dashboards" className="data-[state=active]:flex data-[state=inactive]:hidden flex-col flex-1 overflow-hidden m-0 p-0 min-h-0">

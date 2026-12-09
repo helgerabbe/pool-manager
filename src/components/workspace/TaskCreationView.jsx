@@ -748,6 +748,30 @@ export default function TaskCreationView({ einheitId, einheit = null, kannBearbe
     setSelectedItem({ type: 'lernpaket', lernpaket: paket });
   }, [initialLernpaketId, lernpakete]);
 
+  // Deep-Link ?aufgabe=<id> (z. B. aus der Vollständigkeitsprüfung): die
+  // Aufgabe in ihrem Lernpaket bzw. an ihrem Themenfeld-Platz öffnen.
+  const aufgabeParam = searchParams.get('aufgabe');
+  const appliedAufgabeRef = useRef(null);
+  useEffect(() => {
+    if (!aufgabeParam || appliedAufgabeRef.current === aufgabeParam) return;
+    const aufgabe = alleAufgaben.find((a) => a.id === aufgabeParam);
+    if (!aufgabe) return;
+    if (aufgabe.lernpaket_id) {
+      const paket = lernpakete.find((p) => p.id === aufgabe.lernpaket_id);
+      if (!paket) return;
+      appliedAufgabeRef.current = aufgabeParam;
+      setOpenPacketIds(new Set([paket.id]));
+      setSelectedItem({ type: 'aufgabe', aufgabeId: aufgabe.id, lernpaket: paket });
+    } else if (aufgabe.themenfeld_platz) {
+      const themenfeld = themenfelder.find((t) => t.id === aufgabe.themenfeld_id);
+      const platz = THEMENFELD_PLAETZE.find((p) => p.key === aufgabe.themenfeld_platz);
+      if (!themenfeld || !platz) return;
+      appliedAufgabeRef.current = aufgabeParam;
+      setOpenPacketIds(new Set());
+      setSelectedItem({ type: 'aufgabe', aufgabeId: aufgabe.id, platz, themenfeld });
+    }
+  }, [aufgabeParam, alleAufgaben, lernpakete, themenfelder]);
+
   // Cleanup bei Unmount: Lock freigeben.
   // Härtung 2026-05-14: nutzt jetzt ebenfalls den gesicherten Endpunkt,
   // damit Audit-Log und RBAC-Pfad konsistent bleiben.
