@@ -88,7 +88,7 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
         const neu = await folieUeberarbeiten(stundeKi, phase, folie, wunsch);
         merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe Folie ${i + 1} „${neu.titel || folienName(neu)}“ überarbeitet.` }], { folien: folien.map((f, j) => (j === i ? neu : f)) });
       } else {
-        const neu = await folieAusWunsch(stundeKi, phase, ART_FUER_TYP[typ] || 'Inhaltsfolie', wunsch, folien);
+        const neu = await folieAusWunsch(stundeKi, phase, ART_FUER_TYP[typ] || 'Inhaltsfolie', wunsch, folien, true);
         const pos = folien.length ? i + 1 : 0;
         const liste = [...folien]; liste.splice(pos, 0, neu);
         merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe die Folie „${neu.titel || folienName(neu)}“ erstellt. Du kannst sie jetzt ändern lassen oder eine weitere dahinter bauen.` }], { folien: liste });
