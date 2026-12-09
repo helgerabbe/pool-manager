@@ -48,7 +48,7 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
   const ende = React.useRef(null);
 
   React.useEffect(() => { setNr(startFolie); }, [b.id, startFolie]);
-  React.useEffect(() => { setModus((b.folien || []).length ? 'aendern' : 'neu'); setFragen(null); setFein(false); }, [b.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => { setModus((b.folien || []).length ? 'aendern' : 'neu'); setFragen(null); setFein(false); }, [b.id]);
   React.useEffect(() => { ende.current?.scrollIntoView({ block: 'nearest' }); }, [gespraech.length, denkt]);
 
   const setze = (patch) => onAendern({ ...b, ...patch });
@@ -64,7 +64,7 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
       .catch(() => { if (!ab) setFragen({ fragen: [] }); })
       .finally(() => { if (!ab) setDenkt(false); });
     return () => { ab = true; };
-  }, [b.id, methodenVorlage]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [b.id, methodenVorlage]);
 
   const senden = async (eingabe) => {
     const wunsch = (eingabe ?? text).trim();
