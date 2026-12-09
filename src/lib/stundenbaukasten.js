@@ -128,6 +128,123 @@ export function kiStunde(stunde, bk) {
   return { ...stunde, stundenziel: bk.fundament.ziel, planer_stand: { ...ps, v: { ...v, anker: { ...(v.anker || {}), thema: bk.fundament.thema }, ziel: { ...(v.ziel || {}), haupt: bk.fundament.ziel } }, entwurf: { phasen: bk.bausteine.map(alsPhase) } } };
 }
 
+// ---------------------------------------------------------------------------
+// ARBEITSFLÄCHE (2026-12-09, Konzept „Grafische Unterrichtsplanung“):
+// bk.phasenfolge = [{ id, name }] sind die Phasen-Container (dürfen leer sein, Name frei).
+// Baustein: phase_id (Container), typ (einer der Bausteintypen, optional; sonst abgeleitet),
+// methode_gruppe (verbindet Teile EINER Methode, z. B. vor und nach dem Einschub).
+// bk.bausteine bleibt eine flache Liste in Ablauf-Reihenfolge (Live-Raum und KI lesen sie unverändert).
+// ---------------------------------------------------------------------------
+
+export const PHASEN_KATALOG = ['Ankommen', 'Einstieg', 'Vorwissen aktivieren', 'Problemstellung', 'Input', 'Erarbeitung', 'Präsentation', 'Sicherung', 'Übung', 'Anwendung', 'Vertiefung', 'Lernkontrolle', 'Reflexion', 'Hausaufgabe', 'Abschluss'];
+
+/** Die sieben Bausteintypen: wer handelt und was zeigen Tafel und Schülergerät. */
+export const BAUSTEIN_TYPEN = {
+  leer: { label: 'Leer', hinweis: 'Platzhalter, noch offen' },
+  zeigen: { label: 'Zeigen', hinweis: 'Lehrkraft zeigt oder erklärt: Folien, Pultkamera, Video, Audio' },
+  regie: { label: 'Erklären/Regie', hinweis: 'Ablauf, Aufstellung, Anweisungen' },
+  gespraech: { label: 'Gespräch', hinweis: 'Plenum, Paare oder Gruppen sprechen' },
+  bearbeiten: { label: 'Bearbeiten', hinweis: 'Schüler bearbeiten eine Aufgabe' },
+  praesentieren: { label: 'Präsentieren', hinweis: 'Schüler zeigen Ergebnisse an der Tafel' },
+  plenum: { label: 'Live-Plenum', hinweis: 'Umfrage, Abstimmung, Sammlung live' },
+};
+
+const PLENUM_FOLIEN = ['kartenabfrage', 'abstimmung', 'positionierung', 'sammlung', 'sammlung_procontra', 'reflexion'];
+
+/** Typ eines Bausteins: gesetzt oder aus Art und Folien abgeleitet. 'methode' = Teil einer Methode. */
+export function bausteinTyp(b) {
+  if (hatMethode(b)) return 'methode';
+  if (b.typ && BAUSTEIN_TYPEN[b.typ]) return b.typ;
+  const folien = b.folien || [];
+  if (b.art === 'uebung') return 'bearbeiten';
+  if (!folien.length) return 'leer';
+  if (folien.some((f) => PLENUM_FOLIEN.includes(f.standard))) return 'plenum';
+  if (folien.some((f) => f.folientyp === 'aufgabe')) return 'bearbeiten';
+  if (folien.every((f) => ['organisation', 'methode'].includes(f.folientyp))) return 'regie';
+  return 'zeigen';
+}
+
+/** Offen = noch ohne Inhalt (gestrichelt dargestellt). */
+export const istOffen = (b) => !(b.folien || []).length;
+
+export const neuePhase = (name = '') => ({ id: `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, name });
+
+/**
+ * Bringt einen Baukasten in die Container-Form: legt bei Bedarf die Phasenfolge aus den alten
+ * Phasen-Überschriften (b.phase) an, ordnet jedem Baustein einen Container zu, verbindet
+ * geteilte Methoden und sortiert die flache Liste nach Containern. Ändert nichts Inhaltliches.
+ */
+export function normalisieren(bk) {
+  let phasenfolge = Array.isArray(bk.phasenfolge) ? [...bk.phasenfolge] : null;
+  let bausteine = (bk.bausteine || []).map((b) => ({ ...b }));
+  if (!phasenfolge) {
+    phasenfolge = [];
+    let aktuell = null;
+    bausteine.forEach((b) => {
+      if (!aktuell || b.phase) { aktuell = neuePhase(b.phase || ''); phasenfolge.push(aktuell); }
+      b.phase_id = aktuell.id;
+    });
+  }
+  if (!phasenfolge.length) phasenfolge.push(neuePhase(''));
+  const ids = phasenfolge.map((p) => p.id);
+  const letzte = ids[ids.length - 1];
+  bausteine.forEach((b) => { if (!ids.includes(b.phase_id)) b.phase_id = letzte; });
+  // Alte geteilte Methoden („… – Abschluss“) mit ihrem ersten Teil verbinden.
+  bausteine.forEach((b, i) => {
+    if (b.methode_gruppe || b.art !== 'methode' || !/– Abschluss$/.test(b.titel || '')) return;
+    const vorn = bausteine.slice(0, i).reverse().find((x) => x.art === 'methode' && x.methode === b.methode);
+    if (vorn) { vorn.methode_gruppe = vorn.methode_gruppe || vorn.id; b.methode_gruppe = vorn.methode_gruppe; }
+  });
+  bausteine = phasenfolge.flatMap((p) => bausteine.filter((b) => b.phase_id === p.id));
+  // Phasenname zusätzlich am ersten Baustein (Altfeld, z. B. für ältere Ansichten).
+  bausteine.forEach((b, i) => { const p = phasenfolge.find((x) => x.id === b.phase_id); b.phase = i === 0 || bausteine[i - 1].phase_id !== b.phase_id ? (p?.name || '') : ''; });
+  return { ...bk, phasenfolge, bausteine };
+}
+
+/** Methodenfarben: jede Methode der Stunde bekommt ihre eigene, Teile einer Methode dieselbe. */
+export const METHODEN_FARBEN = [
+  { rand: 'border-l-violet-500', bg: 'bg-violet-50', chip: 'bg-violet-100 text-violet-900 border-violet-200' },
+  { rand: 'border-l-teal-500', bg: 'bg-teal-50', chip: 'bg-teal-100 text-teal-900 border-teal-200' },
+  { rand: 'border-l-rose-500', bg: 'bg-rose-50', chip: 'bg-rose-100 text-rose-900 border-rose-200' },
+  { rand: 'border-l-amber-500', bg: 'bg-amber-50', chip: 'bg-amber-100 text-amber-900 border-amber-200' },
+  { rand: 'border-l-sky-500', bg: 'bg-sky-50', chip: 'bg-sky-100 text-sky-900 border-sky-200' },
+  { rand: 'border-l-lime-600', bg: 'bg-lime-50', chip: 'bg-lime-100 text-lime-900 border-lime-200' },
+];
+
+/** Karte Baustein-ID -> Farbe (nur für Methodenteile). */
+export function methodenFarben(bausteine) {
+  const gruppen = [];
+  const karte = {};
+  (bausteine || []).forEach((b) => {
+    if (!hatMethode(b)) return;
+    const g = b.methode_gruppe || b.id;
+    if (!gruppen.includes(g)) gruppen.push(g);
+    karte[b.id] = METHODEN_FARBEN[gruppen.indexOf(g) % METHODEN_FARBEN.length];
+  });
+  return karte;
+}
+
+/**
+ * Fügt neue Bausteine ein. Der erste Teil landet in der Zielphase; der Abschluss einer geteilten
+ * Methode in der letzten Phase, falls diese nach der Zielphase liegt, sonst in einer neuen Phase
+ * „Abschluss“ am Ende. Gibt { phasenfolge, bausteine, meldung } zurück.
+ */
+export function einfuegen(bk, neue, zielPhaseId) {
+  const phasenfolge = [...(bk.phasenfolge || [])];
+  const ziel = phasenfolge.find((p) => p.id === zielPhaseId) || phasenfolge[phasenfolge.length - 1];
+  const gruppe = neue.length > 1 ? neue[0].id : null;
+  let meldung = '';
+  const gesetzt = neue.map((b, i) => {
+    const x = { ...b, ...(gruppe ? { methode_gruppe: gruppe } : {}) };
+    if (i === 0) return { ...x, phase_id: ziel.id };
+    let letzte = phasenfolge[phasenfolge.length - 1];
+    if (letzte.id === ziel.id) { letzte = neuePhase('Abschluss'); phasenfolge.push(letzte); meldung = `„${b.titel}“ liegt in einer neuen Phase „Abschluss“ am Ende der Stunde.`; }
+    else meldung = `„${b.titel}“ liegt am Ende der Stunde in „${letzte.name || 'letzte Phase'}“.`;
+    return { ...x, phase_id: letzte.id };
+  });
+  return { ...normalisieren({ ...bk, phasenfolge, bausteine: [...(bk.bausteine || []), ...gesetzt] }), meldung };
+}
+
 export const fundamentText = (f) => [
   `Thema: ${f.thema}`, f.ziel && `Ziel: ${f.ziel}`,
   f.kernaufgaben?.length && `Kernaufgaben: ${f.kernaufgaben.map((a) => a.titel).join('; ')}`,
