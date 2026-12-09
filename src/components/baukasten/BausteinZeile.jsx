@@ -42,11 +42,11 @@ export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeff
     <div onDragOver={(e) => { if (onFolieHinzu && e.dataTransfer.types.includes('text/standardfolie')) { e.preventDefault(); setUeber(true); } }}
       onDragLeave={() => setUeber(false)} onDrop={ablegen}
       className={`rounded-xl border p-3 shadow-sm transition ${farbe ? `border-l-4 ${farbe.rand} ${farbe.bg}` : 'bg-card'} ${vorschlag ? 'border-dashed border-primary/50 bg-primary/[0.03]' : offen ? 'border-2 border-dashed border-muted-foreground/50' : ''} ${ueber ? 'ring-2 ring-chart-4' : aktiv ? 'ring-2 ring-primary' : ''}`}>
-      <div className={`flex items-center gap-3 ${offen && !vorschlag ? '' : 'mb-3'}`}>
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${offen && !vorschlag ? '' : 'mb-3'}`}>
         {griff ? <span {...griff} className="cursor-grab text-muted-foreground"><GripVertical className="h-4 w-4" /></span> : null}
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{nr}</span>
         {methode !== '' ? <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${farbe ? farbe.chip : ARTEN.methode.farbe}`}>Methode</span> : <TypChip b={b} onTyp={vorschlag ? null : onTyp} />}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[10rem] flex-1">
           <p className="flex min-w-0 items-baseline truncate font-display font-bold">
             {vorschlag || !onTitel ? (b.titel || 'Ohne Titel') : (
               <input defaultValue={b.titel || ''} key={b.titel} placeholder="Ohne Titel" size={Math.max((b.titel || '').length, 8)}
@@ -57,7 +57,7 @@ export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeff
             {methode ? <span className="font-normal text-muted-foreground"> · {methode}</span> : methode === null ? <span className="font-normal italic text-accent"> · Methode noch offen</span> : ''}</p>
           {b.beschreibung && <p className="truncate text-xs text-muted-foreground">{b.beschreibung}</p>}
         </div>
-        <span className="text-[11px] text-muted-foreground">{mitGeraeten(b) ? 'Mit Geräten' : 'Nur Tafel'}</span>
+        <span className="whitespace-nowrap text-[11px] text-muted-foreground">{mitGeraeten(b) ? 'Mit Geräten' : 'Nur Tafel'}</span>
         {vorschlag || !onZeit
           ? b.minuten > 0 && <span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{zeitText(b)}</span>
           : <ZeitPopover b={b} onZeit={onZeit} />}
