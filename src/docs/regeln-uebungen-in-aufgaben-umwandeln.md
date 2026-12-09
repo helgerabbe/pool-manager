@@ -350,4 +350,32 @@ Die 13 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. A
 - **Leer (7):** Die vier KI-Tutor-Gespräche hatten weder Anweisung noch interne Anweisung. Angelegt als geplantes Element mit Kurzbeschreibung. Die drei leeren Katalog-Übungen sind unverändert übernommen. Alle sieben sind unvollständig. Titel aus Format und Lernpaket, weil es keinen Inhalt gab.
 - **Reihenfolge:** Zunächst nach Anlegedatum, dabei standen die KI-Tutor-Gespräche vorn. Auf Wunsch der Lehrkraft stehen sie jetzt in jedem Lernpaket am Ende (Plätze in der Tabelle oben sind damit überholt).
 - **Übergreifende Aufgaben eingeordnet (2026-12-09):** „Notennamen" nach „Töne, Noten und das Notensystem" (Platz 2), „Ein Überblick über die Epochen" nach „Überblick Musikepochen" (Platz 4), beide „GE" und „Pflicht". Beide bestehen nur aus einem leeren Material-Element.
+
+## Einheit Berufliche Selbstverwirklichung (umgewandelt am 2026-12-09)
+
+Die 15 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. Aus 15 Übungen wurden 15 Aufgaben, alle Entwürfe mit „GE" und „Pflicht". Zusammengefasst wurde nichts. Reihenfolge im Lernpaket: erst die übrigen Aufgaben, KI-Tutor-Gespräche immer am Ende (Wunsch der Lehrkraft, seit Musiktheorie); innerhalb der Gruppen vorhandene Aufgaben vor neuen, sonst nach Anlegedatum.
+
+| Übung | Lernpaket | Platz | Titel | Element |
+|---|---|---|---|---|
+| ff93b | Vorbereitung und Bewerbung | 1 | Steckbrief meines Praktikumsbetriebs | offen |
+| 005a3 | Vorbereitung und Bewerbung | 2 | Die Bausteine eines Bewerbungsanschreibens ordnen | katalog (Sortierung) |
+| 61b4c | Rechte und Pflichten im Betrieb | 1 | Rechte und Pflichten im Betrieb zuordnen | katalog (Zuordnungstraining) |
+| 297eb | Sicherheit, Hygiene und Verhalten im Betrieb | 1 | Tims erste Woche im Praktikum | offen |
+| 3135b | Regionaler Arbeitsmarkt | 1 | Lückentext: Der regionale Arbeitsmarkt im Landkreis Harburg | katalog (Lückentext) |
+| 7642d | Regionaler Arbeitsmarkt | 2 | Drei Berufe auswählen und recherchieren | offen, leer |
+| 312cf | Zukunftsfähige Berufe | 1 | Anforderungen meines Wunschberufs recherchieren | offen |
+| 6d0ca | Praktikumsplatzsuche | 1 | Praktikumsplätze auf zwei Portalen suchen | offen |
+| ba5ea | Austauschprogramme | 1 | Das Parlamentarische Patenschafts-Programm (PPP) | offen |
+| a71bf | Ausbildungshilfen und staatliche Förderangebote | 1 | Lückentexte zu den drei Lernvideos | katalog ×3 (Lückentext) |
+| d23f3 | Eigene Ressourcen entdecken | 2 | Job, Beruf und Berufung beschreiben | brian |
+| fd463 | Chancengleichheit im Beruf | 1 | Equal Pay Day: Die Grafik beschreiben | brian |
+| e5654 | Chancengleichheit im Beruf | 2 | Die Frauenquote erklären | brian |
+| 7251b | Selbstdarstellung in sozialen Medien | 2 | Bewerbungsformen und soziale Netzwerke | brian |
+| 9c816 | Ständige Verfügbarkeit und ortsflexibles Arbeiten | 2 | Crowdworking | brian |
+
+- **a71bf:** Die drei „Varianten" sind keine gleichwertigen Fassungen, sondern je ein Lückentext zu einem der drei Videos im Wissensspeicher (schulische und duale Ausbildung, Hilfen in der Ausbildung, Studienfinanzierung). Deshalb drei Elemente nacheinander statt „1 von 3". Alle drei waren Entwürfe.
+- **7642d:** keine fertige Fassung. Geplantes Element ohne Fragment, Auftragstext als Aufgabenstellung und Kurzbeschreibung. Unvollständig. Hätte sich mit dem Lückentext davor zusammenfassen lassen (beide arbeiten mit dem Text aus dem Wissensspeicher); nicht gemacht, weil sie leer ist.
+- **KI-Tutor (5):** Alle hatten Anweisung, interne Anweisung, Dialogname und Abschlussregel; das Bild steht als Aufgabenbild am Element.
+- **Übergreifende Aufgaben eingeordnet (Inhalt unverändert, „GE", „Pflicht"):** „Bildungsdurchlässigkeit diskutieren" nach „Bildungswege im Vergleich" (Platz 2), „Frauen in Führungspositionen" nach „Chancengleichheit im Beruf" (Platz 3), „Ausgangspunkte für die Berufswahl" nach „Eigene Ressourcen entdecken" (Platz 1). Alle drei sind KI-Tutor-Aufgaben im alten Einzelmodus.
+- **Unverändert:** Wissensspeicher, Abschlüsse, die zwei Projekte. Die Arbeitspläne sind nicht angepasst.
 - **Unverändert:** Wissensspeicher und Abschlüsse, die zwei Aufgaben ohne Lernpaket („Notennamen", „Ein Überblick über die Epochen"). Die Lernpakete Mittelalter, Barock, Klassik, Romantik und die zwei Lernpakete in „Musiktheorie trifft Musikgeschichte" hatten keine Übungen. Die Arbeitspläne sind nicht angepasst.
