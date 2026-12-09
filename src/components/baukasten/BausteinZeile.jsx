@@ -28,7 +28,7 @@ function TypChip({ b, onTyp }) {
 }
 
 /** Eine Karte der Arbeitsfläche: Kopf (Typ, Titel, Richtwert) + horizontaler Folienstreifen. Gestrichelt = noch offen, farbiger Rand = Teil einer Methode. */
-export default function BausteinZeile({ b, nr, kopf, griff, farbe, onOeffnen, onEntfernen, vorschlag, onUebernehmen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onZeit, onTyp }) {
+export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeffnen, onEntfernen, vorschlag, onUebernehmen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onZeit, onTyp }) {
   const methode = methodeAnzeige(b, useMethodenNamen());
   const offen = istOffen(b);
   const [ueber, setUeber] = React.useState(false);
@@ -41,7 +41,7 @@ export default function BausteinZeile({ b, nr, kopf, griff, farbe, onOeffnen, on
   return (
     <div onDragOver={(e) => { if (onFolieHinzu && e.dataTransfer.types.includes('text/standardfolie')) { e.preventDefault(); setUeber(true); } }}
       onDragLeave={() => setUeber(false)} onDrop={ablegen}
-      className={`rounded-xl border p-3 shadow-sm transition ${farbe ? `border-l-4 ${farbe.rand} ${farbe.bg}` : 'bg-card'} ${vorschlag ? 'border-dashed border-primary/50 bg-primary/[0.03]' : offen ? 'border-2 border-dashed border-muted-foreground/50' : ''} ${ueber ? 'ring-2 ring-chart-4' : ''}`}>
+      className={`rounded-xl border p-3 shadow-sm transition ${farbe ? `border-l-4 ${farbe.rand} ${farbe.bg}` : 'bg-card'} ${vorschlag ? 'border-dashed border-primary/50 bg-primary/[0.03]' : offen ? 'border-2 border-dashed border-muted-foreground/50' : ''} ${ueber ? 'ring-2 ring-chart-4' : aktiv ? 'ring-2 ring-primary' : ''}`}>
       <div className={`flex items-center gap-3 ${offen && !vorschlag ? '' : 'mb-3'}`}>
         {griff ? <span {...griff} className="cursor-grab text-muted-foreground"><GripVertical className="h-4 w-4" /></span> : null}
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{nr}</span>
