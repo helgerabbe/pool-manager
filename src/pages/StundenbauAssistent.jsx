@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Loader2, ArrowLeft, Clock, RefreshCw } from 'lucide-react';
 import useStundenbaukasten from '@/hooks/useStundenbaukasten';
-import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, alsPhase, amEinschubTeilen } from '@/lib/stundenbaukasten';
+import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, alsPhase, amEinschubTeilen, einfuegen, neuePhase, BAUSTEIN_TYPEN } from '@/lib/stundenbaukasten';
 import { vorschlagen, fuellen, mitVorlage } from '@/lib/kiBaukasten';
 import { folieAusWunsch } from '@/lib/kiStundenbau';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
@@ -21,7 +21,7 @@ import WissensLeiste from '@/components/baukasten/wissen/WissensLeiste';
 import WissensBereich from '@/components/baukasten/wissen/WissensBereich';
 import useEinheitWissen from '@/hooks/useEinheitWissen';
 
-/** Stundenbaukasten: Fundament + vertikaler Ablauf aus Methoden, Inhaltsfolien und Übungen. */
+/** Stundenbaukasten: Fundament + Arbeitsfläche aus Phasen-Containern mit Bausteinen; Bibliothek links (2026-12-09). */
 export default function StundenbauAssistent() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -39,7 +39,26 @@ export default function StundenbauAssistent() {
   const bausteine = bk.bausteine || [];
   const mitLaden = async (fn) => { setLaedt(true); try { await fn(); } catch { toast.error('Der Assistent hat nicht geantwortet. Bitte noch einmal versuchen.'); } finally { setLaedt(false); } };
   const setzeBaustein = (b) => aendern({ bausteine: bausteine.map((x) => (x.id === b.id ? b : x)) });
-  const hinzu = async (art, daten) => aendern({ bausteine: [...bausteine, ...amEinschubTeilen(await mitVorlage(neuerBaustein(art, daten), stunde.fach))] });
+  const phasenfolge = bk.phasenfolge || [];
+  const ablegen = (neue, zielPhaseId) => {
+    const { patch, meldung } = einfuegen(bk, neue, zielPhaseId);
+    aendern(patch);
+    if (meldung) toast.info(meldung);
+  };
+  const hinzu = async (art, daten, zielPhaseId) => ablegen(amEinschubTeilen(await mitVorlage(neuerBaustein(art, daten), stunde.fach)), zielPhaseId);
+  const typHinzu = (typ, zielPhaseId) => ablegen([neuerBaustein(typ === 'bearbeiten' ? 'uebung' : 'inhalt', { typ, titel: typ === 'leer' ? '' : BAUSTEIN_TYPEN[typ].label })], zielPhaseId);
+  const phaseHinzu = (name) => aendern({ phasenfolge: [...phasenfolge, neuePhase(name)] });
+  const typSetzen = (b, typ) => setzeBaustein({ ...b, typ, art: typ === 'bearbeiten' ? 'uebung' : b.art === 'uebung' ? 'inhalt' : b.art });
+  const entfernen = (bid) => {
+    const b = bausteine.find((x) => x.id === bid);
+    const teile = b?.methode_gruppe ? bausteine.filter((x) => x.methode_gruppe === b.methode_gruppe) : [];
+    if (teile.length > 1) {
+      const alle = window.confirm(`„${b.titel}“ gehört zur Methode „${b.methode}“, die aus ${teile.length} Teilen besteht.\n\nOK = ganze Methode entfernen\nAbbrechen = nur diesen Teil entfernen`);
+      aendern({ bausteine: bausteine.filter((x) => (alle ? x.methode_gruppe !== b.methode_gruppe : x.id !== bid)) });
+      return;
+    }
+    aendern({ bausteine: bausteine.filter((x) => x.id !== bid) });
+  };
   const zurueck = () => (detail ? setDetail(null) : navigate(-1));
   const vorschlag = (wunsch) => mitLaden(async () => { setErsetzen(!wunsch && !bausteine.length ? false : !wunsch); await aendern({ vorschlaege: await vorschlagen(stunde, bk, wunsch) }); });
   const entscheiden = (vid, ja) => {
@@ -52,6 +71,12 @@ export default function StundenbauAssistent() {
 
   return (
     <div className="flex h-full">
+      {!offenB && bereich === 'bau' && (
+        <aside className="w-64 shrink-0 overflow-y-auto border-r bg-card/50 p-4">
+          <p className="mb-3 font-display font-bold">Bibliothek</p>
+          <BausteinPalette fundament={bk.fundament} onHinzu={hinzu} onTypHinzu={typHinzu} onPhaseHinzu={phaseHinzu} />
+        </aside>
+      )}
       <main className="min-w-0 flex-1 overflow-y-auto">
         <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-background/90 px-8 py-4 backdrop-blur">
           <button onClick={zurueck} className="text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /></button>
@@ -81,11 +106,12 @@ export default function StundenbauAssistent() {
               <AltinhalteHinweis offen={bk.offen}
                 onUebernehmen={(i) => aendern({ bausteine: [...bausteine, neuerBaustein('inhalt', { titel: bk.offen[i].titel, folien: bk.offen[i].folien })], offen: bk.offen.filter((_, j) => j !== i) })}
                 onVerwerfen={(i) => aendern({ offen: bk.offen.filter((_, j) => j !== i) })} />
-              <AblaufZeitleiste bausteine={bausteine} kopf={kopf} onReihenfolge={(l) => aendern({ bausteine: l })}
-                onOeffnen={(bid, folie) => setDetail({ id: bid, folie })} onEntfernen={(bid) => aendern({ bausteine: bausteine.filter((b) => b.id !== bid) })}
+              <AblaufZeitleiste phasenfolge={phasenfolge} bausteine={bausteine} kopf={kopf} onPatch={aendern}
+                onLeerHinzu={(pid) => typHinzu('leer', pid)} onTyp={typSetzen}
+                onOeffnen={(bid, folie) => setDetail({ id: bid, folie })} onEntfernen={entfernen}
                 onFolieHinzu={(b, f) => setzeBaustein({ ...b, folien: [...b.folien, f] })}
                 onFolien={(b, folien) => setzeBaustein({ ...b, folien })}
-                onBearbeiten={(b, i) => setDesign({ bid: b.id, i })} onPhase={(b, phase) => setzeBaustein({ ...b, phase })} onTitel={(b, titel, zeit) => setzeBaustein(zeit ? { ...b, ...zeit } : { ...b, titel })} />
+                onBearbeiten={(b, i) => setDesign({ bid: b.id, i })} onTitel={(b, titel, zeit) => setzeBaustein(zeit ? { ...b, ...zeit } : { ...b, titel })} />
               {stunde.planer_stand?.entwurf?.phasen?.length > 0 && (
                 <button onClick={() => window.confirm('Ablauf und Fundament aus der Planung neu übernehmen? Der jetzige Ablauf wird ersetzt.') && aendern(ueberfuehren(stunde))}
                   className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><RefreshCw className="h-3 w-3" /> Aus der Planung neu übernehmen</button>
@@ -94,12 +120,6 @@ export default function StundenbauAssistent() {
           )}
         </div>
       </main>
-      {!offenB && bereich === 'bau' && (
-        <aside className="w-72 shrink-0 overflow-y-auto border-l bg-card/50 p-4">
-          <p className="mb-4 font-display font-bold">Bausteine</p>
-          <BausteinPalette fundament={bk.fundament} onHinzu={hinzu} />
-        </aside>
-      )}
       <FolienDesignerDialog folie={designB?.folien[design.i] || null} onAbbrechen={() => setDesign(null)}
         onOk={(f) => { setzeBaustein({ ...designB, folien: designB.folien.map((x, j) => (j === design.i ? f : x)) }); setDesign(null); }} />
       <FundamentPanel offen={fundOffen} onOffen={setFundOffen} fundament={bk.fundament} onAendern={(fundament) => aendern({ fundament })} />
