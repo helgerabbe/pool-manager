@@ -406,8 +406,34 @@ Die 17 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. D
 - **Zusammengefasst:** c6f75 (Begriffe und Erklärungen) und d1ba6 (Situationen) üben dieselben sechs Gestaltungsmittel und bauen aufeinander auf.
 - **9536e:** Die fünf „Varianten" sind je ein Quiz zu einer Epoche (Antike, Romanik, Gotik, Renaissance, Barock), keine gleichwertigen Fassungen. Deshalb fünf Elemente nacheinander statt „1 von 5".
 - **7aad7:** Aufgabensequenz ausgepackt (zwei Videos, zwei Zeichenaufträge), Kennungen und Inhalte unverändert, Elementtitel ergänzt.
-- **Offen, leer (4):** keine fertige Fassung. Geplantes Element ohne Fragment, Auftragstext als Aufgabenstellung und Kurzbeschreibung. Unvollständig. Drei davon (5b064, 67e61, fbfa6) sind Zeichenaufträge auf Papier und würden auch als Handlungsaufgabe passen.
+- **Offen, leer (4):** keine fertige Fassung. Geplantes Element ohne Fragment, Auftragstext als Aufgabenstellung und Kurzbeschreibung. Unvollständig. Drei davon (5b064, 67e61, fbfa6) sind Zeichenaufträge auf Papier; sie sind seit 2026-12-09 auf Wunsch der Lehrkraft Handlungsaufgaben (Element „handlung“): Auftragstext ohne die erste Zeile als Arbeitsauftrag, die Zeile „Material: …“ als Materialhinweis, Bestätigung „Ich habe meine Zeichnung fertig.“, Aufgabenstellung an der Aufgabe geleert. Leer bleibt nur bd8a2.
 - **Übergreifende Aufgaben eingeordnet (Inhalt unverändert, „GE", „Pflicht"):** „Noras Wohnung" (Platz 5) und „Noras und Finns Wohnung" (Platz 6) nach „Grundriss". Beide im alten Einzelmodus mit Aufgabenstellung als PDF.
 - **Aufgefallen, nicht geändert:** Die Lernpakete „Architektur in unserem Alltag" und „Nachhaltiges Bauen" hängen an keinem Themenfeld und haben keine Übungen.
 - **Unverändert:** Wissensspeicher, Abschlüsse, das Projekt „Panorama-Bergstation". Die Arbeitspläne sind nicht angepasst.
+
+## Einheit Design (umgewandelt am 2026-12-09)
+
+Die 14 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. Aus 14 Übungen wurden 14 Aufgaben, alle Entwürfe mit „GE" und „Pflicht". Reihenfolge nach der Reihenfolge der Übungen, ohne Reihenfolge nach Anlegedatum. Keine KI-Tutor-Gespräche, keine Übung mit mehreren Varianten.
+
+| Übung | Lernpaket | Platz | Titel | Element |
+|---|---|---|---|---|
+| 7ad33 | Design im Alltag | 1 | Fachbegriffe zum Design zuordnen | katalog (Begriffe zuordnen) |
+| 1af5b | Design im Alltag | 2 | Lückentext: Was ist Design? | katalog (Lückentext) |
+| 933f5 | Design im Alltag | 3 | Quiz: Was ist Design? | katalog (Miniquiz) |
+| b2e41 | Form und Funktion | 1 | Begriffe zu Form und Funktion zuordnen | katalog (Zuordnungstraining) |
+| a71ba | Form und Funktion | 2 | Quiz: Form und Funktion | katalog (Miniquiz) |
+| fed94 | Farbe im Design | 1 | Quiz: Farbe und Kontrast | katalog (Miniquiz) |
+| ca1fd | Farbe im Design | 2 | Begriffe zu Farbe und Kontrast zuordnen | katalog (Begriffe zuordnen) |
+| 35e9e | Schrift als Gestaltungselement | 1 | Quiz: Schrift und Botschaft | katalog (Miniquiz) |
+| 2b986 | Schrift als Gestaltungselement | 2 | Zwei Entwürfe für dieselbe Aktion | aufgabe ×4 |
+| 0fe2f | Proportion und Balance | 1 | Gestaltungsbegriffe den Teilbildern zuordnen | katalog (Bildbeschriftung) |
+| 6bf1d | Designauftrag verstehen | 1 | Problem, Zielgruppe und Anforderungen: Begriffe zuordnen | katalog (Begriffe zuordnen) |
+| bdf16 | Ideen entwickeln | 1 | Quiz: Scribbles und Entwurfsvarianten | katalog (Miniquiz) |
+| 176b6 | Entwürfe prüfen und weiterentwickeln | 1 | Quiz: Entwürfe prüfen | katalog (Miniquiz) |
+| 149fc | Vom Entwurf zum Endprodukt | 1 | Die Schritte eines Designprozesses ordnen | katalog (Sortierung) |
+
+- **2b986:** Aufgabensequenz ausgepackt (vier Freitextfragen), Kennungen und Inhalte unverändert, ihr Auftragstext steht als Aufgabenstellung an der Aufgabe. Keine der vier hat eine Musterlösung; die zweite („Schreibe unter jeden Entwurf einen Satz …") verlangt eine Eingabe und ist damit unvollständig.
+- **Nicht zusammengefasst:** In „Design im Alltag" und „Farbe im Design" üben Zuordnen, Lückentext und Quiz dieselben Begriffe, aber ohne gemeinsames Material.
+- **Übergreifende Aufgaben eingeordnet (Inhalt unverändert, „GE", „Pflicht", alle Handlungsaufgaben im alten Einzelmodus, hinter den umgewandelten Übungen):** „Schrift wirkt – eine Botschaft gestalten" nach „Schrift als Gestaltungselement" (3); „Blickführung untersuchen", „Drei Blickpunkte gestalten", „Blickführung verändern" nach „Proportion und Balance" (2 bis 4); „Sechs Ideen in sechs Feldern" nach „Ideen entwickeln" (2); „Entwurf unter der Lupe" nach „Entwürfe prüfen und weiterentwickeln" (2); „Meinen Entwurf kurz präsentieren" nach „Vom Entwurf zum Endprodukt" (2).
+- **Unverändert:** Wissensspeicher, Abschlüsse, das Projekt „Design for Change". Die Arbeitspläne sind nicht angepasst.
 - **Unverändert:** Wissensspeicher und Abschlüsse, die zwei Aufgaben ohne Lernpaket („Notennamen", „Ein Überblick über die Epochen"). Die Lernpakete Mittelalter, Barock, Klassik, Romantik und die zwei Lernpakete in „Musiktheorie trifft Musikgeschichte" hatten keine Übungen. Die Arbeitspläne sind nicht angepasst.
