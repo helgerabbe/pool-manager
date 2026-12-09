@@ -439,3 +439,39 @@ Die 14 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. A
 - **2b986, zweite Frage (2026-12-09):** Musterlösung ergänzt (Beispielsätze zu einem Spielefest und was eine gute Antwort hat).
 - **Arbeitspläne angepasst (2026-12-09):** Sicherung: `mp/private/69cb7e99726da2a1d81bee50/app-users/69cb7e99726da2a1d81bee51/438350c4c04e2dc030d7dfb5c1ba7698_backup_arbeitsplaene_design_2026-12-09.json`. Die eingeordneten Aufgaben standen als Einzelbausteine im KI-Bündel der Arbeitsphasen; sie sind entfernt, ebenso die dadurch leeren KI-Bündel (G: eines, E: zwei). Die Lernpakete selbst standen schon in den Plänen. „Blickführung verändern" und „Drei Blickpunkte gestalten" standen nur in den E-Plänen und sind jetzt „E". „Sechs Ideen in sechs Feldern" stand auch im G-Plan, liegt jetzt in „Ideen entwickeln". Auf Wunsch der Lehrkraft steht dieses Lernpaket seitdem auch im G-Plan, in einer neuen Arbeitsphase „Eigenes Designprojekt" vor dem Abschlusstest (nur dieses eine Lernpaket). Das Projekt „Design for Change" steht jetzt im Projektbereich der E-Pläne (vorher leer).
 - **Unverändert:** Wissensspeicher und Abschlüsse, die zwei Aufgaben ohne Lernpaket („Notennamen", „Ein Überblick über die Epochen"). Die Lernpakete Mittelalter, Barock, Klassik, Romantik und die zwei Lernpakete in „Musiktheorie trifft Musikgeschichte" hatten keine Übungen. Die Arbeitspläne sind nicht angepasst.
+
+## Einheit Gesundheit und was unser Körper für uns leistet (NAT) (umgewandelt am 2026-12-09)
+
+Die 24 Übungen sind ausgeblendet, vorher sync_status 'new'. Daraus wurden 22 Aufgaben, alle Entwürfe mit „GE" und „Pflicht". Zusammengefasst wurde nichts. Reihenfolge im Lernpaket: erst die übrigen Aufgaben, KI-Tutor-Gespräche (auch alte Einzelaufgaben mit KI-Tutor) am Ende; innerhalb der Gruppen vorhandene Aufgaben vor neuen.
+
+| Übung | Lernpaket | Titel | Element |
+|---|---|---|---|
+| b7715 | 3.1 Aufbau von Bakterien | Den Aufbau eines Bakteriums beschriften | katalog (Bildbeschriftung) |
+| c2f99 | 4.1 Entdeckung des Penicillins | Die Entdeckung des Penicillins: Begriffe zuordnen | katalog (Begriffe zuordnen) |
+| 4ac09 | 4.2 Wirkung von Antibiotika | Wirkung von Antibiotika und Antibiotikatest: Lücken füllen | brian |
+| e5098 | 5.1 Aufbau von Viren | Den Aufbau eines Virus beschriften | katalog (Bildbeschriftung) |
+| 261f6 | 5.1 Aufbau von Viren | Größenvergleich: Dinge nach ihrer Größe ordnen | katalog (Sortierung) |
+| 9f29f | 5.2 Vermehrung von Viren | Die Schritte der Virenvermehrung zuordnen | katalog (Bildbeschriftung) |
+| 49fbe | 5.3 Vergleich von Viren und Bakterien | Quiz: Tierische Zelle und Virus vergleichen | katalog (Miniquiz) |
+| cf764 | 6.1 Schutzbarrieren | Die Schutzbarrieren des Körpers beschriften | katalog (Bildbeschriftung) |
+| f2e2e | 6.2 Entzündungsreaktion | Fließdiagramm zur Entzündungsreaktion | katalog (Sortierung) |
+| df03e | 6.2 Entzündungsreaktion | Lückentext: Die Entzündungsreaktion | katalog (Lückentext) |
+| 5628d | 6.3 Akteure der unspezifischen Immunabwehr | Akteure der unspezifischen Immunabwehr erklären | brian |
+| b035c | 6.4 Fieber | Fieber: Warum wird der Körper heiß? | brian |
+| 5d80e | Infektionskrankheiten und Ansteckungen | Lückentext: Krankheitserreger und Infektion | katalog (Lückentext) |
+| e6f36 | 7.1 Akteure der spezifischen Immunabwehr | Fachbegriffe der spezifischen Immunabwehr zuordnen | katalog (Begriffe zuordnen) |
+| b3102 | 7.1 Akteure der spezifischen Immunabwehr | Lückentext: Die spezifische Immunabwehr | katalog (Lückentext) |
+| 7d37f | 7.2 Immunabwehr durch Antikörper | Immunantwort durch Antikörper: Textbausteine ordnen | katalog (Sortierung) |
+| f2077 | 7.2 Immunabwehr durch Antikörper | Die Immunantwort durch Antikörper beschreiben (Buch S. 29) | offen, leer |
+| cf2a9 | 7.3 Schlüssel-Schloss-Prinzip | Passende Antigene und Antikörper zeichnen | offen, leer |
+| f4477 | 7.4 Zelluläre Immunabwehr | Die zelluläre Immunantwort beschreiben (Buch S. 30) | offen, leer |
+| c7ad4 | 7.4 Zelluläre Immunabwehr | Antikörper oder zelluläre Abwehr? Aussagen zuordnen | katalog (Begriffe zuordnen) |
+| 176f0 | 8.1 Aktive Immunisierung | Aktive Immunisierung: Textabschnitte ordnen | katalog (Sortierung) |
+| f5ca3 | 8.2 Passive Immunisierung | Passive Immunisierung: Textabschnitte ordnen | katalog (Sortierung) |
+
+- **Nur ausgeblendet, keine neue Aufgabe:** 487f9 (KI-Tutor Salmonellose, 6f6e3): Die Aufgabe „Verlauf einer Infektionskrankheit" ist schon die umgewandelte Fassung (KI-Tutor mit Abschlussregel und Abgabe, freigegeben); sie steht jetzt im Lernpaket. b98e2 (offene Aufgabe „Zu sehen sind zwei Abbildungen …", 8c26c): ohne fertige Fassung; dieselbe Aufgabe gibt es als „Vergleich von Viren und Bakterien" (KI-Tutor), die aber in „5.1 Aufbau von Viren" steht.
+- **KI-Tutor (3):** Die Abschlussregel fehlte überall und ist ergänzt, abgeleitet aus der internen Anweisung. 4ac09 lässt den KI-Tutor einen Lückentext erzeugen; das ginge auch als Lückentext ohne KI.
+- **Offen, leer (3):** keine fertige Fassung, Auftragstext als Aufgabenstellung und Kurzbeschreibung. „Passende Antigene und Antikörper zeichnen" ist ein Zeichenauftrag und könnte eine Handlungsaufgabe werden.
+- **Übergreifende Aufgaben eingeordnet (Inhalt unverändert, „GE", „Pflicht"):** Wirkung von Antibiotika → 4.2; Bildung von Resistenzen → 4.3; Bedingungen für Bakterienwachstum → 3.2 (hatte kein Themenfeld); Entzündungsreaktion → 6.2; Mastzelle → 6.3; Verlauf einer Infektionskrankheit → Infektionskrankheiten; Finde die Fehler und Bildung der Lymphozyten → 7.1; Bildung von Antikörpern (S. 29, M1) → 7.2; Schlüssel zum Schloss (S. 29, M2) → 7.3; Organtransplantation, „Casting", T-Killerzellen (S. 31) → 7.4; Jenner-Experiment, Veränderung von Viren, Impfen Pro und Kontra → 8.1. Zugeordnet nach Inhalt und Buchseite; die Nummern in den Titeln („7.3 …", „7.4 …") passen oft nicht zum Lernpaket und sind unverändert.
+- **Gesamtaufgabe:** „7.3 Ablauf der spezifischen Immunabwehr" (kompletter Ablauf mit Bausteinen) ist jetzt Gesamtaufgabe des Themenfelds „7. Spezifische Immunabwehr".
+- **Unverändert:** Wissensspeicher, Abschlüsse, die zwei Projekte. Die Arbeitspläne sind nicht angepasst.
