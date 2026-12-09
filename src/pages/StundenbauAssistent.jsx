@@ -113,7 +113,7 @@ export default function StundenbauAssistent() {
                 onFolien={(b, folien) => setzeBaustein({ ...b, folien })}
                 onBearbeiten={(b, i) => setDesign({ bid: b.id, i })} onTitel={(b, titel, zeit) => setzeBaustein(zeit ? { ...b, ...zeit } : { ...b, titel })} />
               {stunde.planer_stand?.entwurf?.phasen?.length > 0 && (
-                <button onClick={() => window.confirm('Ablauf und Fundament aus der Planung neu übernehmen? Der jetzige Ablauf wird ersetzt.') && aendern(ueberfuehren(stunde))}
+                <button onClick={() => window.confirm('Ablauf und Fundament aus der Planung neu übernehmen? Der jetzige Ablauf wird ersetzt.') && aendern({ ...ueberfuehren(stunde), phasenfolge: undefined })}
                   className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><RefreshCw className="h-3 w-3" /> Aus der Planung neu übernehmen</button>
               )}
             </>
