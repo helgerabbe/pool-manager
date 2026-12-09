@@ -31,7 +31,6 @@ export default function StundenbauAssistent() {
   const [design, setDesign] = React.useState(null);
   const [bereich, setBereich] = React.useState('bau');
   const [breit, setBreit] = React.useState(false);
-  const [hoehe, setHoehe] = React.useState(null);
   const wissen = useEinheitWissen(stunde?.unterrichtseinheit_id);
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
