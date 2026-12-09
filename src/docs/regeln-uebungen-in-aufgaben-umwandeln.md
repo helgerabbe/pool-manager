@@ -367,7 +367,7 @@ Die 15 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. A
 | 6d0ca | Praktikumsplatzsuche | 1 | Praktikumsplätze auf zwei Portalen suchen | offen |
 | ba5ea | Austauschprogramme | 1 | Das Parlamentarische Patenschafts-Programm (PPP) | offen |
 | a71bf | Ausbildungshilfen und staatliche Förderangebote | 1 | Lückentexte zu den drei Lernvideos | katalog ×3 (Lückentext) |
-| d23f3 | Eigene Ressourcen entdecken | 2 | Job, Beruf und Berufung beschreiben | brian |
+| d23f3 | Eigene Ressourcen entdecken | 1 | Job, Beruf und Berufung beschreiben | brian |
 | fd463 | Chancengleichheit im Beruf | 1 | Equal Pay Day: Die Grafik beschreiben | brian |
 | e5654 | Chancengleichheit im Beruf | 2 | Die Frauenquote erklären | brian |
 | 7251b | Selbstdarstellung in sozialen Medien | 2 | Bewerbungsformen und soziale Netzwerke | brian |
@@ -376,6 +376,38 @@ Die 15 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. A
 - **a71bf:** Die drei „Varianten" sind keine gleichwertigen Fassungen, sondern je ein Lückentext zu einem der drei Videos im Wissensspeicher (schulische und duale Ausbildung, Hilfen in der Ausbildung, Studienfinanzierung). Deshalb drei Elemente nacheinander statt „1 von 3". Alle drei waren Entwürfe.
 - **7642d:** keine fertige Fassung. Geplantes Element ohne Fragment, Auftragstext als Aufgabenstellung und Kurzbeschreibung. Unvollständig. Hätte sich mit dem Lückentext davor zusammenfassen lassen (beide arbeiten mit dem Text aus dem Wissensspeicher); nicht gemacht, weil sie leer ist.
 - **KI-Tutor (5):** Alle hatten Anweisung, interne Anweisung, Dialogname und Abschlussregel; das Bild steht als Aufgabenbild am Element.
-- **Übergreifende Aufgaben eingeordnet (Inhalt unverändert, „GE", „Pflicht"):** „Bildungsdurchlässigkeit diskutieren" nach „Bildungswege im Vergleich" (Platz 2), „Frauen in Führungspositionen" nach „Chancengleichheit im Beruf" (Platz 3), „Ausgangspunkte für die Berufswahl" nach „Eigene Ressourcen entdecken" (Platz 1). Alle drei sind KI-Tutor-Aufgaben im alten Einzelmodus.
+- **Übergreifende Aufgaben eingeordnet (Inhalt unverändert, „GE", „Pflicht"):** „Bildungsdurchlässigkeit diskutieren" nach „Bildungswege im Vergleich" (Platz 2), „Frauen in Führungspositionen" nach „Chancengleichheit im Beruf" (Platz 3), „Ausgangspunkte für die Berufswahl" nach „Eigene Ressourcen entdecken" (Platz 2, auf Wunsch der Lehrkraft hinter „Job, Beruf und Berufung", Buch S. 104, Aufgabe A). Alle drei sind KI-Tutor-Aufgaben im alten Einzelmodus.
 - **Unverändert:** Wissensspeicher, Abschlüsse, die zwei Projekte. Die Arbeitspläne sind nicht angepasst.
+
+## Einheit Architektur (umgewandelt am 2026-12-09)
+
+Die 17 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. Daraus wurden 16 Aufgaben, alle Entwürfe mit „GE" und „Pflicht". Die Lernpakete hatten noch keine Aufgaben; Reihenfolge nach der Reihenfolge der Übungen. KI-Tutor-Gespräche gab es keine.
+
+| Übung | Lernpaket | Platz | Titel | Element |
+|---|---|---|---|---|
+| 2fa23 | Was ist Architektur? | 1 | Quiz: Was ist Architektur? | katalog (Miniquiz) |
+| 7b950 | Funktion bestimmt Form | 1 | Arbeitsblatt: Form follows function | katalog (Materialaufgabe) |
+| 3725c | Grundelemente der Architektur | 1 | Lückentext: Massivbau und Skelettbau | katalog (Lückentext) |
+| 48c83 | Grundelemente der Architektur | 2 | Fragen zu Massivbau und Skelettbau | katalog (KI-Quiz) |
+| 311fa | Skizzieren und Zeichnen von Gebäuden | 1 | Quiz: Fluchtpunkt und Perspektive | katalog (Miniquiz) |
+| ec175 | Skizzieren und Zeichnen von Gebäuden | 2 | Einen Quader in Zwei-Punkt-Perspektive konstruieren | katalog (Sortierung) |
+| 7aad7 | Skizzieren und Zeichnen von Gebäuden | 3 | Häuser in Zwei-Punkt-Perspektive zeichnen | material + aufgabe + material + aufgabe |
+| 9536e | Historische Architekturstile | 1 | Quiz: Baustile von der Antike bis zum Barock | katalog ×5 (Miniquiz) |
+| 5b064 | Moderne und zeitgenössische Architektur | 1 | Entwirf deine Bauhaus-Fassade | offen, leer |
+| 67e61 | Moderne und zeitgenössische Architektur | 2 | Entwurf eines modernen Gebäudes (Le Corbusier-Stil) | offen, leer |
+| fbfa6 | Moderne und zeitgenössische Architektur | 3 | Konstruktion eines Sichtbeton-Blocks (Brutalismus) | offen, leer |
+| f688a | Grundriss | 1 | Arbeitsschritte beim Grundriss ordnen | katalog (Sortierung) |
+| 8297a | Grundriss | 2 | Quiz: Maßstab im Grundriss | katalog (Miniquiz) |
+| 81324 | Grundriss | 3 | Bauteile beschriften: Fenster, Wand, Tür | katalog (Bildbeschriftung) |
+| 72ef6 | Grundriss | 4 | Einen Grundriss beschriften | katalog (Bildbeschriftung) |
+| c6f75 + d1ba6 | Präsentation und Reflexion | 1 | Die sechs Gestaltungsmittel zuordnen | katalog ×2 (Zuordnungstraining) |
+| bd8a2 | Präsentation und Reflexion | 2 | Der erste Grundriss-Entwurf – mit Begründung und Reflexion | offen, leer |
+
+- **Zusammengefasst:** c6f75 (Begriffe und Erklärungen) und d1ba6 (Situationen) üben dieselben sechs Gestaltungsmittel und bauen aufeinander auf.
+- **9536e:** Die fünf „Varianten" sind je ein Quiz zu einer Epoche (Antike, Romanik, Gotik, Renaissance, Barock), keine gleichwertigen Fassungen. Deshalb fünf Elemente nacheinander statt „1 von 5".
+- **7aad7:** Aufgabensequenz ausgepackt (zwei Videos, zwei Zeichenaufträge), Kennungen und Inhalte unverändert, Elementtitel ergänzt.
+- **Offen, leer (4):** keine fertige Fassung. Geplantes Element ohne Fragment, Auftragstext als Aufgabenstellung und Kurzbeschreibung. Unvollständig. Drei davon (5b064, 67e61, fbfa6) sind Zeichenaufträge auf Papier und würden auch als Handlungsaufgabe passen.
+- **Übergreifende Aufgaben eingeordnet (Inhalt unverändert, „GE", „Pflicht"):** „Noras Wohnung" (Platz 5) und „Noras und Finns Wohnung" (Platz 6) nach „Grundriss". Beide im alten Einzelmodus mit Aufgabenstellung als PDF.
+- **Aufgefallen, nicht geändert:** Die Lernpakete „Architektur in unserem Alltag" und „Nachhaltiges Bauen" hängen an keinem Themenfeld und haben keine Übungen.
+- **Unverändert:** Wissensspeicher, Abschlüsse, das Projekt „Panorama-Bergstation". Die Arbeitspläne sind nicht angepasst.
 - **Unverändert:** Wissensspeicher und Abschlüsse, die zwei Aufgaben ohne Lernpaket („Notennamen", „Ein Überblick über die Epochen"). Die Lernpakete Mittelalter, Barock, Klassik, Romantik und die zwei Lernpakete in „Musiktheorie trifft Musikgeschichte" hatten keine Übungen. Die Arbeitspläne sind nicht angepasst.
