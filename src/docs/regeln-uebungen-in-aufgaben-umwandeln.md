@@ -348,5 +348,6 @@ Die 13 Übungen (Kennungen unten) sind ausgeblendet, vorher sync_status 'new'. A
 | f62bf | Renaissance – Mehrstimmigkeit und neue Klangideale | 3 | Zuordnungstraining: Renaissance | katalog (Zuordnungstraining), leer |
 
 - **Leer (7):** Die vier KI-Tutor-Gespräche hatten weder Anweisung noch interne Anweisung. Angelegt als geplantes Element mit Kurzbeschreibung. Die drei leeren Katalog-Übungen sind unverändert übernommen. Alle sieben sind unvollständig. Titel aus Format und Lernpaket, weil es keinen Inhalt gab.
-- **Reihenfolge:** Die KI-Tutor-Gespräche wurden früher angelegt als die Übungen auf musicca.com und stehen deshalb vorn. Didaktisch wäre umgekehrt naheliegend; der Lehrkraft gemeldet.
+- **Reihenfolge:** Zunächst nach Anlegedatum, dabei standen die KI-Tutor-Gespräche vorn. Auf Wunsch der Lehrkraft stehen sie jetzt in jedem Lernpaket am Ende (Plätze in der Tabelle oben sind damit überholt).
+- **Übergreifende Aufgaben eingeordnet (2026-12-09):** „Notennamen" nach „Töne, Noten und das Notensystem" (Platz 2), „Ein Überblick über die Epochen" nach „Überblick Musikepochen" (Platz 4), beide „GE" und „Pflicht". Beide bestehen nur aus einem leeren Material-Element.
 - **Unverändert:** Wissensspeicher und Abschlüsse, die zwei Aufgaben ohne Lernpaket („Notennamen", „Ein Überblick über die Epochen"). Die Lernpakete Mittelalter, Barock, Klassik, Romantik und die zwei Lernpakete in „Musiktheorie trifft Musikgeschichte" hatten keine Übungen. Die Arbeitspläne sind nicht angepasst.
