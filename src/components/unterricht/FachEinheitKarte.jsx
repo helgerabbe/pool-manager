@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Pencil, Layers, ListTree } from 'lucide-react';
+import { Plus, Pencil, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SchnellAnlegenDialog from './SchnellAnlegenDialog';
 import FachStundenListe from './FachStundenListe';
