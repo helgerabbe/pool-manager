@@ -69,7 +69,7 @@ export function seitenDokument(html) {
 
 /** Beschreibung der Schnittstelle für den Assistenten, der das HTML baut. */
 export const SCHNITTSTELLE_TEXT = `Die App stellt in der Seite window.Uebung bereit (nicht selbst definieren):
-- Uebung.start(function(d){ ... }) – startet die Seite. d.inhalt = { einleitung, aufgaben: [{ id, typ, frage, optionen, loesung, hilfe, niveau }] }, d.schueler = { name, gruppe, rolle, niveau }, d.seite = { name, art }. ALLE Aufgabentexte kommen aus d.inhalt; nichts davon fest ins HTML schreiben.
+- Uebung.start(function(d){ ... }) – startet die Seite. d.inhalt = { einleitung, aufgaben: [{ id, typ, frage, optionen, paare, loesung, hilfe, niveau }] }, d.schueler = { name, gruppe, rolle, niveau }, d.seite = { name, art }. ALLE Aufgabentexte kommen aus d.inhalt; nichts davon fest ins HTML schreiben.
 - Uebung.gleich(eingabe, loesung) – vergleicht tolerant (Groß/klein, Leerzeichen, Komma/Punkt, €/%); loesung darf eine Liste erlaubter Antworten sein.
 - Uebung.ergebnis(aufgabe.id, richtig) – nach JEDER Prüfung einer Antwort melden (Versuche zählt die App).
 - Uebung.hilfe(aufgabe.id) – melden, wenn eine Hilfe geöffnet wurde.
@@ -77,4 +77,4 @@ export const SCHNITTSTELLE_TEXT = `Die App stellt in der Seite window.Uebung ber
 - Uebung.fertig() – wenn alles erledigt ist. Uebung.produkt(text) – für freie Texte, die abgegeben werden.
 - Uebung.mischen(liste) – mischt eine Liste.
 Fertige CSS-Klassen (Schul-Layout): .karte, .aufgabe (Aufgabenkasten), .hinweis, .knopf (.knopf.leise), .feld (input/textarea), .wahl (+ .gewaehlt), .richtig, .falsch, .rueckmeldung, .fortschritt>i (Balken, width per style), .zeile.
-Aufgabentypen in inhalt.aufgaben[].typ: auswahl (optionen, loesung = richtige Option), eingabe (Text oder Zahl, loesung = Text oder Liste), zuordnen (optionen = [{links, rechts}]), reihenfolge (optionen = richtige Reihenfolge), luecken (frage mit ___ als Lücken, loesung = Liste je Lücke), offen (freier Text, keine Prüfung; abgeben mit Uebung.produkt).`;
+loesung ist immer eine Liste von Texten. Aufgabentypen in inhalt.aufgaben[].typ: auswahl (optionen; richtig ist loesung[0]), eingabe (Text oder Zahl; Uebung.gleich(eingabe, loesung) prüft gegen alle erlaubten Antworten), zuordnen (paare = [{links, rechts}] in richtiger Zuordnung; rechts gemischt anbieten), reihenfolge (optionen = richtige Reihenfolge; gemischt anbieten), luecken (frage mit ___ als Lücken; loesung[i] gilt für Lücke i), offen (freier Text, keine Prüfung; abgeben mit Uebung.produkt).`;
