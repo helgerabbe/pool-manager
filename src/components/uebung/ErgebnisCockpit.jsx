@@ -5,13 +5,15 @@ import { base44 } from '@/api/base44Client';
 import { datumKurz } from '@/lib/speicherfristen';
 
 const HAENGT_MS = 4 * 60 * 1000;
+// Die Datenbank liefert Zeiten ohne Zeitzone; sie sind UTC.
+const zeit = (s) => new Date(!s || /Z$|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}Z`).getTime();
 
 /**
  * Cockpit der Lehrkraft (Etappe 5): je Schüler eine Kachel mit Fortschritt, richtig/falsch, Hilfen, „hängt“
  * und „wird gelöscht am …“. Die Lehrkraft kann früher löschen. Schülerdaten gehen nicht an die KI.
  * filter = { uebung_id, stunde_id?, raum_id? }
  */
-export default function ErgebnisCockpit({ filter, seiten = [], live = true }) {
+export default function ErgebnisCockpit({ filter, seiten = [], live = true, kompakt = false }) {
   const [liste, setListe] = React.useState([]);
   const [laedt, setLaedt] = React.useState(true);
   const laden = React.useCallback(async () => {
@@ -43,12 +45,12 @@ export default function ErgebnisCockpit({ filter, seiten = [], live = true }) {
         <button onClick={laden} title="Aktualisieren" className="ml-auto rounded p-1 hover:bg-muted"><RefreshCw className="h-3.5 w-3.5" /></button>
         {liste.length > 1 && <button onClick={() => loeschen(liste)} className="flex items-center gap-1 rounded px-2 py-1 hover:bg-muted hover:text-destructive"><Trash2 className="h-3.5 w-3.5" />Alle löschen</button>}
       </div>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={`grid gap-2 ${kompakt ? '' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
         {liste.map((e) => {
           const richtig = (e.aufgaben || []).filter((a) => a.richtig).length;
           const falsch = (e.aufgaben || []).filter((a) => !a.richtig).length;
           const hilfen = (e.aufgaben || []).filter((a) => a.hilfe).length;
-          const haengt = !e.fertig && Date.now() - new Date(e.updated_date || e.created_date).getTime() > HAENGT_MS;
+          const haengt = !e.fertig && Date.now() - zeit(e.updated_date || e.created_date) > HAENGT_MS;
           const anteil = e.schritte ? Math.min(1, (e.schritt || 0) / e.schritte) : e.fertig ? 1 : 0;
           return (
             <div key={e.id} className={`space-y-1.5 rounded-xl border bg-card p-3 ${haengt ? 'border-amber-400' : e.fertig ? 'border-emerald-400' : ''}`}>
