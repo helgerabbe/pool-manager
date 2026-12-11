@@ -4,11 +4,14 @@ import { CI_SYMBOL_STIL } from '@/lib/folienCI';
 
 const gross = { background: CI_SYMBOL_STIL.hg, color: CI_SYMBOL_STIL.farbe };
 
-/** Aufgabenerklärung: Tafel zeigt die Aufgabe, das Tablet holt den Blick nach vorne. */
-export default function AufgabenerklaerungBild({ ansicht }) {
+/** Aufgabenerklärung: Tafel zeigt die Aufgabe, das Tablet holt den Blick nach vorne.
+ *  aufgabe: Text der Folie (befuellbareStandardfolien.js); ohne ihn der Platzhalter. */
+export default function AufgabenerklaerungBild({ ansicht, aufgabe = '' }) {
   if (ansicht === 'lehrer') return (
-    <div className="flex h-24 w-full items-center justify-center rounded-xl border-2 border-dashed border-[#7FA6D6] bg-white/70">
-      <p className="text-sm font-bold text-[#7FA6D6]">Hier steht die Aufgabe</p>
+    <div className={`flex min-h-[6rem] w-full items-center justify-center rounded-xl border-2 bg-white/70 px-3 py-2 ${aufgabe ? 'border-[#7FA6D6]' : 'border-dashed border-[#7FA6D6]'}`}>
+      {aufgabe
+        ? <p className={`whitespace-pre-line text-center font-bold text-[#121721] ${aufgabe.length <= 50 ? 'text-sm' : 'text-[10px] leading-snug'}`}>{aufgabe}</p>
+        : <p className="text-sm font-bold text-[#7FA6D6]">Hier steht die Aufgabe</p>}
     </div>
   );
   return (
