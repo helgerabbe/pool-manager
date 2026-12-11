@@ -9,6 +9,7 @@ import { istBefuellbar } from '@/lib/befuellbareStandardfolien';
 import useBausteinKatalog from '@/hooks/useBausteinKatalog';
 import { ablaufAusPlanung } from '@/lib/regieFolien';
 import UebungWerkstatt from '@/components/uebung/UebungWerkstatt';
+import { base44 } from '@/api/base44Client';
 import { vorschlagen, mitVorlage, standardstunde, fuellen } from '@/lib/kiBaukasten';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
 import BausteinPalette from '@/components/baukasten/BausteinPalette';
