@@ -19,6 +19,7 @@ import FolieHinzuButton from './FolieHinzuButton';
 import FolienTexte from './FolienTexte';
 import ArbeitsAuftrag from './ArbeitsAuftrag';
 import RegiePanel from './RegiePanel';
+import UebungVorschau from '@/components/uebung/UebungVorschau';
 
 // Welche Art Folie der Assistent für eine Kategorie baut (2026-12-11; genauer, wenn eine Unterkategorie gewählt ist).
 const ART_FUER_TYP = {
@@ -42,7 +43,7 @@ const PLATZHALTER = {
  * (Tafel oder Schülergerät), unten das Gespräch mit dem Assistenten. Die Arbeitsfläche bleibt sichtbar.
  */
 // ausarbeiten = Editor wurde über „Ausarbeiten“ geöffnet: die Werkstatt stellt zuerst ihre Rückfragen (2026-12-11).
-export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, ausarbeiten = false, breit, onBreit, onAendern, onKategorie, onDanach, onHausaufgabe, onSchliessen, onDesign, planung }) {
+export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, ausarbeiten = false, breit, onBreit, onAendern, onKategorie, onDanach, onHausaufgabe, onSchliessen, onDesign, planung, onUebung, uebungStand }) {
   const { finde } = useBausteinKatalog();
   const folien = b.folien || [];
   const [nr, setNr] = React.useState(startFolie);
@@ -182,7 +183,7 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, ausarbe
         <div className="space-y-3 p-4">
           {typ === 'arbeiten' && (
             <ArbeitsAuftrag b={b} uk={uk} stundeKi={stundeKi} onSetze={setze} onKategorie={onKategorie}
-              onDanach={(art) => onDanach?.(b, art)} onHausaufgabe={(t) => onHausaufgabe?.(t)} />
+              onDanach={(art) => onDanach?.(b, art)} onHausaufgabe={(t) => onHausaufgabe?.(t)} onUebung={(art) => onUebung?.(b, art)} />
           )}
           {typ !== 'arbeiten' && typ !== 'methode' && (
             <RegiePanel b={b} typ={typ} planung={planung} onFolien={(l) => setze({ folien: l })} onZeigen={(j) => { setNr(j); setAnsicht('lehrer'); }} />
@@ -206,7 +207,9 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, ausarbe
             </div>
           </div>
 
-          {folie ? (
+          {ansicht === 'schueler' && b.uebung_id ? (
+            <UebungVorschau id={b.uebung_id} stand={uebungStand} />
+          ) : folie ? (
             <FeinschliffRahmen key={`${folie.id}${ansicht}`} aktiv={fein} anpassungen={folie.feinschliff?.[ansicht]} onAendern={feinAendern}>
               <FolieAnzeige folie={folie} ansicht={ansicht} kopf={kopf} />
             </FeinschliffRahmen>
