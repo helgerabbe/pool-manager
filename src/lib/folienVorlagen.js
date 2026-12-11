@@ -28,4 +28,5 @@ export const folieSchema = { type: 'object', properties: {
   phasen: { type: 'array', items: { type: 'object', properties: { name: t, sozialform: t, satz: t } } },
   punkte: { type: 'array', items: t }, satzimpulse: { type: 'array', items: t },
   erklaerung: t, abfrage: t, beschreibung: t,
+  zusatz: t, nachbar: { type: 'boolean' },
 } };
