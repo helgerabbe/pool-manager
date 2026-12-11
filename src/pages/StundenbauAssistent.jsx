@@ -7,6 +7,7 @@ import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, amEinschubTeilen, 
 import { mitKategorie, folienAusRezept } from '@/lib/bausteinKatalog';
 import { istBefuellbar } from '@/lib/befuellbareStandardfolien';
 import useBausteinKatalog from '@/hooks/useBausteinKatalog';
+import { ablaufAusPlanung } from '@/lib/regieFolien';
 import { vorschlagen, mitVorlage, standardstunde, fuellen } from '@/lib/kiBaukasten';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
 import BausteinPalette from '@/components/baukasten/BausteinPalette';
@@ -192,7 +193,7 @@ export default function StundenbauAssistent() {
       </main>
       {offenB && bereich === 'bau' && (
         <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} startFolie={detail.folie || 0} ausarbeiten={!!detail.ausarbeiten} breit={breit} onBreit={() => setBreit(!breit)}
-          onAendern={setzeBaustein} onKategorie={(w) => kategorieSetzen(offenB, w)} onDanach={danachKarte} onHausaufgabe={hausaufgabe}
+          onAendern={setzeBaustein} onKategorie={(w) => kategorieSetzen(offenB, w)} onDanach={danachKarte} onHausaufgabe={hausaufgabe} planung={ablaufAusPlanung(bk)}
           onSchliessen={() => { setDetail(null); setBreit(false); }} onDesign={(i) => setDesign({ bid: offenB.id, i })} />
       )}
       <FolienDesignerDialog folie={designB?.folien[design.i] || null} onAbbrechen={() => setDesign(null)}
