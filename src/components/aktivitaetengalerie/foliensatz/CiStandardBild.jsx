@@ -35,8 +35,14 @@ import AbstimmungBild from './standard/AbstimmungBild';
 
 const karte = 'rounded-lg border bg-white p-1.5 text-[10px]';
 
-/** Skizze einer Standardfolie, je Ansicht (schueler | lehrer). */
-export default function CiStandardBild({ art, ansicht }) {
+// Aufgabentext auf kleinen Skizzen (Aufgabenerklärung, Klassenmodus): klein, damit er in die Fläche passt.
+const skizzenText = (t) => (t.length <= 50 ? 'text-sm' : 'text-[10px] leading-snug');
+const geraetText = (t) => (t ? <p className="max-w-md whitespace-pre-line text-xs"><span className="font-semibold">Aufgabe:</span> {t}</p> : null);
+
+/** Skizze einer Standardfolie, je Ansicht (schueler | lehrer). folie: befindet sich die Standardfolie in einem
+ *  Foliensatz, trägt sie evtl. eigene Inhalte (inhalt, sozialform, minuten; siehe befuellbareStandardfolien.js). */
+export default function CiStandardBild({ art, ansicht, folie = {} }) {
+  const aufgabe = (folie.inhalt || '').trim();
   if (art === 'ankuendigung') return <AnkuendigungBild />;
   if (art === 'positionierung') return <PositionierungBild ansicht={ansicht} />;
   if (art === 'abstimmung') return <AbstimmungBild ansicht={ansicht} />;
@@ -50,19 +56,24 @@ export default function CiStandardBild({ art, ansicht }) {
   if (art === 'start') return <StartBild ansicht={ansicht} />;
   if (art === 'reflexion') return <ReflexionBild ansicht={ansicht} />;
   if (art === 'lernort') return <LernortBild ansicht={ansicht} />;
-  if (art === 'aufgabenerklaerung') return <AufgabenerklaerungBild ansicht={ansicht} />;
+  if (art === 'aufgabenerklaerung') return <AufgabenerklaerungBild ansicht={ansicht} aufgabe={aufgabe} />;
   if (art === 'zuhoeren') return <ZuhoerenBild ansicht={ansicht} />;
   if (art === 'partner_analog') return <PartnerAnalogBild />;
   if (art === 'partner') return ansicht === 'schueler' ? <PartnerSchueler /> : <PartnerLehrer />;
-  if (art === 'klassenmodus') return ansicht === 'schueler' ? <p className="text-xs">Kein Gerät · die Klasse löst gemeinsam an der Tafel</p> : <div className="flex h-24 w-full items-center justify-center rounded-xl border-2 border-dashed border-[#7FA6D6] bg-white/70"><p className="text-sm font-bold text-[#7FA6D6]">Hier liegt die Übung, die wir gemeinsam lösen</p></div>;
+  if (art === 'klassenmodus') return ansicht === 'schueler' ? <p className="text-xs">Kein Gerät · die Klasse löst gemeinsam an der Tafel</p> : (
+    <div className={`flex min-h-24 w-full items-center justify-center rounded-xl border-2 bg-white/70 px-3 py-2 ${aufgabe ? 'border-[#7FA6D6]' : 'border-dashed border-[#7FA6D6]'}`}>
+      {aufgabe ? <p className={`whitespace-pre-line text-center font-bold text-[#121721] ${skizzenText(aufgabe)}`}>{aufgabe}</p> : <p className="text-sm font-bold text-[#7FA6D6]">Hier liegt die Übung, die wir gemeinsam lösen</p>}
+    </div>
+  );
   if (art === 'lueckentext') return ansicht === 'schueler' ? <LueckentextTablet /> : <TafelVorschau><KlassenLueckentextTafel /></TafelVorschau>;
   if (art === 'bildbeschriftung') return <TafelVorschau><KlassenBildbeschriftungTafel /></TafelVorschau>;
   if (art === 'multiple_choice') return <TafelVorschau scroll><KlassenMultipleChoiceTafel /></TafelVorschau>;
   if (art === 'richtig_falsch') return <TafelVorschau scroll><KlassenRichtigFalschTafel /></TafelVorschau>;
   if (art === 'reihenfolge') return <TafelVorschau><KlassenReihenfolgeTafel /></TafelVorschau>;
   if (art === 'zuordnen') return <TafelVorschau><KlassenZuordnenTafel /></TafelVorschau>;
-  if (art === 'arbeitsphase_analog') return ansicht === 'schueler' ? <p className="text-xs">Kein Gerät · die Aufgabe steht an der Tafel</p> : <TafelVorschau><AnalogArbeitsTafel /></TafelVorschau>;
-  if (art === 'einzelphase') return ansicht === 'schueler' ? <p className="text-xs">Aufgabe auf dem Gerät · oben rechts <User className="inline h-3 w-3" /> {timer}</p> : <TafelVorschau><ArbeitsphaseTafel sozialform="EA" /></TafelVorschau>;
-  if (art === 'partnerphase') return ansicht === 'schueler' ? <p className="text-xs">Aufgabe auf dem Gerät · oben rechts <Users className="inline h-3 w-3" />7 {timer}</p> : <TafelVorschau><ArbeitsphaseTafel sozialform="PA" /></TafelVorschau>;
-  return ansicht === 'schueler' ? <p className="text-xs">Aufgabe auf dem Gerät · oben rechts <Network className="inline h-3 w-3" />B {timer}</p> : <TafelVorschau><ArbeitsphaseTafel sozialform="GA" /></TafelVorschau>;
+  if (art === 'arbeitsphase_analog') return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Kein Gerät · die Aufgabe steht an der Tafel</p>{geraetText(aufgabe)}</div> : <TafelVorschau><AnalogArbeitsTafel aufgabe={aufgabe} sozialform={folie.sozialform} minuten={folie.minuten} /></TafelVorschau>;
+  const minuten = Number(folie.minuten) || null;
+  if (art === 'einzelphase') return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Aufgabe auf dem Gerät · oben rechts <User className="inline h-3 w-3" /> {timer}</p>{geraetText(aufgabe)}</div> : <TafelVorschau><ArbeitsphaseTafel sozialform="EA" aufgabe={aufgabe} minuten={minuten} /></TafelVorschau>;
+  if (art === 'partnerphase') return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Aufgabe auf dem Gerät · oben rechts <Users className="inline h-3 w-3" />7 {timer}</p>{geraetText(aufgabe)}</div> : <TafelVorschau><ArbeitsphaseTafel sozialform="PA" aufgabe={aufgabe} minuten={minuten} /></TafelVorschau>;
+  return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Aufgabe auf dem Gerät · oben rechts <Network className="inline h-3 w-3" />B {timer}</p>{geraetText(aufgabe)}</div> : <TafelVorschau><ArbeitsphaseTafel sozialform="GA" aufgabe={aufgabe} minuten={minuten} /></TafelVorschau>;
 }
