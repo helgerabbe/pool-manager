@@ -300,7 +300,7 @@ export default function UebungWerkstatt({ uebungId, kontext = {}, vorgabe = {}, 
                 {reiter === 'ergebnisse' && (
                   <>
                     <p className="text-[11px] text-muted-foreground">Speicherfristen: Übungsergebnisse {FRIST_TEXT.uebung}; Testlauf {FRIST_TEXT.test}. Schülerdaten gehen nicht an den Assistenten.</p>
-                    <ErgebnisCockpit filter={{ uebung_id: u.id }} seiten={seiten} />
+                    <ErgebnisCockpit filter={{ uebung_id: u.id }} seiten={seiten} kompakt />
                   </>
                 )}
               </div>
