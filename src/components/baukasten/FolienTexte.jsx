@@ -29,7 +29,13 @@ function StandardFelder({ f, setze }) {
             <Input type="number" min={1} value={f.minuten || ''} onChange={(e) => setze('minuten', Number(e.target.value) || null)} placeholder="8" className="h-8 w-16 text-sm" /> Minuten auf dem Timer
           </label>
         )}
+        {felder.includes('nachbar') && (
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={!!f.nachbar} onChange={(e) => setze('nachbar', e.target.checked)} /> Mit dem Nachbarn erlaubt</label>
+        )}
       </div>
+      {felder.includes('zusatz') && (
+        <Input value={f.zusatz || ''} onChange={(e) => setze('zusatz', e.target.value)} placeholder="Wer fertig ist: z. B. „Nr. 5“" className="h-8 text-sm" />
+      )}
     </div>
   );
 }
@@ -56,7 +62,11 @@ export default function FolienTexte({ folien, onFolien }) {
               ) : (
                 <div className="space-y-1.5">
                   <Input value={f.titel || ''} onChange={(e) => setze(i, 'titel', e.target.value)} placeholder="Titel" className="h-8 text-sm" />
-                  <Textarea rows={2} value={f.satz ?? f.text ?? ''} onChange={(e) => setze(i, f.satz !== undefined ? 'satz' : 'text', e.target.value)} placeholder="Text" className="text-sm" />
+                  {Array.isArray(f.punkte) ? (
+                    <Textarea rows={3} value={f.punkte.join('\n')} onChange={(e) => setze(i, 'punkte', e.target.value.split('\n'))} placeholder="Ein Punkt je Zeile" className="text-sm" />
+                  ) : (
+                    <Textarea rows={2} value={f.satz ?? f.text ?? ''} onChange={(e) => setze(i, f.satz !== undefined ? 'satz' : 'text', e.target.value)} placeholder="Text" className="text-sm" />
+                  )}
                   <Input value={f.bild || ''} onChange={(e) => setze(i, 'bild', e.target.value)} placeholder="Bild-Adresse (optional)" className="h-8 text-xs" />
                 </div>
               )}
