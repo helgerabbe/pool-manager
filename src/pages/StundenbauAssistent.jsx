@@ -3,7 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Loader2, ArrowLeft, Clock, RefreshCw } from 'lucide-react';
 import useStundenbaukasten from '@/hooks/useStundenbaukasten';
-import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, amEinschubTeilen, einfuegen, neuePhase, BAUSTEIN_TYPEN } from '@/lib/stundenbaukasten';
+import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, amEinschubTeilen, einfuegen, neuePhase } from '@/lib/stundenbaukasten';
+import { mitKategorie } from '@/lib/bausteinKatalog';
+import useBausteinKatalog from '@/hooks/useBausteinKatalog';
 import { vorschlagen, mitVorlage } from '@/lib/kiBaukasten';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
 import BausteinPalette from '@/components/baukasten/BausteinPalette';
@@ -32,6 +34,7 @@ export default function StundenbauAssistent() {
   const [bereich, setBereich] = React.useState('bau');
   const [breit, setBreit] = React.useState(false);
   const wissen = useEinheitWissen(stunde?.unterrichtseinheit_id);
+  const { finde } = useBausteinKatalog();
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   const kopf = { einheit: stunde.fach, thema: einheitTitel };
@@ -45,9 +48,16 @@ export default function StundenbauAssistent() {
     if (meldung) toast.info(meldung);
   };
   const hinzu = async (art, daten, zielPhaseId) => ablegen(amEinschubTeilen(await mitVorlage(neuerBaustein(art, daten), stunde.fach)), zielPhaseId);
-  const typHinzu = (typ, zielPhaseId) => ablegen([neuerBaustein(typ === 'bearbeiten' ? 'uebung' : 'inhalt', { typ, titel: typ === 'leer' ? '' : BAUSTEIN_TYPEN[typ].label })], zielPhaseId);
+  // Neue Karte einer Kategorie (uk = Unterkategorie aus dem Bausteinkatalog oder null); legt deren Folien gleich an.
+  const kategorieHinzu = (kategorie, uk, zielPhaseId) => ablegen([mitKategorie(neuerBaustein('inhalt'), kategorie, uk)], zielPhaseId);
   const phaseHinzu = (name) => aendern({ phasenfolge: [...phasenfolge, neuePhase(name)] });
-  const typSetzen = (b, typ) => setzeBaustein({ ...b, typ, art: typ === 'bearbeiten' ? 'uebung' : b.art === 'uebung' ? 'inhalt' : b.art });
+  const kategorieSetzen = (b, { kategorie, unterkategorie }) => {
+    const uk = unterkategorie ? finde(kategorie, unterkategorie) : null;
+    const anlegen = !uk?.folien?.length || !(b.folien || []).length
+      || window.confirm(`Die ${uk.folien.length === 1 ? 'passende Folie' : `${uk.folien.length} passenden Folien`} für „${uk.name}“ hinten an die Karte anhängen?`);
+    setzeBaustein(mitKategorie(b, kategorie, uk, anlegen));
+  };
+  const zustandSetzen = (b, zustand) => setzeBaustein({ ...b, zustand });
   const entfernen = (bid) => {
     const b = bausteine.find((x) => x.id === bid);
     const teile = b?.methode_gruppe ? bausteine.filter((x) => x.methode_gruppe === b.methode_gruppe) : [];
@@ -74,7 +84,7 @@ export default function StundenbauAssistent() {
       {!offenB && bereich === 'bau' && (
         <aside className="w-64 shrink-0 overflow-y-auto border-r bg-card/50 p-4">
           <p className="mb-3 font-display font-bold">Bibliothek</p>
-          <BausteinPalette fundament={bk.fundament} onHinzu={hinzu} onTypHinzu={typHinzu} onPhaseHinzu={phaseHinzu} />
+          <BausteinPalette fundament={bk.fundament} onHinzu={hinzu} onKategorieHinzu={(k, uk) => kategorieHinzu(k, uk)} onPhaseHinzu={phaseHinzu} />
         </aside>
       )}
       <main className="min-w-0 flex-1 overflow-y-auto">
@@ -103,11 +113,11 @@ export default function StundenbauAssistent() {
                 onUebernehmen={(i) => aendern({ bausteine: [...bausteine, neuerBaustein('inhalt', { titel: bk.offen[i].titel, folien: bk.offen[i].folien })], offen: bk.offen.filter((_, j) => j !== i) })}
                 onVerwerfen={(i) => aendern({ offen: bk.offen.filter((_, j) => j !== i) })} />
               <AblaufZeitleiste phasenfolge={phasenfolge} bausteine={bausteine} kopf={kopf} onPatch={aendern} aktivId={offenB?.id}
-                onLeerHinzu={(pid) => typHinzu('leer', pid)} onTyp={typSetzen}
+                onLeerHinzu={(pid) => kategorieHinzu('frei', null, pid)} onKategorie={kategorieSetzen} onZustand={zustandSetzen}
                 onOeffnen={(bid, folie) => setDetail({ id: bid, folie })} onEntfernen={entfernen}
                 onFolieHinzu={(b, f) => setzeBaustein({ ...b, folien: [...b.folien, f] })}
                 onFolien={(b, folien) => setzeBaustein({ ...b, folien })}
-                onBearbeiten={(b, i) => setDesign({ bid: b.id, i })} onTitel={(b, titel, zeit) => setzeBaustein(zeit ? { ...b, ...zeit } : { ...b, titel })} />
+                onBearbeiten={(b, i) => setDesign({ bid: b.id, i })} onTitel={(b, titel, zeit) => setzeBaustein(zeit ? { ...b, ...zeit } : { ...b, titel, titel_auto: false })} />
               {stunde.planer_stand?.entwurf?.phasen?.length > 0 && (
                 <button onClick={() => window.confirm('Ablauf und Fundament aus der Planung neu übernehmen? Der jetzige Ablauf wird ersetzt.') && aendern({ ...ueberfuehren(stunde), phasenfolge: undefined })}
                   className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><RefreshCw className="h-3 w-3" /> Aus der Planung neu übernehmen</button>
@@ -118,7 +128,8 @@ export default function StundenbauAssistent() {
       </main>
       {offenB && bereich === 'bau' && (
         <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} startFolie={detail.folie || 0} breit={breit} onBreit={() => setBreit(!breit)}
-          onAendern={setzeBaustein} onSchliessen={() => { setDetail(null); setBreit(false); }} onDesign={(i) => setDesign({ bid: offenB.id, i })} />
+          onAendern={setzeBaustein} onKategorie={(w) => kategorieSetzen(offenB, w)}
+          onSchliessen={() => { setDetail(null); setBreit(false); }} onDesign={(i) => setDesign({ bid: offenB.id, i })} />
       )}
       <FolienDesignerDialog folie={designB?.folien[design.i] || null} onAbbrechen={() => setDesign(null)}
         onOk={(f) => { setzeBaustein({ ...designB, folien: designB.folien.map((x, j) => (j === design.i ? f : x)) }); setDesign(null); }} />
