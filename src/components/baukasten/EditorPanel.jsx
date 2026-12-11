@@ -17,6 +17,7 @@ import { istBefuellbar } from '@/lib/befuellbareStandardfolien';
 import { istFreieFolie } from '@/lib/schnellFolien';
 import FolieHinzuButton from './FolieHinzuButton';
 import FolienTexte from './FolienTexte';
+import ArbeitsAuftrag from './ArbeitsAuftrag';
 
 // Welche Art Folie der Assistent für eine Kategorie baut (2026-12-11; genauer, wenn eine Unterkategorie gewählt ist).
 const ART_FUER_TYP = {
@@ -40,7 +41,7 @@ const PLATZHALTER = {
  * (Tafel oder Schülergerät), unten das Gespräch mit dem Assistenten. Die Arbeitsfläche bleibt sichtbar.
  */
 // ausarbeiten = Editor wurde über „Ausarbeiten“ geöffnet: die Werkstatt stellt zuerst ihre Rückfragen (2026-12-11).
-export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, ausarbeiten = false, breit, onBreit, onAendern, onKategorie, onSchliessen, onDesign }) {
+export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, ausarbeiten = false, breit, onBreit, onAendern, onKategorie, onDanach, onHausaufgabe, onSchliessen, onDesign }) {
   const { finde } = useBausteinKatalog();
   const folien = b.folien || [];
   const [nr, setNr] = React.useState(startFolie);
@@ -178,6 +179,10 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, ausarbe
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
         {/* Folien und Vorschau */}
         <div className="space-y-3 p-4">
+          {typ === 'arbeiten' && (
+            <ArbeitsAuftrag b={b} uk={uk} stundeKi={stundeKi} onSetze={setze} onKategorie={onKategorie}
+              onDanach={(art) => onDanach?.(b, art)} onHausaufgabe={(t) => onHausaufgabe?.(t)} />
+          )}
           <div className="flex items-center gap-2">
             <div className="flex rounded-lg border p-0.5 text-xs">
               {[['lehrer', 'Tafel', Monitor], ['schueler', 'Schülergerät', Tablet]].map(([k, l, Icon]) => (
