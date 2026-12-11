@@ -69,7 +69,7 @@ export function KategorieChip({ b, onWahl, gross = false }) {
       <PopoverTrigger asChild>
         <button className={`${klasse} hover:border-primary hover:text-foreground`} title="Kategorie und Unterkategorie wählen"><Icon className="h-3 w-3 shrink-0" /><span className="truncate">{text}</span></button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[34rem] max-w-[90vw]">
+      <PopoverContent align="start" className="w-[34rem] max-w-[90vw]" onOpenAutoFocus={(e) => e.preventDefault()}>
         <KategorieListe aktiv={k} aktivUk={b.unterkategorie} onWahl={(w) => { setOffen(false); onWahl(w); }} />
       </PopoverContent>
     </Popover>
