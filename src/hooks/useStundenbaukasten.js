@@ -23,7 +23,10 @@ export default function useStundenbaukasten(id) {
     })();
   }, [id]);
 
-  const aendern = React.useCallback(async (patch) => {
+  // patch: Objekt oder Funktion (aktueller Baukasten) => Objekt. Die Funktion rechnet immer mit dem neuesten Stand,
+  // damit nacheinander laufende Änderungen (z. B. „Alles ausarbeiten“) sich nicht gegenseitig überschreiben.
+  const aendern = React.useCallback(async (patchOderFn) => {
+    const patch = typeof patchOderFn === 'function' ? patchOderFn(ref.current) : patchOderFn;
     const roh = { ...ref.current, ...patch };
     // Bausteine oder Phasen geändert: Container-Zuordnung und flache Reihenfolge stimmig halten.
     const neu = patch.bausteine || patch.phasenfolge ? normalisieren(roh) : roh;
