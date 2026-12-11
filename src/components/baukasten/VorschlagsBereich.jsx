@@ -13,7 +13,12 @@ export default function VorschlagsBereich({ vorschlaege, kopf, onEntscheiden, on
         <Button size="sm" onClick={() => onAlle(true)}>Alle übernehmen</Button>
         <Button size="sm" variant="ghost" onClick={() => onAlle(false)}>Verwerfen</Button>
       </div>
-      {vorschlaege.map((b, i) => <BausteinZeile key={b.id} b={b} nr={i + 1} kopf={kopf} vorschlag onUebernehmen={(ja) => onEntscheiden(b.id, ja)} />)}
+      {vorschlaege.map((b, i) => (
+        <React.Fragment key={b.id}>
+          {b.phase_name && b.phase_name !== vorschlaege[i - 1]?.phase_name && <p className="px-1 pt-1 font-display text-xs font-bold uppercase tracking-wider text-muted-foreground">{b.phase_name}</p>}
+          <BausteinZeile b={b} nr={i + 1} kopf={kopf} vorschlag onUebernehmen={(ja) => onEntscheiden(b.id, ja)} />
+        </React.Fragment>
+      ))}
     </div>
   );
 }
