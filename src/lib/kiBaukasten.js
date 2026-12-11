@@ -134,7 +134,7 @@ Liefere:
 - "aufgabe": was an der Tafel steht, knapp (höchstens 160 Zeichen), z. B. „Buch S. 34, Nr. 3–4“, gern mit einem kurzen eigenen Hinweis.
 - "loesungen": je Aufgabe bzw. Teilaufgabe ein knapper Punkt mit dem Ergebnis, z. B. „3a) 12 cm“.
 - "zusatz": eine eigene, ähnliche Aufgabe für alle, die früh fertig sind (oder eine weitere Nummer der Seite).
-- "hausaufgabe": eine passende Hausaufgabe, knapp (oder leer, wenn nichts passt).`,
+- "hausaufgabe": eine passende Hausaufgabe, knapp (z. B. eine weitere Nummer der Seite oder eine eigene ähnliche Aufgabe); nicht dieselbe wie "zusatz".`,
     response_json_schema: { type: 'object', properties: { quelle: { type: 'string' }, aufgabe: { type: 'string' }, loesungen: { type: 'array', items: { type: 'string' } }, zusatz: { type: 'string' }, hausaufgabe: { type: 'string' } } },
   });
   return r || {};
