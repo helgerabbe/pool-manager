@@ -54,8 +54,8 @@ export const UNTERKATEGORIEN = [
   u('gespraech', 'procontra', 'Pro und Contra', 'abgewogen oder debattiert wird', 'Streitfrage', 'Tafel: zwei Spalten', 'nein', '10–15 Min.', 12, ['ci:sammlung_procontra']),
   u('gespraech', 'kleingespraech', 'Partner- oder Gruppengespräch', 'erst im Kleinen gesprochen wird', 'Frage, Zeit', 'Tafel: Frage und Timer', 'nein', '3–10 Min.', 5, ['ci:partnerphase']),
 
-  u('arbeiten', 'buch', 'Im Buch', 'Aufgaben aus dem Schulbuch bearbeitet werden', 'Buchseite und Aufgaben (z. B. S. 34, Nr. 3–4); am besten ein Foto der Seite', 'Tafel: Aufgabe, Zeit, Zusammenarbeit; Lehrkraft: Lösungsfolie', 'nein', '10–20 Min.', 15, ['ci:arbeitsphase_analog']),
-  u('arbeiten', 'arbeitsblatt', 'Mit einem Arbeitsblatt', 'ein Blatt ausgeteilt wird', 'das Blatt aus dem Material oder als Foto', 'Tafel: Aufgabe, Zeit, Zusammenarbeit; Lehrkraft: Lösungsfolie', 'nein', '10–20 Min.', 15, ['ci:arbeitsphase_analog']),
+  u('arbeiten', 'buch', 'Im Buch', 'Aufgaben aus dem Schulbuch bearbeitet werden', 'Buchseite und Aufgaben (z. B. S. 34, Nr. 3–4); am besten ein Foto der Seite', 'Tafel: Aufgabe, Zeit, Zusammenarbeit; Lehrkraft: Lösungsfolie', 'nein', '10–20 Min.', 15, ['ci:arbeitsphase_analog', 'vorlage:loesung']),
+  u('arbeiten', 'arbeitsblatt', 'Mit einem Arbeitsblatt', 'ein Blatt ausgeteilt wird', 'das Blatt aus dem Material oder als Foto', 'Tafel: Aufgabe, Zeit, Zusammenarbeit; Lehrkraft: Lösungsfolie', 'nein', '10–20 Min.', 15, ['ci:arbeitsphase_analog', 'vorlage:loesung']),
   u('arbeiten', 'geraet', 'Am Gerät', 'digital geübt wird', 'Übung aus dem Fundament oder erstellen lassen', 'Gerät: die Übung; Lehrkraft: Fortschritt der Klasse', 'ja', '10–20 Min.', 15, ['ci:einzelphase']),
   u('arbeiten', 'material', 'Mit Material', 'etwas ausgeteilt wird, an dem gearbeitet wird: Bruchkasten, Atlas, Bildkarten, Modell', 'was ausgeteilt wird, Auftrag', 'Tafel: Auftrag und Zeit; Lehrkraft: Liste „Was muss raus?“', 'nein', '10–20 Min.', 15, ['ci:arbeitsphase_analog'], true),
   u('arbeiten', 'experiment', 'Experiment', 'Schüler selbst experimentieren', 'Fragestellung, Material, Sicherheitshinweise', 'Tafel: Frage, Sicherheit, Schritte Vermutung – Durchführung – Beobachtung – Auswertung; Gerät: Protokoll auf Wunsch; Lehrkraft: Materialliste', 'optional', '15–30 Min.', 20, ['ci:arbeitsphase_analog'], true),
@@ -114,6 +114,11 @@ const VORLAGE_START = {
   sammlung: { titel: 'Wir sammeln', frage: 'Leitfrage …' },
 };
 
+// Rezept-Namen, die eine Vorlage mit besonderem Zweck anlegen (2026-12-11): 'vorlage:loesung' = Lösungsfolie.
+const REZEPT_SONDER = {
+  loesung: { vorlage: 'sicherung', rolle: 'loesung', titel: 'Lösungen', punkte: ['Lösung zur ersten Aufgabe', 'Lösung zur zweiten Aufgabe'] },
+};
+
 const neueFolienId = (k) => `${k}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 /** Folienrezept ('ci:<key>' | 'vorlage:<key>') → Folien. Unbekannte Einträge werden übergangen. */
@@ -124,6 +129,10 @@ export function folienAusRezept(rezept = []) {
       const s = STANDARD_FOLIEN.find((x) => x.key === key);
       if (!s) return null;
       return s.ci ? { id: neueFolienId(key), vorlage: 'standard', standard: s.key, folientyp: s.folientyp, titel: s.titel?.[0] || s.name } : { ...s.folie, id: neueFolienId(key) };
+    }
+    if (art === 'vorlage' && REZEPT_SONDER[key]) {
+      const s = REZEPT_SONDER[key];
+      return { id: neueFolienId(key), status: 'fertig', folientyp: FOLIEN_VORLAGEN[s.vorlage].folientyp, ...s };
     }
     if (art === 'vorlage' && FOLIEN_VORLAGEN[key]) {
       return { id: neueFolienId(key), status: 'fertig', vorlage: key, folientyp: FOLIEN_VORLAGEN[key].folientyp, ...(VORLAGE_START[key] || { titel: FOLIEN_VORLAGEN[key].name }) };
