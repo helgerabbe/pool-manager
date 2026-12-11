@@ -134,7 +134,7 @@ export async function seiteReparieren(kontext, seite, fehler) {
 /** Sortiert eine Wunsch-Nachricht grob ein (Vorschlag, die Lehrkraft kann umstellen). */
 export function aenderungsArt(text) {
   const s = text.toLowerCase();
-  if (/(farbe|größer|kleiner|schrift|aussehen|layout|bunt|dunkel|hell|abstand)/.test(s)) return 'layout';
+  if (/(farbe|farbig|grün|rot|blau|gelb|orange|lila|grau|schwarz|weiß|pink|türkis|knopf|knöpfe|button|größer|kleiner|schrift|aussehen|layout|bunt|dunkel|hell|abstand|rahmen|hintergrund)/.test(s)) return 'layout';
   if (/(leichter|schwerer|reihenfolge|schritt|tipp|hilfe|niveau|spiel|punkte|timer|weg|dazu|zusätzlich)/.test(s)) return 'struktur';
   return 'inhalt';
 }
