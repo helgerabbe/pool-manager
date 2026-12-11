@@ -163,7 +163,7 @@ Bisherige Werte: ${JSON.stringify(Object.fromEntries(felder.map((k) => [k, folie
 Wunsch der Lehrkraft (evtl. frei gesprochen): ${wunsch}
 Setze nur diese Felder: ${felder.map((k) => `${k} (${FELD_NAMEN[k]})`).join(', ')}.
 - inhalt: die Aufgabe so, wie sie an der Tafel stehen soll, knapp und in Schülersprache (höchstens 160 Zeichen). Buchseiten und Nummern wörtlich übernehmen. Keine Anrede wie „Liebe Klasse“.
-- sozialform: EA (allein), PA (zu zweit, auch „mit dem Nachbarn“), GA (Gruppe).
+- sozialform: EA (allein), PA (zu zweit), GA (Gruppe). „Mit dem Nachbarn“ bei Buch- oder Arbeitsblattarbeit = EA mit nachbar true.
 - minuten: Arbeitszeit als Zahl.
 - zusatz: Aufgabe für alle, die fertig sind („Wer fertig ist, …“ nicht mitschreiben, nur die Aufgabe).
 - nachbar: true, wenn die Schüler allein arbeiten, aber mit dem Nachbarn zusammenarbeiten dürfen.
