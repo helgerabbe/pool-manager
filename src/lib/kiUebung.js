@@ -66,7 +66,7 @@ const HTML_REGELN = `REGELN FÜR DAS HTML:
 - Kein alert, confirm, prompt, localStorage, sessionStorage, Cookies, fetch, keine Links nach außen.
 - Rendere die Aufgaben aus d.inhalt dynamisch, so dass jede Zahl der Aufgaben funktioniert und die Lehrkraft Aufgaben ändern kann, ohne die Seite neu zu bauen.
 - Jede Aufgabe zeigt nach dem Prüfen eine Rückmeldung (richtig/falsch) und erlaubt einen neuen Versuch; „Tipp“ zeigt die hilfe.
-- Schritt für Schritt oder alle Aufgaben untereinander, wie der Bauplan sagt; Fortschrittsbalken; am Ende eine Abschlussmeldung und Uebung.fertig().
+- Schritt für Schritt oder alle Aufgaben untereinander, wie der Bauplan sagt; Fortschrittsbalken. Uebung.fortschritt(erledigt, gesamt) meldet die Zahl der richtig gelösten Aufgaben bzw. den erreichten Schritt: beim Start einmal (0, gesamt), danach nach jeder gelösten Aufgabe. Wenn alles gelöst ist: Abschlussmeldung und Uebung.fertig().
 - Groß lesbar auf einem Tablet (Querformat), ruhig, ohne Comic-Grafik. Schülersprache (du). Kompakt bleiben (höchstens ~220 Zeilen).`;
 
 /** Baut das HTML einer Seite aus ihrem Bauplan. */
