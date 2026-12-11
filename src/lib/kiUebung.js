@@ -61,7 +61,8 @@ Außerdem "titel" (max. 50 Zeichen) und "beschreibung" (ein Satz für die Lehrkr
 }
 
 const HTML_REGELN = `REGELN FÜR DAS HTML:
-- Liefere NUR den Inhalt von <body>: Markup, ein <style> für Abweichungen vom Schul-Layout und ein <script>. Kein <html>, <head>, keine externen Dateien, Schriften oder Bibliotheken.
+- Liefere NUR den Inhalt von <body>: Markup, höchstens ein kurzes <style> und ein <script>.
+- Schul-Layout: Nutze die fertigen CSS-Klassen. Setze KEINE eigenen Schriftarten, Hintergründe oder Grundfarben für body und Überschriften; eigenes CSS nur für Anordnung (Abstände, Raster) – außer die Layout-Wünsche verlangen anderes. Kein <html>, <head>, keine externen Dateien, Schriften oder Bibliotheken.
 - Kein alert, confirm, prompt, localStorage, sessionStorage, Cookies, fetch, keine Links nach außen.
 - Rendere die Aufgaben aus d.inhalt dynamisch, so dass jede Zahl der Aufgaben funktioniert und die Lehrkraft Aufgaben ändern kann, ohne die Seite neu zu bauen.
 - Jede Aufgabe zeigt nach dem Prüfen eine Rückmeldung (richtig/falsch) und erlaubt einen neuen Versuch; „Tipp“ zeigt die hilfe.
