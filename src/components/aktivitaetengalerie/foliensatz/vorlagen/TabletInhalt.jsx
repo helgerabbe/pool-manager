@@ -33,6 +33,7 @@ export default function TabletInhalt({ f }) {
 }
 
 function Inhalt({ f }) {
+  if (['raum', 'runden', 'zufall', 'ablauf'].includes(f.vorlage)) return <VorlagenInhalt f={f} passiv />;
   if (f.vorlage === 'satzanfaenge') return <SatzanfaengeTablet f={f} />;
   if (f.vorlage === 'lueckentext') return (
     <div className="flex min-h-0 flex-1 flex-col"><LueckentextTabletInhalt /></div>
