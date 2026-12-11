@@ -9,7 +9,8 @@ const aufgabeSchema = {
   type: 'object',
   properties: {
     id: t, typ: { type: 'string', enum: ['auswahl', 'eingabe', 'zuordnen', 'reihenfolge', 'luecken', 'offen'] }, frage: t,
-    optionen: { type: 'array', items: {} }, loesung: {}, hilfe: t, niveau: { type: 'string', enum: ['einfach', 'mittel', 'schwer'] },
+    optionen: { type: 'array', items: t }, paare: { type: 'array', items: { type: 'object', properties: { links: t, rechts: t } } },
+    loesung: { type: 'array', items: t }, hilfe: t, niveau: { type: 'string', enum: ['einfach', 'mittel', 'schwer'] },
   },
 };
 const inhaltSchema = { type: 'object', properties: { einleitung: t, aufgaben: { type: 'array', items: aufgabeSchema } } };
@@ -51,7 +52,7 @@ WUNSCH DER LEHRKRAFT: ${wunsch || '(keiner, schlage eine passende Übung vor)'}
 ${teamText}
 Je Seite:
 - "struktur": 2-5 Sätze: Schritte in Reihenfolge, Aufgabenarten, Hilfen, Niveaus, ggf. Spielelemente. Das ist der Bauplan für das HTML.
-- "inhalt": { "einleitung": ein kurzer Satz an die Schüler, "aufgaben": [...] }. Jede Aufgabe mit id ("a1", "a2", …), typ, frage, optionen (falls nötig), loesung, hilfe (ein Tipp, verrät die Lösung nicht), niveau. Typen: auswahl (optionen = Liste, loesung = richtige Option wörtlich), eingabe (loesung = Text/Zahl oder Liste erlaubter Antworten), zuordnen (optionen = [{links, rechts}], loesung leer), reihenfolge (optionen = richtige Reihenfolge, loesung leer), luecken (frage mit ___ je Lücke, loesung = Liste je Lücke), offen (freie Antwort, loesung = Erwartungshorizont).
+- "inhalt": { "einleitung": ein kurzer Satz an die Schüler, "aufgaben": [...] }. Jede Aufgabe mit id ("a1", "a2", …), typ, frage, optionen (falls nötig), loesung, hilfe (ein Tipp, verrät die Lösung nicht), niveau. "loesung" ist IMMER eine Liste von Texten. Typen: auswahl (optionen = Liste, loesung = [richtige Option wörtlich]), eingabe (loesung = alle erlaubten Antworten, z. B. ["12", "12 cm"]), zuordnen (paare = [{links, rechts}] richtig zugeordnet, loesung leer), reihenfolge (optionen = richtige Reihenfolge, loesung leer), luecken (frage mit ___ je Lücke, loesung = je Lücke ein Text), offen (freie Antwort, loesung = [Erwartungshorizont]).
 - 4-10 Aufgaben je Arbeitsseite, fachlich korrekt, Schülersprache (du), passend zum Jahrgang. Rechne Lösungen nach.
 Außerdem "titel" (max. 50 Zeichen) und "beschreibung" (ein Satz für die Lehrkraft).`,
     response_json_schema: { type: 'object', properties: { titel: t, beschreibung: t, seiten: { type: 'array', items: seiteSchema } } },
