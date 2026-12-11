@@ -7,30 +7,38 @@ import { Textarea } from '@/components/ui/textarea';
 import FreitextMitSprache from '@/components/stundenplaner/FreitextMitSprache';
 import FolieAnzeige from '@/components/aktivitaetengalerie/foliensatz/FolieAnzeige';
 import FeinschliffRahmen from '@/components/stundenbau/FeinschliffRahmen';
-import { BAUSTEIN_TYPEN, bausteinTyp, alsPhase, hatMethode, folienName, verbundBereich } from '@/lib/stundenbaukasten';
+import { bausteinTyp, alsPhase, hatMethode, folienName, verbundBereich } from '@/lib/stundenbaukasten';
+import { KATEGORIEN } from '@/lib/bausteinKatalog';
+import useBausteinKatalog from '@/hooks/useBausteinKatalog';
+import { KategorieChip, ZustandChip } from './KategorieWahl';
 import { folieAusWunsch, folieUeberarbeiten, vorschlaegeZurPhase, fuelleVorlage } from '@/lib/kiStundenbau';
 import { istFreieFolie } from '@/lib/schnellFolien';
 import FolieHinzuButton from './FolieHinzuButton';
 import FolienTexte from './FolienTexte';
 
-// Welche Art Folie der Assistent für einen Bausteintyp baut.
+// Welche Art Folie der Assistent für eine Kategorie baut (2026-12-11; genauer, wenn eine Unterkategorie gewählt ist).
 const ART_FUER_TYP = {
-  leer: 'Inhaltsfolie', zeigen: 'Inhaltsfolie (die Lehrkraft zeigt oder erklärt)', regie: 'Methodenfolie (Phase ankündigen) oder Organisationsfolie',
-  gespraech: 'Impuls- oder Fokusfolie mit Leitfrage für ein Gespräch', bearbeiten: 'Aufgabenfolie (Schüler bearbeiten eine Aufgabe)',
-  praesentieren: 'Folie, auf der Schüler ihre Ergebnisse präsentieren', plenum: 'Sammlung oder Abstimmung (alle geben ein, die Tafel zeigt das Ergebnis)', methode: 'Folie passend zur Methode',
+  frei: 'Inhaltsfolie', einsteigen: 'Einstiegsfolie (Ritual, Stundenüberblick, Anknüpfen oder Impuls)', zeigen: 'Inhaltsfolie (die Lehrkraft zeigt oder erklärt)',
+  organisieren: 'Methodenfolie (Phase ankündigen) oder Organisationsfolie', gespraech: 'Impuls- oder Fokusfolie mit Leitfrage für ein Gespräch',
+  arbeiten: 'Aufgabenfolie (Schüler bearbeiten eine Aufgabe)', vorstellen: 'Folie, auf der Schüler ihre Ergebnisse präsentieren',
+  live: 'Sammlung oder Abstimmung (alle geben ein, die Tafel zeigt das Ergebnis)', spielen: 'Spielfolie (Regel, Ablauf, Punktestand)',
+  beenden: 'Abschlussfolie (Reflexion, Hausaufgabe oder Ausblick)', methode: 'Folie passend zur Methode',
 };
 const PLATZHALTER = {
-  leer: 'Was soll hier passieren?', zeigen: 'z. B. „Drei Folien, die erklären, wie man den Kreisumfang berechnet“',
-  regie: 'z. B. „Kündige die Partnerarbeit an: zu zweit, 5 Minuten“', gespraech: 'z. B. „Leitfrage: Warum lügen Werbeplakate nie ganz?“',
-  bearbeiten: 'z. B. „Zehn Aufgaben zum Kreisumfang, leicht bis mittel“', praesentieren: 'z. B. „Zwei Paare stellen ihre Mindmap vor“',
-  plenum: 'z. B. „Umfrage: Wie sicher fühlst du dich beim Thema?“', methode: 'Antworte auf die Fragen oder sag, was anders sein soll',
+  frei: 'Was soll hier passieren?', einsteigen: 'z. B. „Bild einer leeren Innenstadt, Frage: Was ist hier passiert?“',
+  zeigen: 'z. B. „Drei Folien, die erklären, wie man den Kreisumfang berechnet“',
+  organisieren: 'z. B. „Kündige die Partnerarbeit an: zu zweit, 5 Minuten“', gespraech: 'z. B. „Leitfrage: Warum lügen Werbeplakate nie ganz?“',
+  arbeiten: 'z. B. „Buch S. 34, Nr. 3–4, mit dem Nachbarn, 15 Minuten“', vorstellen: 'z. B. „Zwei Paare stellen ihre Mindmap vor“',
+  live: 'z. B. „Umfrage: Wie sicher fühlst du dich beim Thema?“', spielen: 'z. B. „Quiz mit zehn Fragen zur Bruchrechnung“',
+  beenden: 'z. B. „Exit-Ticket mit zwei Fragen zum Kreisumfang“', methode: 'Antworte auf die Fragen oder sag, was anders sein soll',
 };
 
 /**
  * Seiteneditor eines Bausteins (2026-12-09): oben Kopf und Folien, in der Mitte die Vorschau
  * (Tafel oder Schülergerät), unten das Gespräch mit dem Assistenten. Die Arbeitsfläche bleibt sichtbar.
  */
-export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, onBreit, onAendern, onSchliessen, onDesign }) {
+export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, onBreit, onAendern, onKategorie, onSchliessen, onDesign }) {
+  const { finde } = useBausteinKatalog();
   const folien = b.folien || [];
   const [nr, setNr] = React.useState(startFolie);
   const [ansicht, setAnsicht] = React.useState('lehrer');
@@ -41,6 +49,10 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
   const [details, setDetails] = React.useState(false);
   const [fragen, setFragen] = React.useState(null);
   const typ = bausteinTyp(b);
+  const uk = b.unterkategorie && typ !== 'methode' ? finde(typ, b.unterkategorie) : null;
+  // Auftrag an den Assistenten: Kategorie und, falls gewählt, was die Unterkategorie erzeugen soll.
+  const folienArt = uk ? `${KATEGORIEN[typ]?.label} – ${uk.name}. Erzeugt: ${uk.erzeugt}` : ART_FUER_TYP[typ] || 'Inhaltsfolie';
+  const platzhalter = uk ? `Beschreib kurz: ${uk.braucht}` : PLATZHALTER[typ] || PLATZHALTER.frei;
   const methodenVorlage = hatMethode(b) && b.vorlage && folien.length > 0;
   const i = Math.min(nr, Math.max(folien.length - 1, 0));
   const folie = folien[i];
@@ -88,7 +100,7 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
         const neu = await folieUeberarbeiten(stundeKi, phase, folie, wunsch);
         merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe Folie ${i + 1} „${neu.titel || folienName(neu)}“ überarbeitet.` }], { folien: folien.map((f, j) => (j === i ? neu : f)) });
       } else {
-        const neu = await folieAusWunsch(stundeKi, phase, ART_FUER_TYP[typ] || 'Inhaltsfolie', wunsch, folien, true);
+        const neu = await folieAusWunsch(stundeKi, phase, folienArt, wunsch, folien, true);
         const pos = folien.length ? i + 1 : 0;
         const liste = [...folien]; liste.splice(pos, 0, neu);
         merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe die Folie „${neu.titel || folienName(neu)}“ erstellt. Du kannst sie jetzt ändern lassen oder eine weitere dahinter bauen.` }], { folien: liste });
@@ -112,15 +124,15 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
       {/* Kopf */}
       <div className="space-y-2 border-b p-4">
         <div className="flex items-center gap-2">
-          <select value={typ === 'methode' ? 'methode' : typ} disabled={typ === 'methode'} aria-label="Bausteintyp"
-            onChange={(e) => setze({ typ: e.target.value, art: e.target.value === 'bearbeiten' ? 'uebung' : b.art === 'uebung' ? 'inhalt' : b.art })}
-            className="h-8 rounded-md border bg-card px-2 text-xs">
-            {typ === 'methode' ? <option value="methode">Methode · {b.methode}</option> : Object.entries(BAUSTEIN_TYPEN).map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}
-          </select>
-          <Input value={b.titel || ''} onChange={(e) => setze({ titel: e.target.value })} placeholder="Titel der Karte" className="h-8 flex-1 font-display font-bold" />
+          <Input value={b.titel || ''} onChange={(e) => setze({ titel: e.target.value, titel_auto: false })} placeholder="Titel der Karte" className="h-8 flex-1 font-display font-bold" />
           <Input value={b.minuten || ''} type="number" onChange={(e) => setze({ minuten: Number(e.target.value) || null })} placeholder="Min." className="h-8 w-16" title="Grober Richtwert" />
           <button onClick={onBreit} title={breit ? 'Schmaler' : 'Breiter'} className="rounded p-1.5 text-muted-foreground hover:bg-muted">{breit ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
           <button onClick={onSchliessen} title="Editor schließen" className="rounded p-1.5 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {typ === 'methode' ? <span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">Methode · {b.methode}</span> : <KategorieChip b={b} onWahl={onKategorie} gross />}
+          <ZustandChip b={b} onZustand={(z) => setze({ zustand: z })} />
+          {uk && <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground" title={`Passt, wenn ${uk.passt}. Erzeugt: ${uk.erzeugt}`}>{uk.dauer} · Geräte: {uk.geraete}</span>}
         </div>
         <button onClick={() => setDetails(!details)} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
           <ChevronDown className={`h-3 w-3 transition-transform ${details ? 'rotate-180' : ''}`} /> Beschreibung und Geräte
@@ -205,9 +217,9 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
               ))}
             </div>
           )}
-          <FreitextMitSprache rows={3} value={text} onChange={setText} placeholder={methodenVorlage ? PLATZHALTER.methode : modus === 'aendern' && folie ? 'Was soll an dieser Folie anders werden?' : PLATZHALTER[typ] || PLATZHALTER.leer} />
+          <FreitextMitSprache rows={3} value={text} onChange={setText} placeholder={methodenVorlage ? PLATZHALTER.methode : modus === 'aendern' && folie ? 'Was soll an dieser Folie anders werden?' : platzhalter} />
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={onSchliessen}>Fertig</Button>
+            <Button variant="ghost" size="sm" title="Karte als fertig markieren und schließen" onClick={() => { setze({ zustand: 'fertig' }); onSchliessen(); }}>Fertig</Button>
             <Button size="sm" disabled={denkt || !text.trim()} onClick={() => senden()}><Send className="h-4 w-4" /> Senden</Button>
           </div>
         </div>
