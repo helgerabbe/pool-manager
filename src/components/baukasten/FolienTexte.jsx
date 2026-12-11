@@ -4,6 +4,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { ChevronDown } from 'lucide-react';
 import { BEFUELLBARE_STANDARDS } from '@/lib/befuellbareStandardfolien';
 import { folienName } from '@/lib/stundenbaukasten';
+import { istRegie } from '@/lib/regieFolien';
+import RegieFelder from './RegieFelder';
 
 const SOZIALFORMEN = [['EA', 'allein'], ['PA', 'zu zweit'], ['GA', 'in Gruppen']];
 
@@ -41,10 +43,11 @@ function StandardFelder({ f, setze }) {
 }
 
 /** Texte einzelner Folien direkt korrigieren (Titel, Satz, Bild-Adresse; bei befüllbaren Standardfolien Aufgabe, Sozialform, Minuten). */
-export default function FolienTexte({ folien, onFolien }) {
+export default function FolienTexte({ folien, onFolien, planung }) {
   const [offen, setOffen] = React.useState(false);
   if (!folien.length) return null;
   const setze = (i, k, w) => onFolien(folien.map((f, j) => (j === i ? { ...f, [k]: w } : f)));
+  const patch = (i, p) => onFolien(folien.map((f, j) => (j === i ? { ...f, ...p } : f)));
   return (
     <div className="rounded-xl border bg-card">
       <button onClick={() => setOffen(!offen)} className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm font-semibold">
@@ -55,7 +58,9 @@ export default function FolienTexte({ folien, onFolien }) {
           {folien.map((f, i) => (
             <div key={f.id || i} className="grid gap-2 sm:grid-cols-[2rem_1fr]">
               <span className="text-xs font-bold text-muted-foreground">{i + 1}</span>
-              {f.vorlage === 'standard' && BEFUELLBARE_STANDARDS[f.standard] ? (
+              {istRegie(f) ? (
+                <RegieFelder f={f} aendern={(p) => patch(i, p)} planung={planung} />
+              ) : f.vorlage === 'standard' && BEFUELLBARE_STANDARDS[f.standard] ? (
                 <StandardFelder f={f} setze={(k, w) => setze(i, k, w)} />
               ) : f.vorlage === 'standard' && f.standard !== 'ankuendigung' ? (
                 <p className="text-xs text-muted-foreground">Standardfolie „{folienName(f)}“: feste Grafik, ihre Texte lassen sich noch nicht ändern.</p>
