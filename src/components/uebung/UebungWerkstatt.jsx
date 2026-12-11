@@ -43,7 +43,10 @@ export default function UebungWerkstatt({ uebungId, kontext = {}, vorgabe = {}, 
 
   const seiten = u?.seiten || [];
   const seite = seiten[Math.min(seiteNr, Math.max(seiten.length - 1, 0))];
-  const kontextVoll = { ...(u?.kontext || {}), ...kontext };
+  // Ohne Stunde („Übung oder Material bauen“) fragt die Werkstatt Fach, Jahrgang und Thema selbst ab.
+  const [frei, setFrei] = React.useState({ fach: '', jahrgang: '', thema: '' });
+  const ohneStunde = !kontext.fach && !kontext.thema;
+  const kontextVoll = { ...(ohneStunde ? Object.fromEntries(Object.entries(frei).filter(([, v]) => v)) : {}), ...(u?.kontext || {}), ...Object.fromEntries(Object.entries(kontext).filter(([, v]) => v)) };
 
   // Kopie oder Original? Einmal je Sitzung, wenn die Übung schon in anderen Stunden steckt.
   const vorAenderung = async () => {
@@ -173,6 +176,13 @@ export default function UebungWerkstatt({ uebungId, kontext = {}, vorgabe = {}, 
         {laedt ? <div className="flex flex-1 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div> : !u ? (
           /* ── Start: beschreiben ── */
           <div className="mx-auto w-full max-w-2xl flex-1 space-y-4 overflow-y-auto p-6">
+            {ohneStunde && (
+              <div className="grid grid-cols-[1fr_6rem_2fr] gap-2">
+                <Input value={frei.fach} onChange={(e) => setFrei({ ...frei, fach: e.target.value })} placeholder="Fach" />
+                <Input value={frei.jahrgang} onChange={(e) => setFrei({ ...frei, jahrgang: e.target.value })} placeholder="Jahrgang" />
+                <Input value={frei.thema} onChange={(e) => setFrei({ ...frei, thema: e.target.value })} placeholder="Thema, z. B. Prozentrechnung" />
+              </div>
+            )}
             <p className="rounded-xl bg-muted/60 p-3 text-sm">{wasIchWeiss(kontextVoll)} Beschreib, was die Übung können soll. Ich baue dann einen Entwurf, den du so oft überarbeiten lassen kannst, wie du willst.</p>
             <div className="flex w-fit rounded-lg border p-0.5 text-sm">
               {[['uebung', 'Übung für alle', User], ['team', 'Teamarbeit (Seiten je Gruppe oder Rolle)', Users]].map(([k, l, Icon]) => (
