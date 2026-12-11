@@ -9,6 +9,10 @@ import SammlungInhalt from './SammlungInhalt';
 import AbstimmungInhalt from './AbstimmungInhalt';
 import EinschubInhalt from './EinschubInhalt';
 import SatzImpulse from './SatzImpulse';
+import RaumInhalt from './RaumInhalt';
+import RundenInhalt from './RundenInhalt';
+import ZufallInhalt from './ZufallInhalt';
+import AblaufInhalt from './AblaufInhalt';
 
 const Titel = ({ children }) => <h2 className="line-clamp-1 text-[40px] font-bold leading-tight">{children}</h2>;
 const Box = ({ art, children }) => {
@@ -24,7 +28,12 @@ const Box = ({ art, children }) => {
 };
 
 /** Inhalt je fester Vorlage; Texte sind begrenzt (line-clamp), damit nichts überläuft. */
-export default function VorlagenInhalt({ f }) {
+// passiv = Schülergerät: Regiefolien zeigen dort nur an, die Steuerung (Ziehen, Nächste Runde) hat die Lehrkraft.
+export default function VorlagenInhalt({ f, passiv }) {
+  if (f.vorlage === 'raum') return <RaumInhalt f={f} />;
+  if (f.vorlage === 'runden') return <RundenInhalt f={f} passiv={passiv} />;
+  if (f.vorlage === 'zufall') return <ZufallInhalt f={f} passiv={passiv} />;
+  if (f.vorlage === 'ablauf') return <AblaufInhalt f={f} />;
   if (f.vorlage === 'uebersicht') return (
     <div className="flex flex-1 flex-col gap-6">
       <div className="pr-48"><Titel>{f.titel}</Titel><p className="line-clamp-1 text-2xl text-[#3E5C8A]">{f.untertitel}</p></div>
