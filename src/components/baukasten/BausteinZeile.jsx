@@ -1,5 +1,5 @@
 import React from 'react';
-import { GripVertical, Trash2, Maximize2, Check, X, Clock } from 'lucide-react';
+import { GripVertical, Trash2, Maximize2, Check, X, Clock, Wand2, Loader2 } from 'lucide-react';
 import { ARTEN, methodeAnzeige, mitGeraeten, istOffen } from '@/lib/stundenbaukasten';
 import { KategorieChip, ZustandChip } from './KategorieWahl';
 import useMethodenNamen from '@/hooks/useMethodenNamen';
@@ -13,7 +13,7 @@ import ZeitPopover, { zeitText } from './ZeitPopover';
  * Eine Karte der Arbeitsfläche: Kopf (Kategorie, Zustand, Titel, Richtwert) + horizontaler Folienstreifen.
  * Gestrichelt = geplant, durchgezogen = fertig, farbiger Rand = Teil einer Methode.
  */
-export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeffnen, onEntfernen, vorschlag, onUebernehmen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onZeit, onKategorie, onZustand }) {
+export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeffnen, onEntfernen, vorschlag, onUebernehmen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onZeit, onKategorie, onZustand, onAusarbeiten, arbeitet }) {
   const methode = methodeAnzeige(b, useMethodenNamen());
   const offen = istOffen(b);
   const ohneFolien = !(b.folien || []).length;
@@ -55,6 +55,11 @@ export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeff
           </>
         ) : (
           <>
+            {arbeitet
+              ? <span className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> wird ausgearbeitet …</span>
+              : offen && !b.ausgearbeitet && onAusarbeiten && (
+                <button onClick={onAusarbeiten} title="Der Assistent fragt nach, was er braucht, und baut die Folien" className="flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-xs text-primary-foreground"><Wand2 className="h-3 w-3" /> Ausarbeiten</button>
+              )}
             {onFolieHinzu && <FolieHinzuButton onFolie={onFolieHinzu} />}
             <button onClick={() => onOeffnen(0)} className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs hover:border-primary hover:text-primary"><Maximize2 className="h-3 w-3" /> Öffnen</button>
             <button onClick={onEntfernen} className="rounded-md p-1 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
