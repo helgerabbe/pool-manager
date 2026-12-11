@@ -1,6 +1,6 @@
 import React from 'react';
 import { toast } from 'sonner';
-import { Loader2, Wand2, X, Users, User, History, Library, CornerDownLeft, AlertTriangle, Plus, Trash2, PlayCircle, Save } from 'lucide-react';
+import { Loader2, Wand2, X, Users, User, Library, CornerDownLeft, AlertTriangle, Plus, Trash2, PlayCircle, Save } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
