@@ -17,6 +17,15 @@ const DANACH = [['', 'nichts'], ['vergleichen', 'vergleichen'], ['loesung', 'Lö
 const ANALOG = [['allein', 'allein', { sozialform: 'EA', nachbar: false }], ['nachbar', 'Nachbar erlaubt', { sozialform: 'EA', nachbar: true }], ['zweit', 'zu zweit', { sozialform: 'PA', nachbar: false }], ['gruppe', 'in Gruppen', { sozialform: 'GA', nachbar: false }]];
 const DIGITAL = [['allein', 'allein', 'einzelphase'], ['zweit', 'zu zweit', 'partnerphase'], ['gruppe', 'in Gruppen', 'gruppenphase']];
 
+// Übung am Gerät oder Teamarbeit aus der Übungswerkstatt (Etappe 5): die Karte verweist nur auf die Übung (uebung_id).
+const UebungBlock = ({ b, team, onUebung }) => (
+  <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-2">
+    <Tablet className="h-4 w-4 text-primary" />
+    <span className="min-w-0 flex-1 text-xs">{b.uebung_id ? <>{team ? 'Teamarbeit' : 'Übung'}: <b>{b.uebung_titel || 'ohne Titel'}</b></> : team ? 'Die Gruppen arbeiten auf eigenen Seiten am Gerät (Einstieg, Seite je Gruppe oder Rolle, Abschluss).' : 'Die Schüler arbeiten an einer Übung am Gerät; du siehst live, wie weit jeder ist.'}</span>
+    <Button size="sm" onClick={() => onUebung?.(team ? 'team' : 'uebung')} className="gap-1"><Wand2 className="h-4 w-4" />{b.uebung_id ? 'In der Werkstatt öffnen' : team ? 'Teamarbeit bauen' : 'Übung bauen'}</Button>
+  </div>
+);
+
 const Knopf = ({ an, onClick, children }) => (
   <button onClick={onClick} className={`rounded-md px-2 py-1 ${an ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>{children}</button>
 );
@@ -27,7 +36,7 @@ const Knopf = ({ an, onClick, children }) => (
  * „Wer fertig ist“, „Danach“ und – bei Buch, Arbeitsblatt, Material – ein Foto als Vorlage für den Assistenten.
  * Alles schreibt direkt in die erste befüllbare Standardfolie der Karte.
  */
-export default function ArbeitsAuftrag({ b, uk, stundeKi, onSetze, onKategorie, onDanach, onHausaufgabe }) {
+export default function ArbeitsAuftrag({ b, uk, stundeKi, onSetze, onKategorie, onDanach, onHausaufgabe, onUebung }) {
   const { nachKategorie } = useBausteinKatalog();
   const [offen, setOffen] = React.useState(true);
   const [laedt, setLaedt] = React.useState('');
@@ -55,7 +64,12 @@ export default function ArbeitsAuftrag({ b, uk, stundeKi, onSetze, onKategorie, 
     );
   }
   if (uk.schluessel === 'team') {
-    return <p className="rounded-xl border bg-card p-3 text-xs text-muted-foreground">Teamarbeit: Gruppen, Aufgabe, Rollen und Ergebnis klärt die Werkstatt. Nutze „Ausarbeiten“ oder beschreib unten, was die Gruppen tun.</p>;
+    return (
+      <div className="space-y-2 rounded-xl border bg-card p-3">
+        <UebungBlock b={b} team onUebung={onUebung} />
+        <p className="text-xs text-muted-foreground">Ohne Geräte: Gruppen, Aufgabe, Rollen und Ergebnis klärt „Ausarbeiten“, oder beschreib unten, was die Gruppen tun.</p>
+      </div>
+    );
   }
 
   const setFolie = (patch, karte = {}) => onSetze({ ...karte, folien: folien.map((x, j) => (j === idx ? { ...x, ...patch } : x)) });
@@ -109,6 +123,7 @@ export default function ArbeitsAuftrag({ b, uk, stundeKi, onSetze, onKategorie, 
         </div>
       ) : (
         <div className="space-y-2.5 border-t p-3 text-xs">
+          {uk.schluessel === 'geraet' && <UebungBlock b={b} onUebung={onUebung} />}
           <Textarea rows={2} value={f.inhalt || ''} onChange={(e) => setFolie({ inhalt: e.target.value })}
             placeholder={uk.schluessel === 'buch' ? 'Aufgabe, z. B. „Buch S. 34, Nr. 3–4“' : 'Was sollen die Schüler tun?'} className="text-sm" />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
