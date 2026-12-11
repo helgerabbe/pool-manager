@@ -2,8 +2,39 @@ import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ChevronDown } from 'lucide-react';
+import { BEFUELLBARE_STANDARDS } from '@/lib/befuellbareStandardfolien';
+import { folienName } from '@/lib/stundenbaukasten';
 
-/** Texte einzelner Folien direkt korrigieren (Titel, Satz, Bild-Adresse). */
+const SOZIALFORMEN = [['EA', 'allein'], ['PA', 'zu zweit'], ['GA', 'in Gruppen']];
+
+/** Felder einer befüllbaren Standardfolie (Aufgabe, Sozialform, Minuten). */
+function StandardFelder({ f, setze }) {
+  const felder = BEFUELLBARE_STANDARDS[f.standard];
+  return (
+    <div className="space-y-1.5">
+      <p className="text-[11px] text-muted-foreground">Standardfolie „{folienName(f)}“</p>
+      {felder.includes('inhalt') && (
+        <Textarea rows={2} value={f.inhalt || ''} onChange={(e) => setze('inhalt', e.target.value)} placeholder="Aufgabe, z. B. „Buch S. 34, Nr. 3–4“" className="text-sm" />
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {felder.includes('sozialform') && (
+          <div className="flex rounded-lg border p-0.5 text-xs">
+            {SOZIALFORMEN.map(([k, l]) => (
+              <button key={k} onClick={() => setze('sozialform', k)} className={`rounded-md px-2 py-1 ${(f.sozialform || 'EA') === k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>{l}</button>
+            ))}
+          </div>
+        )}
+        {felder.includes('minuten') && (
+          <label className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Input type="number" min={1} value={f.minuten || ''} onChange={(e) => setze('minuten', Number(e.target.value) || null)} placeholder="8" className="h-8 w-16 text-sm" /> Minuten auf dem Timer
+          </label>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Texte einzelner Folien direkt korrigieren (Titel, Satz, Bild-Adresse; bei befüllbaren Standardfolien Aufgabe, Sozialform, Minuten). */
 export default function FolienTexte({ folien, onFolien }) {
   const [offen, setOffen] = React.useState(false);
   if (!folien.length) return null;
@@ -18,11 +49,17 @@ export default function FolienTexte({ folien, onFolien }) {
           {folien.map((f, i) => (
             <div key={f.id || i} className="grid gap-2 sm:grid-cols-[2rem_1fr]">
               <span className="text-xs font-bold text-muted-foreground">{i + 1}</span>
-              <div className="space-y-1.5">
-                <Input value={f.titel || ''} onChange={(e) => setze(i, 'titel', e.target.value)} placeholder="Titel" className="h-8 text-sm" />
-                <Textarea rows={2} value={f.satz ?? f.text ?? ''} onChange={(e) => setze(i, f.satz !== undefined ? 'satz' : 'text', e.target.value)} placeholder="Text" className="text-sm" />
-                <Input value={f.bild || ''} onChange={(e) => setze(i, 'bild', e.target.value)} placeholder="Bild-Adresse (optional)" className="h-8 text-xs" />
-              </div>
+              {f.vorlage === 'standard' && BEFUELLBARE_STANDARDS[f.standard] ? (
+                <StandardFelder f={f} setze={(k, w) => setze(i, k, w)} />
+              ) : f.vorlage === 'standard' && f.standard !== 'ankuendigung' ? (
+                <p className="text-xs text-muted-foreground">Standardfolie „{folienName(f)}“: feste Grafik, ihre Texte lassen sich noch nicht ändern.</p>
+              ) : (
+                <div className="space-y-1.5">
+                  <Input value={f.titel || ''} onChange={(e) => setze(i, 'titel', e.target.value)} placeholder="Titel" className="h-8 text-sm" />
+                  <Textarea rows={2} value={f.satz ?? f.text ?? ''} onChange={(e) => setze(i, f.satz !== undefined ? 'satz' : 'text', e.target.value)} placeholder="Text" className="text-sm" />
+                  <Input value={f.bild || ''} onChange={(e) => setze(i, 'bild', e.target.value)} placeholder="Bild-Adresse (optional)" className="h-8 text-xs" />
+                </div>
+              )}
             </div>
           ))}
         </div>
