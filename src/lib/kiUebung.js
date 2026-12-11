@@ -57,7 +57,9 @@ Je Seite:
 Außerdem "titel" (max. 50 Zeichen) und "beschreibung" (ein Satz für die Lehrkraft).`,
     response_json_schema: { type: 'object', properties: { titel: t, beschreibung: t, seiten: { type: 'array', items: seiteSchema } } },
   });
-  return { titel: r.titel || 'Neue Übung', beschreibung: r.beschreibung || '', seiten: (r.seiten || []).map(ids) };
+  // Höchstens eine Einstiegs- und eine Abschlussseite (der Assistent verdoppelt sie gelegentlich).
+  const seiten = (r.seiten || []).filter((s, i, a) => s.art === 'arbeit' || a.findIndex((x) => x.art === s.art) === i);
+  return { titel: r.titel || 'Neue Übung', beschreibung: r.beschreibung || '', seiten: seiten.map(ids) };
 }
 
 const HTML_REGELN = `REGELN FÜR DAS HTML:
