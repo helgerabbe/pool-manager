@@ -3,10 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Loader2, ArrowLeft, Clock, RefreshCw } from 'lucide-react';
 import useStundenbaukasten from '@/hooks/useStundenbaukasten';
-import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, amEinschubTeilen, einfuegen, neuePhase } from '@/lib/stundenbaukasten';
+import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, amEinschubTeilen, einfuegen, neuePhase, vorschlaegeEinordnen, istOffen } from '@/lib/stundenbaukasten';
 import { mitKategorie } from '@/lib/bausteinKatalog';
 import useBausteinKatalog from '@/hooks/useBausteinKatalog';
-import { vorschlagen, mitVorlage } from '@/lib/kiBaukasten';
+import { vorschlagen, mitVorlage, standardstunde, fuellen } from '@/lib/kiBaukasten';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
 import BausteinPalette from '@/components/baukasten/BausteinPalette';
 import FundamentPanel from '@/components/baukasten/FundamentPanel';
@@ -33,14 +33,16 @@ export default function StundenbauAssistent() {
   const [design, setDesign] = React.useState(null);
   const [bereich, setBereich] = React.useState('bau');
   const [breit, setBreit] = React.useState(false);
+  const [arbeiten, setArbeiten] = React.useState([]);
   const wissen = useEinheitWissen(stunde?.unterrichtseinheit_id);
-  const { finde } = useBausteinKatalog();
+  const { liste: katalog, finde } = useBausteinKatalog();
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   const kopf = { einheit: stunde.fach, thema: einheitTitel };
   const bausteine = bk.bausteine || [];
   const mitLaden = async (fn) => { setLaedt(true); try { await fn(); } catch { toast.error('Der Assistent hat nicht geantwortet. Bitte noch einmal versuchen.'); } finally { setLaedt(false); } };
-  const setzeBaustein = (b) => aendern({ bausteine: bausteine.map((x) => (x.id === b.id ? b : x)) });
+  // Immer gegen den neuesten Stand rechnen, damit parallel laufende Änderungen einander nicht überschreiben.
+  const setzeBaustein = (b) => aendern((akt) => ({ bausteine: (akt.bausteine || []).map((x) => (x.id === b.id ? b : x)) }));
   const phasenfolge = bk.phasenfolge || [];
   const ablegen = (neue, zielPhaseId) => {
     const { patch, meldung } = einfuegen(bk, neue, zielPhaseId);
@@ -69,12 +71,35 @@ export default function StundenbauAssistent() {
     aendern({ bausteine: bausteine.filter((x) => x.id !== bid) });
   };
   const zurueck = () => (detail ? setDetail(null) : navigate(-1));
-  const vorschlag = (wunsch) => mitLaden(async () => { setErsetzen(!wunsch && !bausteine.length ? false : !wunsch); await aendern({ vorschlaege: await vorschlagen(stunde, bk, wunsch) }); });
-  const entscheiden = (vid, ja) => {
-    const v = bk.vorschlaege.find((x) => x.id === vid);
-    aendern({ vorschlaege: bk.vorschlaege.filter((x) => x.id !== vid), ...(ja ? { bausteine: [...bausteine, v] } : {}) });
+  const vorschlag = (wunsch) => mitLaden(async () => { setErsetzen(!wunsch && !bausteine.length ? false : !wunsch); await aendern({ vorschlaege: await vorschlagen(stunde, bk, wunsch, katalog) }); });
+  // Vorschläge tragen ihren Phasennamen; beim Übernehmen landen sie in gleichnamigen (oder neuen) Phasen.
+  const entscheiden = (vid, ja) => aendern((akt) => {
+    const v = akt.vorschlaege.find((x) => x.id === vid);
+    return { vorschlaege: akt.vorschlaege.filter((x) => x.id !== vid), ...(ja && v ? vorschlaegeEinordnen(akt, [v]) : {}) };
+  });
+  const alle = (ja) => aendern((akt) => ({ vorschlaege: [], ...(ja ? vorschlaegeEinordnen(akt, akt.vorschlaege, ersetzen) : {}) }));
+  const mitStandardstunde = () => aendern((akt) => vorschlaegeEinordnen(akt, standardstunde(finde), true));
+  const ausarbeitenOeffnen = (bid) => setDetail({ id: bid, folie: 0, ausarbeiten: true });
+  // „Alles ausarbeiten“: alle geplanten, noch nicht ausgearbeiteten Karten nacheinander, ohne Rückfragen.
+  const offeneKarten = bausteine.filter((b) => istOffen(b) && !b.ausgearbeitet);
+  const allesAusarbeiten = async () => {
+    const ziel = offeneKarten.map((b) => b.id);
+    if (!ziel.length) return;
+    setLaedt(true); setArbeiten(ziel);
+    let fehler = 0;
+    for (const bid of ziel) {
+      const b = bausteine.find((x) => x.id === bid);
+      try {
+        const uk = b.unterkategorie ? finde(b.kategorie, b.unterkategorie) : null;
+        const neu = await fuellen(stunde, bk, b, uk);
+        await aendern((akt) => ({ bausteine: (akt.bausteine || []).map((x) => (x.id === bid ? { ...x, folien: neu.folien, vorlage: false, ausgearbeitet: true } : x)) }));
+      } catch { fehler += 1; }
+      setArbeiten((l) => l.filter((x) => x !== bid));
+    }
+    setLaedt(false);
+    if (fehler) toast.error(`${fehler} Karte(n) konnten nicht ausgearbeitet werden. Bitte einzeln noch einmal versuchen.`);
+    else toast.success('Alle Karten sind ausgearbeitet. Bitte prüfe sie und setze sie dann auf „fertig“.');
   };
-  const alle = (ja) => aendern({ vorschlaege: [], ...(ja ? { bausteine: ersetzen ? bk.vorschlaege : [...bausteine, ...bk.vorschlaege] } : {}) });
   const offenB = bausteine.find((b) => b.id === detail?.id);
   const designB = bausteine.find((b) => b.id === design?.bid);
 
@@ -107,13 +132,15 @@ export default function StundenbauAssistent() {
             <WissensBereich bereich={bereich} wissen={wissen} fundament={bk.fundament} onFundament={() => setFundOffen(true)} onZurueck={() => setBereich('bau')} />
           ) : (
             <>
-              <AssistentLeiste laedt={laedt} leer={!bausteine.length} onVorschlag={vorschlag} />
+              <AssistentLeiste laedt={laedt} leer={!bausteine.length} geplant={offeneKarten.length} onVorschlag={vorschlag}
+                onStandardstunde={mitStandardstunde} onAllesAusarbeiten={allesAusarbeiten} />
               <VorschlagsBereich vorschlaege={bk.vorschlaege} kopf={kopf} onEntscheiden={entscheiden} onAlle={alle} ersetzen={ersetzen} onErsetzen={setErsetzen} />
               <AltinhalteHinweis offen={bk.offen}
                 onUebernehmen={(i) => aendern({ bausteine: [...bausteine, neuerBaustein('inhalt', { titel: bk.offen[i].titel, folien: bk.offen[i].folien })], offen: bk.offen.filter((_, j) => j !== i) })}
                 onVerwerfen={(i) => aendern({ offen: bk.offen.filter((_, j) => j !== i) })} />
               <AblaufZeitleiste phasenfolge={phasenfolge} bausteine={bausteine} kopf={kopf} onPatch={aendern} aktivId={offenB?.id}
                 onLeerHinzu={(pid) => kategorieHinzu('frei', null, pid)} onKategorie={kategorieSetzen} onZustand={zustandSetzen}
+                onAusarbeiten={ausarbeitenOeffnen} arbeiten={arbeiten}
                 onOeffnen={(bid, folie) => setDetail({ id: bid, folie })} onEntfernen={entfernen}
                 onFolieHinzu={(b, f) => setzeBaustein({ ...b, folien: [...b.folien, f] })}
                 onFolien={(b, folien) => setzeBaustein({ ...b, folien })}
@@ -127,7 +154,7 @@ export default function StundenbauAssistent() {
         </div>
       </main>
       {offenB && bereich === 'bau' && (
-        <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} startFolie={detail.folie || 0} breit={breit} onBreit={() => setBreit(!breit)}
+        <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} startFolie={detail.folie || 0} ausarbeiten={!!detail.ausarbeiten} breit={breit} onBreit={() => setBreit(!breit)}
           onAendern={setzeBaustein} onKategorie={(w) => kategorieSetzen(offenB, w)}
           onSchliessen={() => { setDetail(null); setBreit(false); }} onDesign={(i) => setDesign({ bid: offenB.id, i })} />
       )}
