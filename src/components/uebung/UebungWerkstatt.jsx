@@ -257,7 +257,7 @@ export default function UebungWerkstatt({ uebungId, kontext = {}, vorgabe = {}, 
                           <Input value={a.optionen.join(' | ')} onChange={(e) => setzeAufgabe(i, 'optionen', e.target.value.split('|').map((x) => x.trim()))} placeholder="Optionen, getrennt mit |" className="h-8 text-xs" />
                         )}
                         {a.typ !== 'zuordnen' && a.typ !== 'reihenfolge' && (
-                          <Input value={Array.isArray(a.loesung) ? a.loesung.join(' | ') : a.loesung ?? ''} onChange={(e) => setzeAufgabe(i, 'loesung', a.typ === 'luecken' || Array.isArray(a.loesung) ? e.target.value.split('|').map((x) => x.trim()) : e.target.value)} placeholder="Lösung" className="h-8 text-xs" />
+                          <Input value={Array.isArray(a.loesung) ? a.loesung.join(' | ') : a.loesung ?? ''} onChange={(e) => setzeAufgabe(i, 'loesung', e.target.value.split('|').map((x) => x.trim()))} placeholder={a.typ === 'luecken' ? 'Lösung je Lücke, getrennt mit |' : 'Lösung (mehrere erlaubte Antworten mit | trennen)'} className="h-8 text-xs" />
                         )}
                       </div>
                     ))}
