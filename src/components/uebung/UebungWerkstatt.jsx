@@ -64,10 +64,10 @@ export default function UebungWerkstatt({ uebungId, kontext = {}, vorgabe = {}, 
     return kopie;
   };
 
-  // Neue Seiten sichern; der alte Stand geht als Version in die Liste.
+  // Neue Seiten sichern; der alte Stand geht als Version in die Liste („vor: …“ = Stand vor dieser Änderung).
   const sichern = async (neueSeiten, anlass, extra = {}) => {
     const basis = await vorAenderung();
-    const versionen = [{ nr: (basis.versionen?.[0]?.nr || 0) + 1, am: new Date().toISOString(), anlass, seiten: basis.seiten }, ...(basis.versionen || [])].slice(0, MAX_VERSIONEN);
+    const versionen = [{ nr: (basis.versionen?.[0]?.nr || 0) + 1, am: new Date().toISOString(), anlass: `vor: ${anlass}`, seiten: basis.seiten }, ...(basis.versionen || [])].slice(0, MAX_VERSIONEN);
     const neu = await base44.entities.Uebung.update(basis.id, { seiten: neueSeiten, versionen, ...extra });
     setU({ ...basis, ...neu, seiten: neueSeiten, versionen, ...extra });
     setNeustart((n) => n + 1); setFehler('');
