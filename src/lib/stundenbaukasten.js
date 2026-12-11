@@ -235,6 +235,32 @@ export function einfuegen(bk, neue, zielPhaseId) {
   return { patch: { phasenfolge: n.phasenfolge, bausteine: n.bausteine }, meldung };
 }
 
+/**
+ * Ordnet Vorschläge der Grobplanung (2026-12-11) in die Phasen ein. Jeder Vorschlag trägt `phase_name`:
+ * gleichnamige Phasen werden wiederverwendet, sonst neu angelegt. Der Abschluss einer geteilten Methode
+ * („… – Abschluss“ ohne eigenen Phasennamen) landet in der letzten Phase. ersetzen = bisherigen Ablauf verwerfen.
+ * Gibt { phasenfolge, bausteine } zurück.
+ */
+export function vorschlaegeEinordnen(bk, liste, ersetzen = false) {
+  let phasenfolge = ersetzen ? [] : [...(bk.phasenfolge || [])];
+  const alt = ersetzen ? [] : [...(bk.bausteine || [])];
+  if (ersetzen && !liste.some((v) => v.phase_name)) phasenfolge = [neuePhase('')];
+  const phaseFuer = (name) => {
+    const n = (name || '').trim();
+    let p = phasenfolge.find((x) => (x.name || '').trim().toLowerCase() === n.toLowerCase());
+    if (!p) { p = neuePhase(n); phasenfolge.push(p); }
+    return p.id;
+  };
+  const neu = liste.map((v) => {
+    const { phase_name: name, ...b } = v;
+    if (!name && /– Abschluss$/.test(b.titel || '')) return { ...b, phase_id: null };
+    return { ...b, phase_id: name || !phasenfolge.length ? phaseFuer(name) : phasenfolge[phasenfolge.length - 1].id };
+  });
+  const letzte = phasenfolge[phasenfolge.length - 1]?.id;
+  const n = normalisieren({ ...bk, phasenfolge, bausteine: [...alt, ...neu.map((b) => (b.phase_id ? b : { ...b, phase_id: letzte }))] });
+  return { phasenfolge: n.phasenfolge, bausteine: n.bausteine };
+}
+
 export const fundamentText = (f) => [
   `Thema: ${f.thema}`, f.ziel && `Ziel: ${f.ziel}`,
   f.kernaufgaben?.length && `Kernaufgaben: ${f.kernaufgaben.map((a) => a.titel).join('; ')}`,
