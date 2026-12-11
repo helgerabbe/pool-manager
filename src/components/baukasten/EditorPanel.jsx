@@ -1,16 +1,17 @@
 import React from 'react';
 import { toast } from 'sonner';
-import { X, Maximize2, Minimize2, Loader2, Send, ChevronLeft, ChevronRight, Trash2, Pencil, SlidersHorizontal, Sparkles, Monitor, Tablet, ChevronDown } from 'lucide-react';
+import { X, Maximize2, Minimize2, Loader2, Send, ChevronLeft, ChevronRight, Trash2, Pencil, SlidersHorizontal, Sparkles, Monitor, Tablet, ChevronDown, Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import FreitextMitSprache from '@/components/stundenplaner/FreitextMitSprache';
 import FolieAnzeige from '@/components/aktivitaetengalerie/foliensatz/FolieAnzeige';
 import FeinschliffRahmen from '@/components/stundenbau/FeinschliffRahmen';
-import { bausteinTyp, alsPhase, hatMethode, folienName, verbundBereich } from '@/lib/stundenbaukasten';
+import { bausteinTyp, alsPhase, hatMethode, folienName, verbundBereich, istOffen } from '@/lib/stundenbaukasten';
+import { werkstattFragen, ausarbeitenKarte } from '@/lib/kiBaukasten';
 import { KATEGORIEN } from '@/lib/bausteinKatalog';
 import useBausteinKatalog from '@/hooks/useBausteinKatalog';
-import { KategorieChip, ZustandChip } from './KategorieWahl';
+import { KategorieChip, ZustandChip, kategorieText } from './KategorieWahl';
 import { folieAusWunsch, folieUeberarbeiten, vorschlaegeZurPhase, fuelleVorlage, standardFolieFuellen } from '@/lib/kiStundenbau';
 import { istBefuellbar } from '@/lib/befuellbareStandardfolien';
 import { istFreieFolie } from '@/lib/schnellFolien';
@@ -38,7 +39,8 @@ const PLATZHALTER = {
  * Seiteneditor eines Bausteins (2026-12-09): oben Kopf und Folien, in der Mitte die Vorschau
  * (Tafel oder Schülergerät), unten das Gespräch mit dem Assistenten. Die Arbeitsfläche bleibt sichtbar.
  */
-export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, onBreit, onAendern, onKategorie, onSchliessen, onDesign }) {
+// ausarbeiten = Editor wurde über „Ausarbeiten“ geöffnet: die Werkstatt stellt zuerst ihre Rückfragen (2026-12-11).
+export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, ausarbeiten = false, breit, onBreit, onAendern, onKategorie, onSchliessen, onDesign }) {
   const { finde } = useBausteinKatalog();
   const folien = b.folien || [];
   const [nr, setNr] = React.useState(startFolie);
@@ -55,6 +57,9 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
   const folienArt = uk ? `${KATEGORIEN[typ]?.label} – ${uk.name}. Erzeugt: ${uk.erzeugt}` : ART_FUER_TYP[typ] || 'Inhaltsfolie';
   const platzhalter = uk ? `Beschreib kurz: ${uk.braucht}` : PLATZHALTER[typ] || PLATZHALTER.frei;
   const methodenVorlage = hatMethode(b) && b.vorlage && folien.length > 0;
+  // Werkstatt: Rückfragen aus „braucht“ der Unterkategorie, dann Folien anlegen und füllen.
+  const [werkstatt, setWerkstatt] = React.useState(ausarbeiten && !methodenVorlage);
+  const [wsFragen, setWsFragen] = React.useState(null);
   const i = Math.min(nr, Math.max(folien.length - 1, 0));
   const folie = folien[i];
   const gespraech = b.gespraech || [];
@@ -63,6 +68,17 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
 
   React.useEffect(() => { setNr(startFolie); }, [b.id, startFolie]);
   React.useEffect(() => { setModus((b.folien || []).length ? 'aendern' : 'neu'); setFragen(null); setFein(false); }, [b.id]);
+  React.useEffect(() => { setWerkstatt(ausarbeiten && !methodenVorlage); setWsFragen(null); }, [b.id, ausarbeiten]);
+  React.useEffect(() => {
+    if (!werkstatt || wsFragen) return;
+    let ab = false;
+    setDenkt(true);
+    werkstattFragen(stundeKi, b, uk)
+      .then((r) => { if (!ab) setWsFragen(r || { fragen: [] }); })
+      .catch(() => { if (!ab) setWsFragen({ fragen: [] }); })
+      .finally(() => { if (!ab) setDenkt(false); });
+    return () => { ab = true; setDenkt(false); };
+  }, [b.id, werkstatt]);
   // Nur den Editor selbst ans Gesprächsende scrollen (nicht die ganze Seite), und nur bei neuen Nachrichten.
   React.useEffect(() => {
     if (gespraech.length === anzahl.current && !denkt) return;
@@ -92,10 +108,15 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
     setDenkt(true);
     const phase = alsPhase(b);
     try {
-      if (methodenVorlage) {
+      if (werkstatt) {
+        const entscheidungen = [...(wsFragen?.fragen || []).map((q) => `${q.frage} Vorschlag: ${q.vorschlag}`), `Antwort der Lehrkraft: ${wunsch}`].join('\n');
+        const neu = await ausarbeitenKarte(stundeKi, b, uk, entscheidungen);
+        merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe die Karte ausgearbeitet (${neu.folien.length} Folie${neu.folien.length === 1 ? '' : 'n'}). Schau sie dir in der Vorschau an und sag mir, was ich ändern soll. Wenn alles passt: „Fertig“.` }], { folien: neu.folien, vorlage: false, ausgearbeitet: true });
+        setWerkstatt(false); setWsFragen(null); setModus('aendern'); setNr(0);
+      } else if (methodenVorlage) {
         const entscheidungen = [...(fragen?.fragen || []).map((q) => `${q.frage} Vorschlag: ${q.vorschlag}`), `Antwort der Lehrkraft: ${wunsch}`].join('\n');
         const neu = await fuelleVorlage(stundeKi, phase, folien, entscheidungen);
-        merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe die ${neu.length} Folien der Methode mit den Inhalten deiner Stunde gefüllt. Sag mir, was du noch ändern möchtest.` }], { folien: neu, vorlage: false });
+        merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe die ${neu.length} Folien der Methode mit den Inhalten deiner Stunde gefüllt. Sag mir, was du noch ändern möchtest.` }], { folien: neu, vorlage: false, ausgearbeitet: true });
         setModus('aendern');
       } else if (modus === 'aendern' && folie && istBefuellbar(folie)) {
         // Befuellbare Standardfolie: bleibt dieselbe Folie, nur Aufgabe, Sozialform und Minuten werden gesetzt.
@@ -201,7 +222,25 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
 
         {/* Gespräch mit dem Assistenten */}
         <div className="space-y-2 border-t p-4">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles className="h-3.5 w-3.5 text-accent" /> Assistent</p>
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" /> <span className="truncate">Du baust: {typ === 'methode' ? `Methode ${b.methode}` : kategorieText(b, finde)} „{b.titel || 'ohne Titel'}“</span></p>
+          {werkstatt && (
+            <div className="space-y-2 rounded-xl border bg-card p-3 text-sm">
+              {!wsFragen ? <p className="text-muted-foreground">Ich schaue, was ich für diese Karte noch wissen muss …</p> : (
+                <>
+                  {wsFragen.einleitung && <p>{wsFragen.einleitung}</p>}
+                  {wsFragen.fragen?.length > 0 && (
+                    <ol className="list-decimal space-y-1.5 pl-5">
+                      {wsFragen.fragen.map((q, j) => <li key={j}><span className="font-medium">{q.frage}</span><br /><span className="text-muted-foreground">Vorschlag: {q.vorschlag}</span></li>)}
+                    </ol>
+                  )}
+                  <Button size="sm" variant="outline" disabled={denkt} onClick={() => senden('Alle Vorschläge passen so.')}><Wand2 className="h-4 w-4" /> Vorschläge übernehmen und ausarbeiten</Button>
+                </>
+              )}
+            </div>
+          )}
+          {!werkstatt && !methodenVorlage && typ !== 'methode' && istOffen(b) && !b.ausgearbeitet && (
+            <Button size="sm" variant="outline" disabled={denkt} onClick={() => setWerkstatt(true)}><Wand2 className="h-4 w-4" /> Ausarbeiten</Button>
+          )}
           {methodenVorlage && fragen?.fragen?.length > 0 && (
             <div className="space-y-2 rounded-xl border bg-card p-3 text-sm">
               {fragen.einleitung && <p>{fragen.einleitung}</p>}
@@ -215,14 +254,14 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
             <div key={j} className={`rounded-xl px-3 py-2 text-sm ${m.role === 'user' ? 'ml-10 bg-muted' : 'mr-10 border bg-card'}`}>{m.content}</div>
           ))}
           {denkt && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Der Assistent arbeitet …</p>}
-          {!methodenVorlage && folien.length > 0 && (
+          {!methodenVorlage && !werkstatt && folien.length > 0 && (
             <div className="flex w-fit rounded-lg border p-0.5 text-xs">
               {[['aendern', `Folie ${i + 1} ändern`], ['neu', 'Neue Folie dahinter']].map(([k, l]) => (
                 <button key={k} onClick={() => setModus(k)} className={`rounded-md px-2 py-1 ${modus === k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>{l}</button>
               ))}
             </div>
           )}
-          <FreitextMitSprache rows={3} value={text} onChange={setText} placeholder={methodenVorlage ? PLATZHALTER.methode : modus === 'aendern' && folie && istBefuellbar(folie) ? 'Was steht an? z. B. „Buch S. 34, Nr. 3–4, mit dem Nachbarn, 15 Minuten“' : modus === 'aendern' && folie ? 'Was soll an dieser Folie anders werden?' : platzhalter} />
+          <FreitextMitSprache rows={3} value={text} onChange={setText} placeholder={methodenVorlage || werkstatt ? PLATZHALTER.methode : modus === 'aendern' && folie && istBefuellbar(folie) ? 'Was steht an? z. B. „Buch S. 34, Nr. 3–4, mit dem Nachbarn, 15 Minuten“' : modus === 'aendern' && folie ? 'Was soll an dieser Folie anders werden?' : platzhalter} />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" title="Karte als fertig markieren und schließen" onClick={() => { setze({ zustand: 'fertig' }); onSchliessen(); }}>Fertig</Button>
             <Button size="sm" disabled={denkt || !text.trim()} onClick={() => senden()}><Send className="h-4 w-4" /> Senden</Button>
