@@ -4,7 +4,8 @@ import { toast } from 'sonner';
 import { Loader2, ArrowLeft, Clock, RefreshCw } from 'lucide-react';
 import useStundenbaukasten from '@/hooks/useStundenbaukasten';
 import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, amEinschubTeilen, einfuegen, neuePhase, vorschlaegeEinordnen, istOffen } from '@/lib/stundenbaukasten';
-import { mitKategorie } from '@/lib/bausteinKatalog';
+import { mitKategorie, folienAusRezept } from '@/lib/bausteinKatalog';
+import { istBefuellbar } from '@/lib/befuellbareStandardfolien';
 import useBausteinKatalog from '@/hooks/useBausteinKatalog';
 import { vorschlagen, mitVorlage, standardstunde, fuellen } from '@/lib/kiBaukasten';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
@@ -80,6 +81,39 @@ export default function StundenbauAssistent() {
   const alle = (ja) => aendern((akt) => ({ vorschlaege: [], ...(ja ? vorschlaegeEinordnen(akt, akt.vorschlaege, ersetzen) : {}) }));
   const mitStandardstunde = () => aendern((akt) => vorschlaegeEinordnen(akt, standardstunde(finde), true));
   const ausarbeitenOeffnen = (bid) => setDetail({ id: bid, folie: 0, ausarbeiten: true });
+  // Arbeitsauftrag „Danach: vergleichen“ legt gleich hinter der Karte eine Gesprächskarte an (einmal je Karte).
+  const danachKarte = (b, art) => {
+    if (art !== 'vergleichen') return;
+    aendern((akt) => {
+      const liste = akt.bausteine || [];
+      const quelle = liste.find((x) => x.id === b.id);
+      if (!quelle || (quelle.danach_id && liste.some((x) => x.id === quelle.danach_id))) return {};
+      const neu = { ...mitKategorie(neuerBaustein('inhalt', { beschreibung: `Ergebnisse von „${b.titel || 'der Arbeitsphase'}“ vergleichen.`, minuten: 5 }), 'gespraech', finde('gespraech', 'unterrichtsgespraech'), false),
+        titel: 'Ergebnisse vergleichen', titel_auto: false, zustand: 'geplant', phase_id: quelle.phase_id };
+      const l = [...liste];
+      l.splice(liste.indexOf(quelle) + 1, 0, neu);
+      return { bausteine: l.map((x) => (x.id === b.id ? { ...x, danach: 'vergleichen', danach_id: neu.id } : x)) };
+    });
+    toast.info('Hinter der Karte liegt jetzt „Ergebnisse vergleichen“.');
+  };
+  // Hausaufgabe aus der Foto-Auswertung: vorhandene Hausaufgaben-Karte füllen, sonst eine am Ende der Stunde anlegen.
+  const hausaufgabe = (text) => {
+    aendern((akt) => {
+      const liste = akt.bausteine || [];
+      const uk = finde('beenden', 'hausaufgabe');
+      const fuellen2 = (karte) => {
+        let folien = (karte.folien || []).length ? karte.folien : folienAusRezept(uk?.folien || ['ci:aufgabenerklaerung']);
+        if (!folien.some(istBefuellbar)) folien = [...folienAusRezept(['ci:aufgabenerklaerung']), ...folien];
+        const j = folien.findIndex(istBefuellbar);
+        return { ...karte, beschreibung: karte.beschreibung || text, folien: folien.map((f, k) => (k === j ? { ...f, inhalt: text } : f)) };
+      };
+      const ha = liste.find((x) => x.kategorie === 'beenden' && x.unterkategorie === 'hausaufgabe');
+      if (ha) return { bausteine: liste.map((x) => (x.id === ha.id ? fuellen2(x) : x)) };
+      const pf = akt.phasenfolge || [];
+      const neu = fuellen2({ ...mitKategorie(neuerBaustein('inhalt', { minuten: 2 }), 'beenden', uk, false), titel: 'Hausaufgabe', titel_auto: false, zustand: 'geplant', phase_id: pf[pf.length - 1]?.id });
+      return { bausteine: [...liste, neu] };
+    });
+  };
   // „Alles ausarbeiten“: alle geplanten, noch nicht ausgearbeiteten Karten nacheinander, ohne Rückfragen.
   const offeneKarten = bausteine.filter((b) => istOffen(b) && !b.ausgearbeitet);
   const allesAusarbeiten = async () => {
@@ -155,7 +189,7 @@ export default function StundenbauAssistent() {
       </main>
       {offenB && bereich === 'bau' && (
         <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} startFolie={detail.folie || 0} ausarbeiten={!!detail.ausarbeiten} breit={breit} onBreit={() => setBreit(!breit)}
-          onAendern={setzeBaustein} onKategorie={(w) => kategorieSetzen(offenB, w)}
+          onAendern={setzeBaustein} onKategorie={(w) => kategorieSetzen(offenB, w)} onDanach={danachKarte} onHausaufgabe={hausaufgabe}
           onSchliessen={() => { setDetail(null); setBreit(false); }} onDesign={(i) => setDesign({ bid: offenB.id, i })} />
       )}
       <FolienDesignerDialog folie={designB?.folien[design.i] || null} onAbbrechen={() => setDesign(null)}
