@@ -34,11 +34,16 @@ describe('Arbeitsfläche: Phasen-Container', () => {
     expect(farben.m1).toBe(farben.m2);
   });
 
-  it('leitet den Bausteintyp ab', () => {
-    expect(bausteinTyp(b('l'))).toBe('leer');
-    expect(bausteinTyp({ ...b('u'), art: 'uebung' })).toBe('bearbeiten');
+  it('leitet die Kategorie ab (alte Typen werden übersetzt)', () => {
+    expect(bausteinTyp(b('l'))).toBe('frei');
+    expect(bausteinTyp({ ...b('u'), art: 'uebung' })).toBe('arbeiten');
     expect(bausteinTyp(b('z', { folien: [{ folientyp: 'inhalt' }] }))).toBe('zeigen');
-    expect(bausteinTyp(b('k', { folien: [{ standard: 'abstimmung' }] }))).toBe('plenum');
+    expect(bausteinTyp(b('k', { folien: [{ standard: 'abstimmung' }] }))).toBe('live');
     expect(bausteinTyp(b('g', { typ: 'gespraech' }))).toBe('gespraech');
+    expect(bausteinTyp(b('r', { typ: 'regie' }))).toBe('organisieren');
+    expect(bausteinTyp(b('n', { kategorie: 'spielen' }))).toBe('spielen');
+    const n = normalisieren({ bausteine: [b('x', { typ: 'praesentieren' })] });
+    expect(n.bausteine[0].typ).toBeUndefined();
+    expect(n.bausteine[0].kategorie).toBe('vorstellen');
   });
 });
