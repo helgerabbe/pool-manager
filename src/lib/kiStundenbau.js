@@ -50,7 +50,12 @@ Formuliere den neuen Vorschlag kurz und fertig, genau im Sinne der Lehrkraft.`,
 
 // Nur die Textfelder gehen an die KI, damit das Füllen schnell bleibt.
 const TEXTFELDER = ['titel', 'untertitel', 'satz', 'frage', 'auftrag', 'hinweis', 'inhalt', 'methodisch', 'minuten', 'sozialform'];
-const kurz = (f) => Object.fromEntries(TEXTFELDER.filter((k) => f[k] !== undefined && f[k] !== '').map((k) => [k, f[k]]).concat([['standard', f.standard]]));
+// Befuellbare Standardfolien (2026-12-11) bekommen ihre Felder auch dann mit, wenn sie noch leer sind, damit die KI sie füllt.
+const kurz = (f) => {
+  const leer = f.vorlage === 'standard' ? (BEFUELLBARE_STANDARDS[f.standard] || []).filter((k) => f[k] === undefined || f[k] === '').map((k) => [k, '']) : [];
+  return Object.fromEntries(TEXTFELDER.filter((k) => f[k] !== undefined && f[k] !== '').map((k) => [k, f[k]]).concat(leer, [['standard', f.standard]]));
+};
+const BEFUELLBAR_REGEL = `Standardfolien (vorlage "standard") mit den Feldern inhalt, sozialform oder minuten zeigen diese Felder an: inhalt = die Aufgabe, wie sie an der Tafel steht (knapp, höchstens 160 Zeichen, Buchseiten und Nummern wörtlich), sozialform = EA | PA | GA, minuten = Zahl. Leere Felder dieser Folien FÜLLEN. Hinweise je Folie: ${Object.entries(BEFUELLBAR_HINWEIS).map(([k, v]) => `${k}: ${v}`).join(' ')}`;
 
 /** Füllt die Vorlage: gleiche Folien, gleiche Reihenfolge, nur Inhalte der Stunde. */
 export async function fuelleVorlage(stunde, phase, vorlage, entscheidungen) {
@@ -61,6 +66,7 @@ ${kontext(stunde, phase, vorlage)}
 Entscheidungen der Lehrkraft: ${entscheidungen}
 Vorlage (JSON): ${JSON.stringify(vorlage.map(kurz))}
 Gib GENAU ${vorlage.length} Folien in derselben Reihenfolge zurück. "vorlage" und "standard" jeder Folie bleiben unverändert, nur die Texte werden an die Stunde angepasst. Schülersprache.
+${BEFUELLBAR_REGEL}
 ${BAUREGELN}`,
     response_json_schema: { type: 'object', properties: { folien: { type: 'array', items: folieSchema } } },
   });
