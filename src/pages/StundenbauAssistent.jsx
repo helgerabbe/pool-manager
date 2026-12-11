@@ -105,7 +105,10 @@ export default function StundenbauAssistent() {
         let folien = (karte.folien || []).length ? karte.folien : folienAusRezept(uk?.folien || ['ci:aufgabenerklaerung']);
         if (!folien.some(istBefuellbar)) folien = [...folienAusRezept(['ci:aufgabenerklaerung']), ...folien];
         const j = folien.findIndex(istBefuellbar);
-        return { ...karte, beschreibung: karte.beschreibung || text, folien: folien.map((f, k) => (k === j ? { ...f, inhalt: text } : f)) };
+        // Beschreibung mitziehen, solange sie nur den alten Folientext wiederholt (nicht von Hand geändert).
+        const alt = folien[j]?.inhalt || '';
+        const beschreibung = !karte.beschreibung || karte.beschreibung === alt ? text : karte.beschreibung;
+        return { ...karte, beschreibung, folien: folien.map((f, k) => (k === j ? { ...f, inhalt: text } : f)) };
       };
       const ha = liste.find((x) => x.kategorie === 'beenden' && x.unterkategorie === 'hausaufgabe');
       if (ha) return { bausteine: liste.map((x) => (x.id === ha.id ? fuellen2(x) : x)) };
