@@ -49,7 +49,9 @@ Formuliere den neuen Vorschlag kurz und fertig, genau im Sinne der Lehrkraft.`,
 }
 
 // Nur die Textfelder gehen an die KI, damit das Füllen schnell bleibt.
-const TEXTFELDER = ['titel', 'untertitel', 'satz', 'frage', 'auftrag', 'hinweis', 'inhalt', 'methodisch', 'minuten', 'sozialform', 'zusatz', 'nachbar', 'punkte'];
+const TEXTFELDER = ['titel', 'untertitel', 'satz', 'frage', 'auftrag', 'hinweis', 'inhalt', 'methodisch', 'minuten', 'sozialform', 'zusatz', 'nachbar', 'punkte',
+  // Regiefolien (Etappe 4)
+  'aufstellung', 'gruppen', 'bildung', 'rollen', 'runden', 'rundenzeit', 'wechsel', 'fragen', 'ziehung', 'bis', 'eintraege', 'ziel', 'schritte'];
 // Befuellbare Standardfolien (2026-12-11) bekommen ihre Felder auch dann mit, wenn sie noch leer sind, damit die KI sie füllt.
 const kurz = (f) => {
   const leer = f.vorlage === 'standard' ? (BEFUELLBARE_STANDARDS[f.standard] || []).filter((k) => f[k] === undefined || f[k] === '').map((k) => [k, '']) : [];
