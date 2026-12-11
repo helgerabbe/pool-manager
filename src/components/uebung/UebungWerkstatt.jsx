@@ -208,7 +208,7 @@ export default function UebungWerkstatt({ uebungId, kontext = {}, vorgabe = {}, 
               </div>
             )}
             <Button onClick={bauen} disabled={!!arbeit} className="gap-2">{arbeit ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}Entwurf bauen</Button>
-            {arbeit && <p className="text-sm text-muted-foreground">{arbeit} Das dauert etwa eine Minute.</p>}
+            {arbeit && <p className="text-sm text-muted-foreground">{arbeit} {art === 'team' ? 'Eine Teamarbeit mit mehreren Seiten dauert zwei bis drei Minuten.' : 'Das dauert etwa eine Minute.'}</p>}
           </div>
         ) : (
           /* ── Bauen und ändern ── */
