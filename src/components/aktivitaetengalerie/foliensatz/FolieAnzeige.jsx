@@ -21,7 +21,7 @@ export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf })
         : folie.vorlage === 'standard' && folie.standard === 'ankuendigung'
         ? <VorlagenInhalt f={{ ...ANKUENDIGUNG_BEISPIEL, titel: folie.titel || ANKUENDIGUNG_BEISPIEL.titel, satz: folie.satz || folie.text || ANKUENDIGUNG_BEISPIEL.satz, bild: folie.bild || ANKUENDIGUNG_BEISPIEL.bild }} />
         : folie.vorlage === 'standard'
-        ? <div className={`flex flex-1 items-center justify-center ${SKIZZE.includes(folie.standard) ? 'origin-center scale-[1.8]' : 'w-full'}`}><CiStandardBild art={folie.standard} ansicht={ansicht} /></div>
+        ? <div className={`flex flex-1 items-center justify-center ${SKIZZE.includes(folie.standard) ? 'origin-center scale-[1.8]' : 'w-full'}`}><CiStandardBild art={folie.standard} ansicht={ansicht} folie={folie} /></div>
         : ansicht === 'schueler' ? <TabletInhalt f={folie} /> : <VorlagenInhalt f={folie} />}
     </VorlageRahmen>
   );
