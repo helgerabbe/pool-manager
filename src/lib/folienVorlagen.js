@@ -15,6 +15,10 @@ export const FOLIEN_VORLAGEN = {
   satzanfaenge: { name: 'Satzanfänge ergänzen', folientyp: 'aufgabe', felder: 'titel (animierende Ansprache, max. 30), sozialform, minuten, inhalt (max. 80, z. B. „Wähle zwei Satzanfänge und ergänze sie.“), satzimpulse: 2-4 Satzanfänge. Tafel zeigt die Satzanfänge, auf dem Tablet tippt der Schüler einen an und schreibt den Satz zu Ende.' },
   einschub: { name: 'Einschub: Folien aus dem Unterricht', folientyp: 'organisation', felder: 'titel (max. 40, z. B. „Erarbeitung im Unterricht“), satz (max. 110: was hier eingefügt wird, z. B. Lehrerimpuls, Erarbeitung, Übung). Platzhalter für mehrere Unterrichtsfolien, die später der Unterrichtsassistent einsetzt.' },
   entwurf: { name: 'Bauauftrag (noch keine Standardfolie)', folientyp: 'methode', felder: 'titel (max. 40), beschreibung = die VOLLSTÄNDIGE Beschreibung der Folie aus der Anweisung für den Grafikassistenten (Aufbau, Elemente, Texte, Tafel und Tablet), nicht kürzen. Die Folie wird erst später auf direkten Auftrag gebaut.' },
+  raum: { name: 'Raum, Gruppen und Rollen', folientyp: 'organisation', felder: 'titel (max. 30), aufstellung = tische | kreis | innenaussen | fishbowl | podium | linie | ecken | staende; gruppen (Zahl, nur bei tische/staende), bildung = tisch | zufall | lehrkraft; rollen: 0-4 kurze Rollennamen (z. B. Zeitwächter, Schreiber, Sprecher). Die Raumskizze zeichnet die App.' },
+  runden: { name: 'Runden und Timer', folientyp: 'organisation', felder: 'titel (max. 30), runden (Zahl), rundenzeit (Minuten je Runde), wechsel (max. 80: wer beim Signal wohin wechselt), fragen: optional je Runde eine Frage oder ein Auftrag (max. 80). Die Tafel zeigt „Runde x von n“, Countdown und Wechselsignal.' },
+  zufall: { name: 'Zufall (Ziehung)', folientyp: 'organisation', felder: 'titel (max. 30, z. B. „Wer ist dran?“), ziehung = name | zahl | zettel | begriff | wuerfel; bis (Zahl, höchste Nummer bei zahl), eintraege: die Zettel, Begriffe oder Namen (bei zettel, begriff, name).' },
+  ablauf: { name: 'Stundenüberblick', folientyp: 'inhalt', felder: 'titel (Thema der Stunde, max. 40), ziel (max. 110: Stundenziel in Schülersprache, „Am Ende kannst du …“), schritte: 3-6 kurze Schritte der Stunde (je max. 40).' },
   standard: { name: 'Standardfolie', folientyp: 'organisation', felder: `standard = einer von ${Object.keys(CI_STANDARDFOLIEN).join(', ')}` },
 };
 
@@ -29,4 +33,9 @@ export const folieSchema = { type: 'object', properties: {
   punkte: { type: 'array', items: t }, satzimpulse: { type: 'array', items: t },
   erklaerung: t, abfrage: t, beschreibung: t,
   zusatz: t, nachbar: { type: 'boolean' },
+  aufstellung: { type: 'string', enum: ['tische', 'kreis', 'innenaussen', 'fishbowl', 'podium', 'linie', 'ecken', 'staende'] }, gruppen: { type: 'number' },
+  bildung: { type: 'string', enum: ['tisch', 'zufall', 'lehrkraft'] }, rollen: { type: 'array', items: t },
+  runden: { type: 'number' }, rundenzeit: { type: 'number' }, wechsel: t, fragen: { type: 'array', items: t },
+  ziehung: { type: 'string', enum: ['name', 'zahl', 'zettel', 'begriff', 'wuerfel'] }, bis: { type: 'number' }, eintraege: { type: 'array', items: t },
+  ziel: t, schritte: { type: 'array', items: t },
 } };
