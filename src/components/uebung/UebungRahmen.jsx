@@ -27,7 +27,7 @@ export default function UebungRahmen({ seite, schueler, onEreignis, neustart = 0
 
   return (
     <iframe
-      key={`${neustart}-${JSON.stringify(seite?.inhalt || {}).length}`}
+      key={neustart}
       ref={ref}
       title={seite?.name || 'Übung'}
       sandbox="allow-scripts"
