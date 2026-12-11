@@ -76,11 +76,11 @@ export function KategorieChip({ b, onWahl, gross = false }) {
   );
 }
 
-/** Zustand der Karte: geplant (gestrichelt) oder fertig. Klick schaltet um. */
+/** Zustand der Karte: geplant (gestrichelt), ausgearbeitet und noch zu prüfen, oder fertig. Klick schaltet um. */
 export function ZustandChip({ b, onZustand }) {
   const z = zustand(b);
   const Icon = z === 'fertig' ? CheckCircle2 : CircleDashed;
-  const text = z === 'fertig' ? 'fertig' : 'geplant';
+  const text = z === 'fertig' ? 'fertig' : b.ausgearbeitet ? 'zu prüfen' : 'geplant';
   const klasse = `flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] ${z === 'fertig' ? 'bg-chart-2/15 text-chart-2' : 'border border-dashed text-muted-foreground'}`;
   if (!onZustand) return <span className={klasse}><Icon className="h-3 w-3" />{text}</span>;
   return (
