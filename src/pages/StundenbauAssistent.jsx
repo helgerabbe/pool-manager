@@ -202,6 +202,21 @@ export default function StundenbauAssistent() {
       )}
       <FolienDesignerDialog folie={designB?.folien[design.i] || null} onAbbrechen={() => setDesign(null)}
         onOk={(f) => { setzeBaustein({ ...designB, folien: designB.folien.map((x, j) => (j === design.i ? f : x)) }); setDesign(null); }} />
+      {werkstatt && (() => {
+        const karte = bausteine.find((x) => x.id === werkstatt.bid);
+        if (!karte) return null;
+        const auftrag = (karte.folien || []).find(istBefuellbar)?.inhalt;
+        const kontext = { fach: stunde.fach, jahrgang: stunde.jahrgangsstufe, einheit: einheitTitel, stunde: stunde.arbeitstitel || stunde.titel, thema: bk.fundament?.thema, ziel: bk.fundament?.ziel,
+          karte: [karte.titel, karte.beschreibung, auftrag].filter(Boolean).join(' – '), quelle: karte.quelle };
+        // Die Karte verweist nur auf die Übung (Konzept „Wo Übungen leben“).
+        const verknuepfen = (u) => {
+          aendern((akt) => ({ bausteine: (akt.bausteine || []).map((x) => (x.id === karte.id ? { ...x, uebung_id: u.id, uebung_titel: u.titel, geraet: 'geraet' } : x)) }));
+          if (!(u.verwendet_in || []).includes(stunde.id)) base44.entities.Uebung.update(u.id, { verwendet_in: [...(u.verwendet_in || []), stunde.id] }).catch(() => {});
+          setUebungStand((n) => n + 1);
+        };
+        return <UebungWerkstatt uebungId={karte.uebung_id} kontext={kontext} vorgabe={{ art: werkstatt.art, wunsch: auftrag || karte.beschreibung || '' }} stundeId={stunde.id}
+          onUebernehmen={verknuepfen} onSchliessen={() => { setWerkstatt(null); setUebungStand((n) => n + 1); }} />;
+      })()}
       <FundamentPanel offen={fundOffen} onOffen={setFundOffen} fundament={bk.fundament} onAendern={(fundament) => aendern({ fundament })} />
     </div>
   );
