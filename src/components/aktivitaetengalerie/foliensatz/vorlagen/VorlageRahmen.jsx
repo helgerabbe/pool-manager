@@ -1,7 +1,7 @@
 import React from 'react';
 import { Lock, ArrowRight, VolumeX, Volume1 } from 'lucide-react';
 import { FOLIE_B, FOLIE_H } from '@/lib/kiFoliensatz';
-import { CI_GRUND, CI_FOLIENTYPEN, CI_TIMER, CI_BUTTONS } from '@/lib/folienCI';
+import { CI_GRUND, CI_FOLIENTYPEN, CI_BUTTONS } from '@/lib/folienCI';
 import { CI_STANDARDFOLIEN } from '@/lib/folienCIStandard';
 import SozialSymbol from './SozialSymbol';
 import FolienTimer from './FolienTimer';
