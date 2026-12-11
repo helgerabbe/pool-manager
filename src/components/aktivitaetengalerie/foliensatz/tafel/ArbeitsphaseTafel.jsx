@@ -22,11 +22,13 @@ const chip = 'flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10
 /** Digitale Funktionstafel für Arbeitsphasen: Die Aufgabe steht auf den Schülergeräten,
  *  die Tafel zeigt groß nur Sozialform + Lautstärke. Anzeigen im Menü oben links, Aktionen oben rechts. */
 // analog = Schüler arbeiten ohne Geräte: nur Anzeigen/Aktionen, die die Lehrkraft allein bedient.
-export default function ArbeitsphaseTafel({ sozialform, analog = false }) {
+// aufgabe, minuten: Inhalte der Folie (befuellbareStandardfolien.js); die Aufgabe steht klein unter dem Satz.
+export default function ArbeitsphaseTafel({ sozialform, analog = false, aufgabe = '', minuten = null }) {
   const team = sozialform !== 'EA';
   const teams = sozialform === 'PA' ? PAARE : sozialform === 'GA' ? GRUPPEN : null;
   const [an, setAn] = React.useState(() => startWerkzeuge(sozialform, analog));
-  const [zeit, setZeit] = React.useState(480);
+  const [zeit, setZeit] = React.useState((Number(minuten) || 8) * 60);
+  React.useEffect(() => { if (minuten) setZeit(Number(minuten) * 60); }, [minuten]);
   const [hinweis, setHinweis] = React.useState(null);
   const [tipps, setTipps] = React.useState(0);
   const [auswahl, setAuswahl] = React.useState(null);
@@ -64,6 +66,7 @@ export default function ArbeitsphaseTafel({ sozialform, analog = false }) {
             {laut.symbol}
           </div>
           <p className="text-4xl font-bold leading-tight text-[#121721]">{laut.stufe === 'still' ? <>Kein Wort,<br />jeder arbeitet für sich.</> : <>{SATZ[sozialform]}<br />{laut.satz}</>}</p>
+          {aufgabe && <p className="line-clamp-3 max-w-full whitespace-pre-line rounded-xl bg-white/80 px-4 py-2 text-lg font-semibold leading-snug text-[#2A4074]">{aufgabe}</p>}
           <div className="flex flex-wrap justify-center gap-1">
             {tipps > 0 && <span className={chip}><Lightbulb className="h-3 w-3 text-[#C98A12]" />Tipp {tipps} ist freigeschaltet</span>}
             {auswahl && <span className={chip}><Shuffle className="h-3 w-3" />Als Erstes: {sozialform === 'GA' ? 'Gruppe' : 'Paar'} {auswahl}</span>}
