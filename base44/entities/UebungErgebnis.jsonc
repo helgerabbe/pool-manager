@@ -1,0 +1,129 @@
+{
+  "description": "ERGEBNIS EINES SCH\u00dcLERS AUF EINER \u00dcBUNGSSEITE (2026-12-11, Etappe 5). Kommt \u00fcber die Schnittstelle window.Uebung (Fortschritt, Ergebnis je Aufgabe, fertig, Produkt). SPEICHERFRISTEN (Konzept, Abschnitt 'Speicherung der Sch\u00fclerergebnisse'): jedes Ergebnis tr\u00e4gt beim Anlegen loeschen_am (src/lib/speicherfristen.js); die Funktion ergebnisseLoeschen entfernt f\u00e4llige Eintr\u00e4ge jede Nacht. Die App ist kein Notenarchiv. Sch\u00fclerdaten gehen nie an die KI.",
+  "name": "UebungErgebnis",
+  "properties": {
+    "art": {
+      "default": "uebung",
+      "description": "bestimmt die Speicherfrist; test = Testlauf der Lehrkraft",
+      "enum": [
+        "uebung",
+        "exit",
+        "live",
+        "foto",
+        "test"
+      ],
+      "type": "string"
+    },
+    "aufgaben": {
+      "description": "[{ id, richtig, versuche, hilfe }]",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "behalten_grund": {
+      "description": "Nur gesetzt, wenn die Lehrkraft l\u00e4nger beh\u00e4lt (z. B. Widerspruch gegen eine Note)",
+      "type": "string"
+    },
+    "fertig": {
+      "default": false,
+      "type": "boolean"
+    },
+    "gruppe": {
+      "type": "string"
+    },
+    "lehrer_email": {
+      "description": "Lehrkraft, der das Ergebnis geh\u00f6rt (sieht es im Cockpit)",
+      "type": "string"
+    },
+    "loeschen_am": {
+      "description": "Ab diesem Zeitpunkt wird der Eintrag gel\u00f6scht",
+      "format": "date-time",
+      "type": "string"
+    },
+    "produkt": {
+      "description": "Text, den der Sch\u00fcler abgibt",
+      "type": "string"
+    },
+    "raum_id": {
+      "description": "LiveRaum, falls live",
+      "type": "string"
+    },
+    "rolle": {
+      "type": "string"
+    },
+    "schritt": {
+      "type": "number"
+    },
+    "schritte": {
+      "type": "number"
+    },
+    "schueler_email": {
+      "type": "string"
+    },
+    "schueler_name": {
+      "type": "string"
+    },
+    "seite_id": {
+      "type": "string"
+    },
+    "stunde_id": {
+      "type": "string"
+    },
+    "uebung_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "uebung_id",
+    "loeschen_am"
+  ],
+  "type": "object",
+  "rls": {
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.lehrer_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.lehrer_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.lehrer_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
