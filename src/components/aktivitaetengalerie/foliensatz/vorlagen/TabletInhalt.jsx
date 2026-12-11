@@ -4,7 +4,6 @@ import { CI_BOXEN } from '@/lib/folienCI';
 import VorlagenInhalt from './VorlagenInhalt';
 import TippHilfe from './TippHilfe';
 import SatzanfaengeTablet from './SatzanfaengeTablet';
-import SchrittFortschritt from './SchrittFortschritt';
 import LueckentextTabletInhalt from './LueckentextTabletInhalt';
 import ZuordnenTabletInhalt from './ZuordnenTabletInhalt';
 import ReihenfolgeTabletInhalt from './ReihenfolgeTabletInhalt';
