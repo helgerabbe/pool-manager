@@ -8,6 +8,7 @@ import { mitKategorie, folienAusRezept } from '@/lib/bausteinKatalog';
 import { istBefuellbar } from '@/lib/befuellbareStandardfolien';
 import useBausteinKatalog from '@/hooks/useBausteinKatalog';
 import { ablaufAusPlanung } from '@/lib/regieFolien';
+import UebungWerkstatt from '@/components/uebung/UebungWerkstatt';
 import { vorschlagen, mitVorlage, standardstunde, fuellen } from '@/lib/kiBaukasten';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
 import BausteinPalette from '@/components/baukasten/BausteinPalette';
@@ -36,6 +37,8 @@ export default function StundenbauAssistent() {
   const [bereich, setBereich] = React.useState('bau');
   const [breit, setBreit] = React.useState(false);
   const [arbeiten, setArbeiten] = React.useState([]);
+  const [werkstatt, setWerkstatt] = React.useState(null); // { bid, art } – Übungswerkstatt (Etappe 5)
+  const [uebungStand, setUebungStand] = React.useState(0);
   const wissen = useEinheitWissen(stunde?.unterrichtseinheit_id);
   const { liste: katalog, finde } = useBausteinKatalog();
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -194,6 +197,7 @@ export default function StundenbauAssistent() {
       {offenB && bereich === 'bau' && (
         <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} startFolie={detail.folie || 0} ausarbeiten={!!detail.ausarbeiten} breit={breit} onBreit={() => setBreit(!breit)}
           onAendern={setzeBaustein} onKategorie={(w) => kategorieSetzen(offenB, w)} onDanach={danachKarte} onHausaufgabe={hausaufgabe} planung={ablaufAusPlanung(bk)}
+          onUebung={(karte, art) => setWerkstatt({ bid: karte.id, art })} uebungStand={uebungStand}
           onSchliessen={() => { setDetail(null); setBreit(false); }} onDesign={(i) => setDesign({ bid: offenB.id, i })} />
       )}
       <FolienDesignerDialog folie={designB?.folien[design.i] || null} onAbbrechen={() => setDesign(null)}
