@@ -10,7 +10,7 @@ import { folieVerschieben, methodenFarben, neuePhase } from '@/lib/stundenbaukas
  * Bausteine lassen sich innerhalb und zwischen Phasen ziehen; Phasen sind benennbar,
  * verschiebbar und dürfen leer sein. Änderungen gehen als Patch { bausteine | phasenfolge } hinaus.
  */
-export default function AblaufZeitleiste({ phasenfolge, bausteine, kopf, aktivId, onPatch, onLeerHinzu, onOeffnen, onEntfernen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onKategorie, onZustand }) {
+export default function AblaufZeitleiste({ phasenfolge, bausteine, kopf, aktivId, onPatch, onLeerHinzu, onOeffnen, onEntfernen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onKategorie, onZustand, onAusarbeiten, arbeiten = [] }) {
   const farben = methodenFarben(bausteine);
   const inPhase = (pid) => bausteine.filter((b) => b.phase_id === pid);
   const nr = {};
@@ -60,7 +60,8 @@ export default function AblaufZeitleiste({ phasenfolge, bausteine, kopf, aktivId
                       <BausteinZeile b={b} nr={nr[b.id]} kopf={kopf} griff={d.dragHandleProps} farbe={farben[b.id]} aktiv={b.id === aktivId}
                         onOeffnen={(n) => onOeffnen(b.id, n)} onEntfernen={() => onEntfernen(b.id)}
                         onFolieHinzu={(f) => onFolieHinzu(b, f)} onFolien={(l) => onFolien(b, l)} onBearbeiten={(n) => onBearbeiten(b, n)}
-                        onTitel={(titel) => onTitel(b, titel)} onZeit={(z) => onTitel(b, null, z)} onKategorie={(w) => onKategorie(b, w)} onZustand={(z) => onZustand(b, z)} />
+                        onTitel={(titel) => onTitel(b, titel)} onZeit={(z) => onTitel(b, null, z)} onKategorie={(w) => onKategorie(b, w)} onZustand={(z) => onZustand(b, z)}
+                        onAusarbeiten={onAusarbeiten ? () => onAusarbeiten(b.id) : null} arbeitet={arbeiten.includes(b.id)} />
                     </div>
                   )}
                 </Draggable>
