@@ -3,6 +3,7 @@ import { FOLIEN_VORLAGEN, vorlagenText, folieSchema } from '@/lib/folienVorlagen
 import { standardSatz } from '@/lib/standardFoliensaetze';
 import { BAUREGELN } from '@/lib/foliensatzBauregeln';
 import { CI_REGELN } from '@/lib/standardFolienRegeln';
+import { BEFUELLBARE_STANDARDS, BEFUELLBAR_HINWEIS, FELD_NAMEN } from '@/lib/befuellbareStandardfolien';
 
 // Stundenbau-Assistent (2026-10-25): Phase für Phase einen Foliensatz der Stunde bauen.
 // 1. fragenZurPhase: alle offenen Fragen auf einmal. 2. bauePhase: Folien bauen, Unbeantwortetes entscheidet die KI selbst.
@@ -138,6 +139,31 @@ ${editorVorlagenText()}`,
   });
   const vorlage = BEFUELLBAR.includes(r.vorlage) ? r.vorlage : 'fokus';
   return { ...folie, ...r, vorlage, standard: undefined, folientyp: FOLIEN_VORLAGEN[vorlage]?.folientyp || folie.folientyp, id: folie.id, verbund: folie.verbund, status: 'fertig' };
+}
+
+/**
+ * Füllt eine befuellbare Standardfolie (2026-12-11) nach dem Wunsch der Lehrkraft: Die Folie bleibt dieselbe
+ * Standardfolie, nur ihre Felder (Aufgabe, Sozialform, Minuten) werden gesetzt.
+ */
+export async function standardFolieFuellen(stunde, phase, folie, wunsch) {
+  const felder = BEFUELLBARE_STANDARDS[folie.standard] || [];
+  const props = { inhalt: { type: 'string' }, sozialform: { type: 'string', enum: ['EA', 'PA', 'GA'] }, minuten: { type: 'number' } };
+  const r = await base44.integrations.Core.InvokeLLM({
+    model: MODELL,
+    prompt: `Du bist der Stundenbau-Assistent. Die Lehrkraft füllt eine feste Standardfolie mit Inhalt.
+${kontext(stunde, phase, null)}
+Standardfolie: ${folie.standard}. ${BEFUELLBAR_HINWEIS[folie.standard] || ''}
+Bisherige Werte: ${JSON.stringify(Object.fromEntries(felder.map((k) => [k, folie[k] ?? ''])))}
+Wunsch der Lehrkraft (evtl. frei gesprochen): ${wunsch}
+Setze nur diese Felder: ${felder.map((k) => `${k} (${FELD_NAMEN[k]})`).join(', ')}.
+- inhalt: die Aufgabe so, wie sie an der Tafel stehen soll, knapp und in Schülersprache (höchstens 160 Zeichen). Buchseiten und Nummern wörtlich übernehmen. Keine Anrede wie „Liebe Klasse“.
+- sozialform: EA (allein), PA (zu zweit, auch „mit dem Nachbarn“), GA (Gruppe).
+- minuten: Arbeitszeit als Zahl.
+Ändere nur, was der Wunsch verlangt; was nicht genannt ist, bleibt beim bisherigen Wert.`,
+    response_json_schema: { type: 'object', properties: Object.fromEntries(felder.map((k) => [k, props[k]])) },
+  });
+  const neu = Object.fromEntries(felder.filter((k) => r?.[k] !== undefined && r[k] !== '' && r[k] !== null).map((k) => [k, r[k]]));
+  return { ...folie, ...neu, vorlage: 'standard', standard: folie.standard, id: folie.id, status: 'fertig' };
 }
 
 /** Eine neue Folie nach Wunsch. editor = true: nur Vorlagen, die den Inhalt anzeigen (Seiteneditor). */
