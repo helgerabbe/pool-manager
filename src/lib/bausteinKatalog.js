@@ -132,5 +132,22 @@ export function folienAusRezept(rezept = []) {
   }).filter(Boolean);
 }
 
+/**
+ * Setzt Kategorie und Unterkategorie (uk = Eintrag aus dem Katalog oder null) an einem Baustein.
+ * Titel und Minuten werden nur übernommen, wo sie noch fehlen bzw. automatisch gesetzt waren.
+ * Mit folienAnlegen kommen die Folien aus dem Rezept dazu; die Karte gilt dann als „geplant“,
+ * weil die Folien noch Beispieltext tragen.
+ */
+export function mitKategorie(b, kategorie, uk, folienAnlegen = true) {
+  const neu = { ...b, kategorie, unterkategorie: uk?.schluessel || null };
+  if (kategorie === 'arbeiten') neu.art = 'uebung';
+  else if (b.art === 'uebung') neu.art = 'inhalt';
+  if (!b.titel || b.titel_auto) { neu.titel = kategorie === 'frei' ? '' : uk?.name || KATEGORIEN[kategorie]?.label || ''; neu.titel_auto = true; }
+  if (!b.minuten && uk?.minuten) neu.minuten = uk.minuten;
+  const folien = uk && folienAnlegen ? folienAusRezept(uk.folien) : [];
+  if (folien.length) { neu.folien = [...(b.folien || []), ...folien]; neu.zustand = 'geplant'; }
+  return neu;
+}
+
 /** Zustand einer Karte: ausdrücklich gesetzt, sonst „fertig“, sobald sie Folien hat. */
 export const zustand = (b) => b.zustand || ((b.folien || []).length ? 'fertig' : 'geplant');
