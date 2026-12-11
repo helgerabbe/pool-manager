@@ -22,12 +22,14 @@ export default function RundenInhalt({ f, passiv }) {
   React.useEffect(() => { setRest(sek); }, [sek]);
   React.useEffect(() => {
     if (!laeuft) return;
-    const t = setInterval(() => setRest((r) => {
-      if (r <= 1) { setLaeuft(false); setSignal(true); wechselsignal(); return 0; }
-      return r - 1;
-    }), 1000);
+    const t = setInterval(() => setRest((r) => Math.max(0, r - 1)), 1000);
     return () => clearInterval(t);
   }, [laeuft]);
+  // Zeit abgelaufen: anhalten, Wechselsignal (Ton und Banner).
+  React.useEffect(() => {
+    if (rest > 0 || !laeuft) return;
+    setLaeuft(false); setSignal(true); wechselsignal();
+  }, [rest, laeuft]);
   React.useEffect(() => { if (!signal) return; const t = setTimeout(() => setSignal(false), 4000); return () => clearTimeout(t); }, [signal]);
 
   const weiter = () => {
