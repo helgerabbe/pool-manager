@@ -38,7 +38,7 @@ export const REGIE_START = {
 
 /** Stundenüberblick aus der Planung: Thema, Ziel und die Karten in Ablauf-Reihenfolge (ohne Regie- und Abschlusskarten). */
 export function ablaufAusPlanung(bk) {
-  const karten = (bk?.bausteine || []).filter((b) => !['organisieren'].includes(b.kategorie) && b.titel);
+  const karten = (bk?.bausteine || []).filter((b) => b.kategorie !== 'organisieren' && b.unterkategorie !== 'informieren' && b.titel);
   const schritte = karten.map((b) => b.titel.trim()).filter((t, i, a) => t && a.indexOf(t) === i).slice(0, 6);
   return { titel: bk?.fundament?.thema && bk.fundament.thema !== 'Neue Stunde' ? bk.fundament.thema : 'Unsere Stunde', ziel: bk?.fundament?.ziel || '', schritte };
 }
