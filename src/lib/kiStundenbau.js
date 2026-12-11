@@ -49,13 +49,13 @@ Formuliere den neuen Vorschlag kurz und fertig, genau im Sinne der Lehrkraft.`,
 }
 
 // Nur die Textfelder gehen an die KI, damit das Füllen schnell bleibt.
-const TEXTFELDER = ['titel', 'untertitel', 'satz', 'frage', 'auftrag', 'hinweis', 'inhalt', 'methodisch', 'minuten', 'sozialform'];
+const TEXTFELDER = ['titel', 'untertitel', 'satz', 'frage', 'auftrag', 'hinweis', 'inhalt', 'methodisch', 'minuten', 'sozialform', 'zusatz', 'nachbar', 'punkte'];
 // Befuellbare Standardfolien (2026-12-11) bekommen ihre Felder auch dann mit, wenn sie noch leer sind, damit die KI sie füllt.
 const kurz = (f) => {
   const leer = f.vorlage === 'standard' ? (BEFUELLBARE_STANDARDS[f.standard] || []).filter((k) => f[k] === undefined || f[k] === '').map((k) => [k, '']) : [];
   return Object.fromEntries(TEXTFELDER.filter((k) => f[k] !== undefined && f[k] !== '').map((k) => [k, f[k]]).concat(leer, [['standard', f.standard]]));
 };
-const BEFUELLBAR_REGEL = `Standardfolien (vorlage "standard") mit den Feldern inhalt, sozialform oder minuten zeigen diese Felder an: inhalt = die Aufgabe, wie sie an der Tafel steht (knapp, höchstens 160 Zeichen, Buchseiten und Nummern wörtlich), sozialform = EA | PA | GA, minuten = Zahl. Leere Felder dieser Folien FÜLLEN. Hinweise je Folie: ${Object.entries(BEFUELLBAR_HINWEIS).map(([k, v]) => `${k}: ${v}`).join(' ')}`;
+const BEFUELLBAR_REGEL = `Standardfolien (vorlage "standard") mit den Feldern inhalt, sozialform, minuten, zusatz oder nachbar zeigen diese Felder an: inhalt = die Aufgabe, wie sie an der Tafel steht (knapp, höchstens 160 Zeichen, Buchseiten und Nummern wörtlich), sozialform = EA | PA | GA, minuten = Zahl, zusatz = Aufgabe für alle, die fertig sind (kurz), nachbar = true, wenn die Schüler mit dem Nachbarn zusammenarbeiten dürfen. Leere Felder dieser Folien FÜLLEN (zusatz nur, wenn es sinnvoll ist). Eine Folie mit dem Titel „Lösungen“ (vorlage sicherung) bekommt in "punkte" die Lösungen der Aufgaben, knapp, je Aufgabe ein Punkt. Hinweise je Folie: ${Object.entries(BEFUELLBAR_HINWEIS).map(([k, v]) => `${k}: ${v}`).join(' ')}`;
 
 /** Füllt die Vorlage: gleiche Folien, gleiche Reihenfolge, nur Inhalte der Stunde. */
 export async function fuelleVorlage(stunde, phase, vorlage, entscheidungen) {
@@ -153,7 +153,7 @@ ${editorVorlagenText()}`,
  */
 export async function standardFolieFuellen(stunde, phase, folie, wunsch) {
   const felder = BEFUELLBARE_STANDARDS[folie.standard] || [];
-  const props = { inhalt: { type: 'string' }, sozialform: { type: 'string', enum: ['EA', 'PA', 'GA'] }, minuten: { type: 'number' } };
+  const props = { inhalt: { type: 'string' }, sozialform: { type: 'string', enum: ['EA', 'PA', 'GA'] }, minuten: { type: 'number' }, zusatz: { type: 'string' }, nachbar: { type: 'boolean' } };
   const r = await base44.integrations.Core.InvokeLLM({
     model: MODELL,
     prompt: `Du bist der Stundenbau-Assistent. Die Lehrkraft füllt eine feste Standardfolie mit Inhalt.
@@ -165,6 +165,8 @@ Setze nur diese Felder: ${felder.map((k) => `${k} (${FELD_NAMEN[k]})`).join(', '
 - inhalt: die Aufgabe so, wie sie an der Tafel stehen soll, knapp und in Schülersprache (höchstens 160 Zeichen). Buchseiten und Nummern wörtlich übernehmen. Keine Anrede wie „Liebe Klasse“.
 - sozialform: EA (allein), PA (zu zweit, auch „mit dem Nachbarn“), GA (Gruppe).
 - minuten: Arbeitszeit als Zahl.
+- zusatz: Aufgabe für alle, die fertig sind („Wer fertig ist, …“ nicht mitschreiben, nur die Aufgabe).
+- nachbar: true, wenn die Schüler allein arbeiten, aber mit dem Nachbarn zusammenarbeiten dürfen.
 Ändere nur, was der Wunsch verlangt; was nicht genannt ist, bleibt beim bisherigen Wert.`,
     response_json_schema: { type: 'object', properties: Object.fromEntries(felder.map((k) => [k, props[k]])) },
   });
