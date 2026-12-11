@@ -28,7 +28,7 @@ export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeff
     <div onDragOver={(e) => { if (onFolieHinzu && e.dataTransfer.types.includes('text/standardfolie')) { e.preventDefault(); setUeber(true); } }}
       onDragLeave={() => setUeber(false)} onDrop={ablegen}
       className={`rounded-xl border p-3 shadow-sm transition ${farbe ? `border-l-4 ${farbe.rand} ${farbe.bg}` : 'bg-card'} ${vorschlag ? 'border-dashed border-primary/50 bg-primary/[0.03]' : offen ? 'border-2 border-dashed border-muted-foreground/50' : ''} ${ueber ? 'ring-2 ring-chart-4' : aktiv ? 'ring-2 ring-primary' : ''}`}>
-      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${ohneFolien && !vorschlag ? '' : 'mb-3'}`}>
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${ohneFolien ? '' : 'mb-3'}`}>
         {griff ? <span {...griff} className="cursor-grab text-muted-foreground"><GripVertical className="h-4 w-4" /></span> : null}
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{nr}</span>
         {methode !== '' ? <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${farbe ? farbe.chip : ARTEN.methode.farbe}`}>Methode</span> : <KategorieChip b={b} onWahl={vorschlag ? null : onKategorie} />}
@@ -66,7 +66,7 @@ export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeff
           </>
         )}
       </div>
-      {ohneFolien && !vorschlag ? null : <FolienStreifen folien={b.folien} kopf={kopf} onFolie={vorschlag ? () => {} : onOeffnen} dropId={vorschlag ? null : `folien:${b.id}`} onFolien={vorschlag ? null : onFolien} onBearbeiten={vorschlag ? null : onBearbeiten} />}
+      {ohneFolien ? null : <FolienStreifen folien={b.folien} kopf={kopf} onFolie={vorschlag ? () => {} : onOeffnen} dropId={vorschlag ? null : `folien:${b.id}`} onFolien={vorschlag ? null : onFolien} onBearbeiten={vorschlag ? null : onBearbeiten} />}
     </div>
   );
 }
