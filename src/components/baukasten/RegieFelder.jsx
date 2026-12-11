@@ -24,9 +24,10 @@ const Zeilen = ({ wert, onWert, platzhalter, rows = 3 }) => (
 
 /**
  * Felder einer Regiefolie (Etappe 4): Raum/Gruppen/Rollen, Runden und Timer, Zufall, Stundenüberblick.
- * setze(feld, wert); planung = Überblick aus der Stunde (nur für „ablauf“).
+ * aendern(patch) ändert die Folie; planung = Überblick aus der Stunde (nur für „ablauf“).
  */
-export default function RegieFelder({ f, setze, planung }) {
+export default function RegieFelder({ f, aendern, planung }) {
+  const setze = (k, w) => aendern({ [k]: w });
   if (f.vorlage === 'raum') {
     const mitGruppen = ['tische', 'staende'].includes(f.aufstellung || 'tische');
     const rollen = (f.rollen || []).filter(Boolean);
@@ -74,7 +75,7 @@ export default function RegieFelder({ f, setze, planung }) {
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <Input value={f.titel || ''} onChange={(e) => setze('titel', e.target.value)} placeholder="Thema der Stunde" className="h-8 flex-1 text-sm" />
-        {planung && <Button size="sm" variant="outline" className="h-8 gap-1 text-xs" onClick={() => { setze('titel', planung.titel); setze('ziel', planung.ziel); setze('schritte', planung.schritte); }} title="Thema, Ziel und Schritte aus der Planung übernehmen"><RefreshCw className="h-3.5 w-3.5" />Aus der Planung</Button>}
+        {planung && <Button size="sm" variant="outline" className="h-8 gap-1 text-xs" onClick={() => aendern({ titel: planung.titel, ziel: planung.ziel, schritte: planung.schritte })} title="Thema, Ziel und Schritte aus der Planung übernehmen"><RefreshCw className="h-3.5 w-3.5" />Aus der Planung</Button>}
       </div>
       <Input value={f.ziel || ''} onChange={(e) => setze('ziel', e.target.value)} placeholder="Ziel, z. B. „Am Ende kannst du …“" className="h-8 text-sm" />
       <Zeilen wert={f.schritte} onWert={(w) => setze('schritte', w)} platzhalter="Schritte der Stunde, eine Zeile je Schritt" rows={4} />
