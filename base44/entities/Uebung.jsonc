@@ -1,0 +1,129 @@
+{
+  "description": "\u00dcBUNG AM GER\u00c4T / PAKET (2026-12-11, Konzept 'Grafische Unterrichtsplanung', Kapitel \u00dcbungen und Pakete, Etappe 5): ein eigenes St\u00fcck in der Bibliothek; die Karte einer Stunde verweist nur darauf (Baustein.uebung_id). Ein Paket besteht aus Seiten (frei gebautes HTML) und einer Verteilungsregel. Jede Seite hat einen Bauplan: struktur (Text), inhalt (Daten: Aufgaben mit L\u00f6sung), layout (Abweichung vom Schul-Layout); das HTML liest den Inhalt \u00fcber die Schnittstelle window.Uebung ein (src/lib/uebungLaufzeit.js). versionen = fr\u00fchere St\u00e4nde (h\u00f6chstens 15).",
+  "name": "Uebung",
+  "properties": {
+    "art": {
+      "default": "uebung",
+      "description": "uebung = alle gleich am Ger\u00e4t; team = Teamarbeit mit Seiten je Gruppe oder Rolle; material = Material ohne Auswertung",
+      "enum": [
+        "uebung",
+        "team",
+        "material"
+      ],
+      "type": "string"
+    },
+    "beschreibung": {
+      "description": "Kurzbeschreibung, was die \u00dcbung kann",
+      "type": "string"
+    },
+    "fach": {
+      "type": "string"
+    },
+    "gespraech": {
+      "description": "Werkstatt-Gespr\u00e4ch (Rolle, Inhalt), h\u00f6chstens 30 Eintr\u00e4ge",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "jahrgangsstufe": {
+      "type": "string"
+    },
+    "kontext": {
+      "description": "Kontext aus der Planung: einheit, stunde, thema, ziel, lerngruppe",
+      "type": "object"
+    },
+    "ort": {
+      "default": "entwurf",
+      "description": "entwurf = nur bei der Lehrkraft; bibliothek = in die Bibliothek gelegt",
+      "enum": [
+        "entwurf",
+        "bibliothek"
+      ],
+      "type": "string"
+    },
+    "quelle": {
+      "description": "z. B. 'nach: Mathematik 7, S. 87'",
+      "type": "string"
+    },
+    "seiten": {
+      "description": "[{ id, art: einstieg|arbeit|abschluss, name, fuer (Gruppe/Rolle/Niveau), struktur, inhalt: { einleitung, aufgaben: [{ id, typ, frage, optionen, loesung, hilfe, niveau }] }, layout, html }]",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "titel": {
+      "type": "string"
+    },
+    "versionen": {
+      "description": "[{ nr, am, anlass, seiten }]",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "verteilung": {
+      "default": "alle",
+      "enum": [
+        "alle",
+        "gruppe",
+        "rolle",
+        "niveau"
+      ],
+      "type": "string"
+    },
+    "verwendet_in": {
+      "description": "IDs der Unterrichtsstunden, deren Karten auf diese \u00dcbung verweisen",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "titel"
+  ],
+  "rls": {
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.ort": "bibliothek"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  },
+  "type": "object"
+}
