@@ -10,6 +10,7 @@ export const ARTEN = {
 
 import { STANDARD_FOLIEN } from '@/lib/standardFolienBibliothek';
 import { istFreieMethode } from '@/lib/freieMethode';
+import { KATEGORIEN, ALT_TYP, kategorieAbleiten, zustand } from '@/lib/bausteinKatalog';
 
 /** Echte Methode? Freie Methode = Kiste ohne Methode. */
 export const hatMethode = (b) => b.art === 'methode' && !istFreieMethode(b);
@@ -131,41 +132,24 @@ export function kiStunde(stunde, bk) {
 // ---------------------------------------------------------------------------
 // ARBEITSFLÄCHE (2026-12-09, Konzept „Grafische Unterrichtsplanung“):
 // bk.phasenfolge = [{ id, name }] sind die Phasen-Container (dürfen leer sein, Name frei).
-// Baustein: phase_id (Container), typ (einer der Bausteintypen, optional; sonst abgeleitet),
-// methode_gruppe (verbindet Teile EINER Methode, z. B. vor und nach dem Einschub).
+// Baustein: phase_id (Container), kategorie + unterkategorie (Bausteinkatalog, 2026-12-11; ersetzt das alte Feld typ),
+// zustand ('geplant' | 'fertig', sonst abgeleitet), methode_gruppe (verbindet Teile EINER Methode, z. B. vor und nach dem Einschub).
 // bk.bausteine bleibt eine flache Liste in Ablauf-Reihenfolge (Live-Raum und KI lesen sie unverändert).
 // ---------------------------------------------------------------------------
 
 export const PHASEN_KATALOG = ['Ankommen', 'Einstieg', 'Vorwissen aktivieren', 'Problemstellung', 'Input', 'Erarbeitung', 'Präsentation', 'Sicherung', 'Übung', 'Anwendung', 'Vertiefung', 'Lernkontrolle', 'Reflexion', 'Hausaufgabe', 'Abschluss'];
 
-/** Die sieben Bausteintypen: wer handelt und was zeigen Tafel und Schülergerät. */
-export const BAUSTEIN_TYPEN = {
-  leer: { label: 'Leer', hinweis: 'Platzhalter, noch offen' },
-  zeigen: { label: 'Zeigen', hinweis: 'Lehrkraft zeigt oder erklärt: Folien, Pultkamera, Video, Audio' },
-  regie: { label: 'Erklären/Regie', hinweis: 'Ablauf, Aufstellung, Anweisungen' },
-  gespraech: { label: 'Gespräch', hinweis: 'Plenum, Paare oder Gruppen sprechen' },
-  bearbeiten: { label: 'Bearbeiten', hinweis: 'Schüler bearbeiten eine Aufgabe' },
-  praesentieren: { label: 'Präsentieren', hinweis: 'Schüler zeigen Ergebnisse an der Tafel' },
-  plenum: { label: 'Live-Plenum', hinweis: 'Umfrage, Abstimmung, Sammlung live' },
-};
+/** Bausteinkategorien (2026-12-11). Alter Name bleibt als Verweis für ältere Importe. */
+export const BAUSTEIN_TYPEN = KATEGORIEN;
 
-const PLENUM_FOLIEN = ['kartenabfrage', 'abstimmung', 'positionierung', 'sammlung', 'sammlung_procontra', 'reflexion'];
-
-/** Typ eines Bausteins: gesetzt oder aus Art und Folien abgeleitet. 'methode' = Teil einer Methode. */
+/** Kategorie eines Bausteins; 'methode' = Teil einer Methode. */
 export function bausteinTyp(b) {
   if (hatMethode(b)) return 'methode';
-  if (b.typ && BAUSTEIN_TYPEN[b.typ]) return b.typ;
-  const folien = b.folien || [];
-  if (b.art === 'uebung') return 'bearbeiten';
-  if (!folien.length) return 'leer';
-  if (folien.some((f) => PLENUM_FOLIEN.includes(f.standard))) return 'plenum';
-  if (folien.some((f) => f.folientyp === 'aufgabe')) return 'bearbeiten';
-  if (folien.every((f) => ['organisation', 'methode'].includes(f.folientyp))) return 'regie';
-  return 'zeigen';
+  return kategorieAbleiten(b);
 }
 
-/** Offen = noch ohne Inhalt (gestrichelt dargestellt). */
-export const istOffen = (b) => !(b.folien || []).length;
+/** Geplant = noch nicht ausgearbeitet (gestrichelt dargestellt). */
+export const istOffen = (b) => zustand(b) === 'geplant';
 
 export const neuePhase = (name = '') => ({ id: `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, name });
 
@@ -176,7 +160,12 @@ export const neuePhase = (name = '') => ({ id: `p${Date.now().toString(36)}${Mat
  */
 export function normalisieren(bk) {
   let phasenfolge = Array.isArray(bk.phasenfolge) ? [...bk.phasenfolge] : null;
-  let bausteine = (bk.bausteine || []).map((b) => ({ ...b }));
+  let bausteine = (bk.bausteine || []).map((b) => {
+    // Alte Bausteintypen (bis 2026-12-10) in Kategorien übersetzen.
+    if (!b.typ) return { ...b };
+    const { typ, ...rest } = b;
+    return { ...rest, kategorie: rest.kategorie || ALT_TYP[typ] || undefined };
+  });
   if (!phasenfolge) {
     phasenfolge = [];
     let aktuell = null;
