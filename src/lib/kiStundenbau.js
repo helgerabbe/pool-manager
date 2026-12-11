@@ -170,7 +170,9 @@ Setze nur diese Felder: ${felder.map((k) => `${k} (${FELD_NAMEN[k]})`).join(', '
 Ändere nur, was der Wunsch verlangt; was nicht genannt ist, bleibt beim bisherigen Wert.`,
     response_json_schema: { type: 'object', properties: Object.fromEntries(felder.map((k) => [k, props[k]])) },
   });
+  // „mit dem Nachbarn“ steht bei der analogen Arbeitsphase als Schalter, nicht als Partnerarbeit.
   const neu = Object.fromEntries(felder.filter((k) => r?.[k] !== undefined && r[k] !== '' && r[k] !== null).map((k) => [k, r[k]]));
+  if (neu.nachbar && neu.sozialform === 'PA') neu.sozialform = 'EA';
   return { ...folie, ...neu, vorlage: 'standard', standard: folie.standard, id: folie.id, status: 'fertig' };
 }
 
