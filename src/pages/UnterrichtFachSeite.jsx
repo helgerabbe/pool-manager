@@ -20,7 +20,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ProfilDialogButton from '@/components/unterricht/ProfilDialogButton';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Plus, Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRBAC } from '@/hooks/useRBAC';
 import { istUebungsblock } from '@/lib/einheitFormat';
@@ -139,6 +139,9 @@ export default function UnterrichtFachSeite() {
             profil={lerngruppe.profil}
             onSpeichern={async (p) => { await base44.entities.Lerngruppe.update(lerngruppe.id, { profil: p }); queryClient.invalidateQueries({ queryKey: ['lerngruppen'] }); }}
           />
+          <Button size="sm" variant="outline" onClick={() => navigate('/uebungen')} className="gap-2" title="Übungen und Material ohne Stunde bauen, in Stunden einbauen, Bibliothek">
+            <Wand2 className="w-4 h-4" /> Übungen
+          </Button>
           <Button size="sm" onClick={() => setNeuOffen(true)} className="gap-2">
             <Plus className="w-4 h-4" /> Neue Unterrichtseinheit
           </Button>
