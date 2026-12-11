@@ -11,7 +11,7 @@ const SOZIAL = [['EA', User, 'Einzelarbeit'], ['PA', Users, 'Partnerarbeit'], ['
 
 /** Analoge Funktionstafel „Arbeitsphase läuft“: Schüler haben keine Geräte, also steht die Aufgabe groß an der Tafel.
  *  Alles Steuernde liegt in der Kopfleiste: Sozialform, Lautstärke, Lärmampel, Aktionen, kleiner Timer. */
-function Inhalt({ sozialform, setSozialform, aufgabe, minuten }) {
+function Inhalt({ sozialform, setSozialform, aufgabe, minuten, zusatz, nachbar }) {
   const laut = useLautstaerke(sozialform);
   const [zeit, setZeit] = React.useState((Number(minuten) || 8) * 60);
   const [hinweis, setHinweis] = React.useState(null);
@@ -40,14 +40,20 @@ function Inhalt({ sozialform, setSozialform, aufgabe, minuten }) {
           ? <p className={`whitespace-pre-line text-center font-bold leading-snug text-[#121721] ${aufgabeGroesse(aufgabe)}`}>{aufgabe}</p>
           : <p className="text-4xl font-bold text-[#7FA6D6]">Hier steht die Aufgabe</p>}
       </div>
+      {(zusatz || nachbar) && (
+        <div className="flex flex-wrap items-center gap-2 text-lg">
+          {nachbar && <span className="rounded-full bg-white px-3 py-1 font-semibold text-[#2A4074]">Mit dem Nachbarn erlaubt</span>}
+          {zusatz && <span className="min-w-0 flex-1 truncate rounded-xl bg-white/80 px-3 py-1 text-[#121721]"><span className="font-bold">Wer fertig ist:</span> {zusatz}</span>}
+        </div>
+      )}
       {hinweis && <AktionsHinweis art={hinweis} onEnde={() => setHinweis(null)} />}
     </div>
   );
 }
 
 /** aufgabe, sozialform (EA|PA|GA), minuten: Inhalte der Folie (befuellbareStandardfolien.js); ohne sie die bisherige Beispielansicht. */
-export default function AnalogArbeitsTafel({ aufgabe = '', sozialform: start, minuten }) {
+export default function AnalogArbeitsTafel({ aufgabe = '', sozialform: start, minuten, zusatz = '', nachbar = false }) {
   const [sozialform, setSozialform] = React.useState(['EA', 'PA', 'GA'].includes(start) ? start : 'EA');
   React.useEffect(() => { if (['EA', 'PA', 'GA'].includes(start)) setSozialform(start); }, [start]);
-  return <Inhalt key={`${sozialform}${minuten || ''}`} sozialform={sozialform} setSozialform={setSozialform} aufgabe={aufgabe} minuten={minuten} />;
+  return <Inhalt key={`${sozialform}${minuten || ''}`} sozialform={sozialform} setSozialform={setSozialform} aufgabe={aufgabe} minuten={minuten} zusatz={zusatz} nachbar={nachbar} />;
 }
