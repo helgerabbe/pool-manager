@@ -3,16 +3,17 @@
 // Fehlt ein Feld, bleibt die bisherige Darstellung. Weitere Standardfolien können hier ergänzt werden.
 
 /** Standardfolie → Felder, die sie anzeigt. */
+// zusatz = „Wer fertig ist“ (Zusatzaufgabe für Schnelle), nachbar = „Mit dem Nachbarn erlaubt“ (2026-12-11, Etappe 3).
 export const BEFUELLBARE_STANDARDS = {
-  arbeitsphase_analog: ['inhalt', 'sozialform', 'minuten'],
-  einzelphase: ['inhalt', 'minuten'],
-  partnerphase: ['inhalt', 'minuten'],
-  gruppenphase: ['inhalt', 'minuten'],
+  arbeitsphase_analog: ['inhalt', 'sozialform', 'minuten', 'zusatz', 'nachbar'],
+  einzelphase: ['inhalt', 'minuten', 'zusatz'],
+  partnerphase: ['inhalt', 'minuten', 'zusatz'],
+  gruppenphase: ['inhalt', 'minuten', 'zusatz'],
   aufgabenerklaerung: ['inhalt'],
   klassenmodus: ['inhalt'],
 };
 
-export const FELD_NAMEN = { inhalt: 'Aufgabe', sozialform: 'Sozialform', minuten: 'Minuten' };
+export const FELD_NAMEN = { inhalt: 'Aufgabe', sozialform: 'Sozialform', minuten: 'Minuten', zusatz: 'Wer fertig ist', nachbar: 'Mit dem Nachbarn erlaubt' };
 
 /** Ist die Folie eine befüllbare Standardfolie? */
 export const istBefuellbar = (f) => f?.vorlage === 'standard' && !!BEFUELLBARE_STANDARDS[f.standard];
