@@ -11,7 +11,8 @@ import { bausteinTyp, alsPhase, hatMethode, folienName, verbundBereich } from '@
 import { KATEGORIEN } from '@/lib/bausteinKatalog';
 import useBausteinKatalog from '@/hooks/useBausteinKatalog';
 import { KategorieChip, ZustandChip } from './KategorieWahl';
-import { folieAusWunsch, folieUeberarbeiten, vorschlaegeZurPhase, fuelleVorlage } from '@/lib/kiStundenbau';
+import { folieAusWunsch, folieUeberarbeiten, vorschlaegeZurPhase, fuelleVorlage, standardFolieFuellen } from '@/lib/kiStundenbau';
+import { istBefuellbar } from '@/lib/befuellbareStandardfolien';
 import { istFreieFolie } from '@/lib/schnellFolien';
 import FolieHinzuButton from './FolieHinzuButton';
 import FolienTexte from './FolienTexte';
@@ -96,6 +97,10 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
         const neu = await fuelleVorlage(stundeKi, phase, folien, entscheidungen);
         merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe die ${neu.length} Folien der Methode mit den Inhalten deiner Stunde gefüllt. Sag mir, was du noch ändern möchtest.` }], { folien: neu, vorlage: false });
         setModus('aendern');
+      } else if (modus === 'aendern' && folie && istBefuellbar(folie)) {
+        // Befuellbare Standardfolie: bleibt dieselbe Folie, nur Aufgabe, Sozialform und Minuten werden gesetzt.
+        const neu = await standardFolieFuellen(stundeKi, phase, folie, wunsch);
+        merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe Folie ${i + 1} „${folienName(neu)}“ gefüllt${neu.inhalt ? `: „${neu.inhalt}“` : ''}.` }], { folien: folien.map((f, j) => (j === i ? neu : f)) });
       } else if (modus === 'aendern' && folie) {
         const neu = await folieUeberarbeiten(stundeKi, phase, folie, wunsch);
         merken([{ role: 'user', content: wunsch }, { role: 'assistant', content: `Ich habe Folie ${i + 1} „${neu.titel || folienName(neu)}“ überarbeitet.` }], { folien: folien.map((f, j) => (j === i ? neu : f)) });
@@ -217,7 +222,7 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, breit, 
               ))}
             </div>
           )}
-          <FreitextMitSprache rows={3} value={text} onChange={setText} placeholder={methodenVorlage ? PLATZHALTER.methode : modus === 'aendern' && folie ? 'Was soll an dieser Folie anders werden?' : platzhalter} />
+          <FreitextMitSprache rows={3} value={text} onChange={setText} placeholder={methodenVorlage ? PLATZHALTER.methode : modus === 'aendern' && folie && istBefuellbar(folie) ? 'Was steht an? z. B. „Buch S. 34, Nr. 3–4, mit dem Nachbarn, 15 Minuten“' : modus === 'aendern' && folie ? 'Was soll an dieser Folie anders werden?' : platzhalter} />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" title="Karte als fertig markieren und schließen" onClick={() => { setze({ zustand: 'fertig' }); onSchliessen(); }}>Fertig</Button>
             <Button size="sm" disabled={denkt || !text.trim()} onClick={() => senden()}><Send className="h-4 w-4" /> Senden</Button>
