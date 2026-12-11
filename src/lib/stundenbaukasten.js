@@ -244,7 +244,9 @@ export function einfuegen(bk, neue, zielPhaseId) {
 export function vorschlaegeEinordnen(bk, liste, ersetzen = false) {
   let phasenfolge = ersetzen ? [] : [...(bk.phasenfolge || [])];
   const alt = ersetzen ? [] : [...(bk.bausteine || [])];
-  if (ersetzen && !liste.some((v) => v.phase_name)) phasenfolge = [neuePhase('')];
+  // Leere, unbenannte Phasen (z. B. die erste Phase einer neuen Stunde) weichen benannten Phasen der Vorschläge.
+  if (liste.some((v) => v.phase_name)) phasenfolge = phasenfolge.filter((p) => (p.name || '').trim() || alt.some((b) => b.phase_id === p.id));
+  if (!phasenfolge.length && !liste.some((v) => v.phase_name)) phasenfolge = [neuePhase('')];
   const phaseFuer = (name) => {
     const n = (name || '').trim();
     let p = phasenfolge.find((x) => (x.name || '').trim().toLowerCase() === n.toLowerCase());
