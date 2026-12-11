@@ -12,7 +12,8 @@ export default function useStundenbaukasten(id) {
     (async () => {
       const s = await base44.entities.Unterrichtsstunde.get(id);
       if (s.stundenbau?.version !== 2) s.stundenbau = ueberfuehren(s);
-      if (s.stundenbau?.version !== 2 || !Array.isArray(s.stundenbau.phasenfolge) || s.stundenbau.bausteine?.some((b) => !b.phase_id)) {
+      if (s.stundenbau?.version !== 2 || !Array.isArray(s.stundenbau.phasenfolge) || s.stundenbau.bausteine?.some((b) => !b.phase_id || b.typ)) {
+        // b.typ = alter Bausteintyp (bis 2026-12-10); normalisieren() übersetzt ihn in eine Kategorie.
         s.stundenbau = normalisieren(s.stundenbau);
         await base44.entities.Unterrichtsstunde.update(s.id, { stundenbau: s.stundenbau });
       }
