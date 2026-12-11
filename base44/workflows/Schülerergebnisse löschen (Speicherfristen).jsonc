@@ -1,0 +1,41 @@
+{
+  "name": "Sch\u00fclerergebnisse l\u00f6schen (Speicherfristen)",
+  "description": "L\u00f6scht jede Nacht \u00dcbungsergebnisse, deren L\u00f6schdatum erreicht ist, und Live-Meldungen, die \u00e4lter als 24 Stunden sind (Konzept: Speicherung der Sch\u00fclerergebnisse).",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "17 1 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "schuelerergebnisse_loeschen",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_function": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "ergebnisseLoeschen",
+            "args": {}
+          },
+          "then": "end"
+        }
+      }
+    ]
+  }
+}
