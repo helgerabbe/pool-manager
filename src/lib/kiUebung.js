@@ -30,7 +30,7 @@ const kontextText = (k = {}) => [
 
 /** Was der Assistent schon weiß (erster Satz in der Werkstatt). */
 export function wasIchWeiss(k = {}) {
-  const teile = [k.fach, k.jahrgang && `Jahrgang ${k.jahrgang}`, k.thema && `Thema „${k.thema}“`, k.ziel && `Ziel: ${k.ziel}`].filter(Boolean);
+  const teile = [k.fach, k.jahrgang && `Jahrgang ${k.jahrgang}`, k.thema && `Thema „${k.thema}“`, k.ziel && `Ziel: ${String(k.ziel).replace(/[.\s]+$/, '')}`].filter(Boolean);
   return teile.length ? `Ich weiß schon: ${teile.join(', ')}.` : 'Ich habe noch keine Planung zu dieser Übung. Erzähl mir Fach, Jahrgang und Thema gleich mit.';
 }
 
