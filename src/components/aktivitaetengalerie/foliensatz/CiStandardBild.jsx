@@ -1,7 +1,7 @@
 import ImpulsSetzenTafel from './standard/ImpulsSetzenTafel';
 import React from 'react';
 import PartnerAnalogBild from './standard/PartnerAnalogBild';
-import { Hand, Users, Network, User } from 'lucide-react';
+import { Users, Network, User } from 'lucide-react';
 import { CI_TIMER } from '@/lib/folienCI';
 import ArbeitsphaseTafel from './tafel/ArbeitsphaseTafel';
 import TafelVorschau from './tafel/TafelVorschau';
@@ -17,7 +17,6 @@ import KlassenBildbeschriftungTafel from './tafel/KlassenBildbeschriftungTafel';
 const timer = <span className="rounded-full px-1.5 font-semibold" style={{ background: CI_TIMER.normal.hg, color: CI_TIMER.normal.text }}>4:30</span>;
 import PartnerSchueler from './standard/PartnerSchueler';
 import PartnerLehrer from './standard/PartnerLehrer';
-import { CI_GRUPPEN } from '@/lib/folienCI';
 import BegruessungBild from './standard/BegruessungBild';
 import ZuhoerenBild from './standard/ZuhoerenBild';
 import AufgabenerklaerungBild from './standard/AufgabenerklaerungBild';
@@ -32,8 +31,6 @@ import IrritierenBild from './standard/IrritierenBild';
 import SammlungBild from './standard/SammlungBild';
 import KartenabfrageBild from './standard/KartenabfrageBild';
 import AbstimmungBild from './standard/AbstimmungBild';
-
-const karte = 'rounded-lg border bg-white p-1.5 text-[10px]';
 
 // Aufgabentext auf kleinen Skizzen (Aufgabenerklärung, Klassenmodus): klein, damit er in die Fläche passt.
 const skizzenText = (t) => (t.length <= 50 ? 'text-sm' : 'text-[10px] leading-snug');
