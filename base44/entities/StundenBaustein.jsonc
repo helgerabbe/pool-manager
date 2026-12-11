@@ -1,0 +1,103 @@
+{
+  "name": "StundenBaustein",
+  "type": "object",
+  "description": "BAUSTEINKATALOG DES STUNDENBAUKASTENS (2026-12-11, Konzept 'Grafische Unterrichtsplanung', Kapitel Bausteinkatalog): je Eintrag eine Unterkategorie einer Bausteinkategorie (z. B. kategorie 'arbeiten', schluessel 'buch'). Lehrkraft und Stunden-Assistent lesen dieselbe Beschreibung: passt, braucht (= Fragebogen der Werkstatt), erzeugt, geraete, dauer. 'folien' ist das Folienrezept: Eintraege 'ci:<standardfolie>' oder 'vorlage:<folienvorlage>'; die Wahl der Unterkategorie legt diese Folien an. 'neu' = im Pool-Manager noch nicht umgesetzt. Die Kategorien selbst stehen im Code (src/lib/bausteinKatalog.js); fehlt dieser Datensatz, gilt die Vorgabe aus dem Code.",
+  "properties": {
+    "kategorie": {
+      "type": "string",
+      "enum": [
+        "einsteigen",
+        "zeigen",
+        "organisieren",
+        "gespraech",
+        "arbeiten",
+        "vorstellen",
+        "live",
+        "spielen",
+        "beenden"
+      ],
+      "description": "Bausteinkategorie"
+    },
+    "schluessel": {
+      "type": "string",
+      "description": "Eindeutig innerhalb der Kategorie, z. B. 'buch'"
+    },
+    "name": {
+      "type": "string",
+      "description": "Anzeigename, z. B. 'Im Buch'"
+    },
+    "passt": {
+      "type": "string",
+      "description": "Wann die Unterkategorie passt"
+    },
+    "braucht": {
+      "type": "string",
+      "description": "Was die Lehrkraft angeben muss; Grundlage der Rueckfragen des Assistenten"
+    },
+    "erzeugt": {
+      "type": "string",
+      "description": "Welche Folien auf Tafel, Schuelergeraet, Lehrergeraet entstehen"
+    },
+    "geraete": {
+      "type": "string",
+      "enum": [
+        "ja",
+        "nein",
+        "optional"
+      ],
+      "default": "nein"
+    },
+    "dauer": {
+      "type": "string",
+      "description": "Typische Dauer als Text, z. B. '10-20 Min.'"
+    },
+    "minuten": {
+      "type": "number",
+      "description": "Startwert fuer die Zeitplanung"
+    },
+    "folien": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Folienrezept: 'ci:<key>' oder 'vorlage:<key>'"
+    },
+    "neu": {
+      "type": "boolean",
+      "default": false,
+      "description": "Noch nicht umgesetzt"
+    },
+    "reihenfolge": {
+      "type": "number",
+      "default": 100
+    },
+    "ist_aktiv": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "kategorie",
+    "schluessel",
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
