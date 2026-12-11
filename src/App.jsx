@@ -37,6 +37,7 @@ const FolienDesigner = lazyWithRetry(() => import('@/pages/FolienDesigner'));
 const Praesentationsmodus = lazyWithRetry(() => import('@/pages/Praesentationsmodus'));
 const PraesentationTafel = lazyWithRetry(() => import('@/pages/PraesentationTafel'));
 const LiveMitmachen = lazyWithRetry(() => import('@/pages/LiveMitmachen'));
+const UebungenBibliothek = lazyWithRetry(() => import('@/pages/UebungenBibliothek'));
 const StundenbauAssistent = lazyWithRetry(() => import('@/pages/StundenbauAssistent'));
 const BasismoduleListe = lazyWithRetry(() => import('@/pages/BasismoduleListe'));
 const StundenPlayerLehrer = lazyWithRetry(() => import('@/pages/StundenPlayerLehrer'));
@@ -183,6 +184,7 @@ const AuthenticatedApp = () => {
           <Route path="/praesentation" element={<ErrorBoundary fallback="Der Präsentationsmodus konnte nicht geladen werden."><Praesentationsmodus /></ErrorBoundary>} />
           <Route path="/praesentation/:id" element={<ErrorBoundary fallback="Die Tafel konnte nicht geladen werden."><PraesentationTafel /></ErrorBoundary>} />
           <Route path="/mitmachen" element={<ErrorBoundary fallback="Mitmachen konnte nicht geladen werden."><LiveMitmachen /></ErrorBoundary>} />
+          <Route path="/uebungen" element={<ErrorBoundary fallback="Die Übungen konnten nicht geladen werden."><UebungenBibliothek /></ErrorBoundary>} />
           <Route path="/basismodule" element={<ErrorBoundary fallback="Basismodule konnte nicht geladen werden."><BasismoduleListe /></ErrorBoundary>} />
           <Route path="/basismodule/:id" element={<ErrorBoundary fallback="Basismodul konnte nicht geladen werden."><BasismodulViewManager /></ErrorBoundary>} />
           <Route path="/docs" element={<ErrorBoundary fallback="Dokumentation konnte nicht geladen werden."><DocsLayout /></ErrorBoundary>}>
