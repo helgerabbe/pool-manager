@@ -4,6 +4,7 @@
 // Nicht verwechseln mit base44/shared/bausteinKatalog.js (Vokabular für den Kursbau).
 import { STANDARD_FOLIEN } from '@/lib/standardFolienBibliothek';
 import { FOLIEN_VORLAGEN } from '@/lib/folienVorlagen';
+import { BEFUELLBARE_STANDARDS } from '@/lib/befuellbareStandardfolien';
 
 /** Die neun Kategorien und die freie Karte, in der Reihenfolge einer Stunde. `wer` steht klein unter dem Namen. */
 export const KATEGORIEN = {
@@ -153,7 +154,9 @@ export function mitKategorie(b, kategorie, uk, folienAnlegen = true) {
   else if (b.art === 'uebung') neu.art = 'inhalt';
   if (!b.titel || b.titel_auto) { neu.titel = kategorie === 'frei' ? '' : uk?.name || KATEGORIEN[kategorie]?.label || ''; neu.titel_auto = true; }
   if (!b.minuten && uk?.minuten) neu.minuten = uk.minuten;
-  const folien = uk && folienAnlegen ? folienAusRezept(uk.folien) : [];
+  // Neue Arbeitsphasen-Folien übernehmen die Minuten der Karte für ihren Timer.
+  const folien = (uk && folienAnlegen ? folienAusRezept(uk.folien) : [])
+    .map((f) => (f.vorlage === 'standard' && BEFUELLBARE_STANDARDS[f.standard]?.includes('minuten') && neu.minuten ? { ...f, minuten: neu.minuten } : f));
   if (folien.length) { neu.folien = [...(b.folien || []), ...folien]; neu.zustand = 'geplant'; }
   return neu;
 }
