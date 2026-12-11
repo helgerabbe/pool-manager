@@ -46,7 +46,7 @@ export default function RundenInhalt({ f, passiv }) {
         <h2 className="line-clamp-1 text-[40px] font-bold leading-tight">{f.titel || 'Runde für Runde'}</h2>
         <div className="flex items-center gap-4">
           <span className="text-[34px] font-bold text-[#3E5C8A]">{fertig ? 'Alle Runden geschafft' : `Runde ${runde} von ${n}`}</span>
-          <div className="flex gap-1.5">{Array.from({ length: n }, (_, i) => <span key={i} className="h-3.5 w-3.5 rounded-full" style={{ background: i < Math.min(runde, n + 1) - (fertig ? 0 : 1) ? '#3E5C8A' : i === runde - 1 ? '#8FB0E0' : '#DCDFE4' }} />)}</div>
+          <div className="flex gap-1.5">{Array.from({ length: n }, (_, i) => <span key={i} className="h-3.5 w-3.5 rounded-full" style={{ background: fertig || i < runde - 1 ? '#3E5C8A' : i === runde - 1 ? '#8FB0E0' : '#DCDFE4' }} />)}</div>
         </div>
         {frage && !fertig && (
           <div className="rounded-xl border-2 px-6 py-4" style={{ background: auf.hg, borderColor: auf.rand, borderLeft: `6px solid ${auf.akzent}`, color: auf.text }}>
