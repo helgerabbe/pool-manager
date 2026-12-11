@@ -87,7 +87,7 @@ export default function ArbeitsAuftrag({ b, uk, stundeKi, onSetze, onKategorie, 
     try {
       const { signed_url } = await createSignedUrl(b.foto_uri, 600);
       const r = await fotoAuswerten(stundeKi, b, signed_url, f?.inhalt || '');
-      let neu = folien.map((x, j) => (j === idx ? { ...x, inhalt: r.aufgabe || x.inhalt, zusatz: r.zusatz || x.zusatz } : x));
+      let neu = folien.map((x, j) => (j === idx ? { ...x, inhalt: r.aufgabe || x.inhalt, zusatz: r.zusatz || x.zusatz, minuten: x.minuten || b.minuten || undefined } : x));
       if (r.loesungen?.length) {
         if (!neu.some((x) => x.rolle === 'loesung')) neu = [...neu, ...folienAusRezept(['vorlage:loesung'])];
         neu = neu.map((x) => (x.rolle === 'loesung' ? { ...x, punkte: r.loesungen, quelle: r.quelle || '' } : x));
