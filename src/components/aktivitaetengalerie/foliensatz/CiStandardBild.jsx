@@ -61,7 +61,7 @@ export default function CiStandardBild({ art, ansicht, folie = {} }) {
   if (art === 'partner_analog') return <PartnerAnalogBild />;
   if (art === 'partner') return ansicht === 'schueler' ? <PartnerSchueler /> : <PartnerLehrer />;
   if (art === 'klassenmodus') return ansicht === 'schueler' ? <p className="text-xs">Kein Gerät · die Klasse löst gemeinsam an der Tafel</p> : (
-    <div className={`flex min-h-24 w-full items-center justify-center rounded-xl border-2 bg-white/70 px-3 py-2 ${aufgabe ? 'border-[#7FA6D6]' : 'border-dashed border-[#7FA6D6]'}`}>
+    <div className={`flex min-h-[6rem] w-full items-center justify-center rounded-xl border-2 bg-white/70 px-3 py-2 ${aufgabe ? 'border-[#7FA6D6]' : 'border-dashed border-[#7FA6D6]'}`}>
       {aufgabe ? <p className={`whitespace-pre-line text-center font-bold text-[#121721] ${skizzenText(aufgabe)}`}>{aufgabe}</p> : <p className="text-sm font-bold text-[#7FA6D6]">Hier liegt die Übung, die wir gemeinsam lösen</p>}
     </div>
   );
