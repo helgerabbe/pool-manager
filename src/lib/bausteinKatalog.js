@@ -5,6 +5,7 @@
 import { STANDARD_FOLIEN } from '@/lib/standardFolienBibliothek';
 import { FOLIEN_VORLAGEN } from '@/lib/folienVorlagen';
 import { BEFUELLBARE_STANDARDS } from '@/lib/befuellbareStandardfolien';
+import { REGIE_START } from '@/lib/regieFolien';
 
 /** Die neun Kategorien und die freie Karte, in der Reihenfolge einer Stunde. `wer` steht klein unter dem Namen. */
 export const KATEGORIEN = {
@@ -29,7 +30,7 @@ const u = (kategorie, schluessel, name, passt, braucht, erzeugt, geraete, dauer,
 /** Vorgabe der Unterkategorien (deckt sich mit dem Konzeptpapier). */
 export const UNTERKATEGORIEN = [
   u('einsteigen', 'ritual', 'Ritual', 'die Klasse ankommen soll; jede Stunde gleich', 'Art des Rituals (Begrüßung, Satz/Zahl/Bild des Tages, Stimmungsbarometer, Kopfrechnen)', 'Tafel: Ritualfolie', 'optional', '3–5 Min.', 4, ['ci:begruessung']),
-  u('einsteigen', 'informieren', 'Informierender Einstieg', 'Thema und Ziel klar sein sollen', 'Thema, Stundenziel; Ablauf kommt aus der Planung', 'Tafel: Thema, Ziel, Ablauf auf einen Blick', 'nein', '2–3 Min.', 3, ['ci:start']),
+  u('einsteigen', 'informieren', 'Informierender Einstieg', 'Thema und Ziel klar sein sollen', 'Thema, Stundenziel; Ablauf kommt aus der Planung', 'Tafel: Thema, Ziel, Ablauf auf einen Blick', 'nein', '2–3 Min.', 3, ['vorlage:ablauf']),
   u('einsteigen', 'anknuepfen', 'Anknüpfen', 'an die letzte Stunde oder die Hausaufgabe angeschlossen wird', 'was letzte Stunde dran war; ggf. Hausaufgabe', 'Tafel: Leitfrage oder Kurzquiz; Lehrkraft: Lösungen', 'optional', '5–10 Min.', 7, ['vorlage:fokus']),
   u('einsteigen', 'neugier', 'Neugier wecken', 'ein neues Thema beginnt', 'Impuls: Bild, Gegenstand, These, Schätzfrage oder Kopfstandfrage', 'Tafel: Impuls, danach Gesprächsfolie mit Mitschrift', 'optional', '5–10 Min.', 7, ['ci:impuls']),
 
@@ -45,10 +46,10 @@ export const UNTERKATEGORIEN = [
   u('organisieren', 'phase', 'Phase ankündigen', 'ein neuer Abschnitt beginnt', 'Titel der Phase', 'Tafel: Übergangsfolie', 'nein', '1 Min.', 1, ['vorlage:uebergang']),
   u('organisieren', 'methode', 'Methode erklären', 'eine Methode neu oder selten ist', 'die Methode (aus dem Katalog)', 'Tafel: Ablaufübersicht mit Runden und Rollen', 'nein', '2–3 Min.', 2, ['vorlage:uebersicht']),
   u('organisieren', 'partner', 'Partner finden', 'zu zweit gearbeitet wird', 'Art (Sitznachbar, Zufall, wer fertig ist)', 'Tafel: Regel; Gerät: Partnername', 'optional', '1–2 Min.', 1, ['vorlage:partnersuche']),
-  u('organisieren', 'gruppen', 'Raum, Gruppen und Rollen', 'Gruppen, Rollen oder eine Aufstellung im Raum gebraucht werden', 'Gruppenzahl, Bildung (Tisch, Zufall, Lehrkraft), Rollen, Aufstellung (Kreis, Ecken, Linie, Podium, Stände)', 'Tafel: Raumskizze mit Gruppen; Gerät: Gruppe und Rolle; Lehrkraft: Gruppenliste', 'optional', '2–3 Min.', 2, [], true),
+  u('organisieren', 'gruppen', 'Raum, Gruppen und Rollen', 'Gruppen, Rollen oder eine Aufstellung im Raum gebraucht werden', 'Gruppenzahl, Bildung (Tisch, Zufall, Lehrkraft), Rollen, Aufstellung (Kreis, Ecken, Linie, Podium, Stände)', 'Tafel: Raumskizze mit Gruppen; Gerät: Gruppe und Rolle; Lehrkraft: Gruppenliste', 'optional', '2–3 Min.', 2, ['vorlage:raum'], true),
   u('organisieren', 'lernort', 'Lernort wählen', 'Schüler den Platz wechseln oder wählen', 'Orte', 'Tafel: Orte; Gerät: Auswahl', 'optional', '1 Min.', 1, ['ci:lernort']),
-  u('organisieren', 'runden', 'Runden und Timer', 'gewechselt oder rotiert wird, oder einfach Zeit läuft', 'Rundenzahl, Zeit pro Runde, wer wohin wechselt', 'Tafel: Runde x von n, Countdown, Wechselsignal; Lehrkraft: Nächste Runde', 'optional', 'nach Runden', 5, [], true),
-  u('organisieren', 'zufall', 'Zufall', 'jemand oder etwas ausgelost wird', 'was gezogen wird (Name, Zettel, Begriff, Würfel)', 'Tafel: Ziehung', 'nein', '1 Min.', 1, [], true),
+  u('organisieren', 'runden', 'Runden und Timer', 'gewechselt oder rotiert wird, oder einfach Zeit läuft', 'Rundenzahl, Zeit pro Runde, wer wohin wechselt', 'Tafel: Runde x von n, Countdown, Wechselsignal; Lehrkraft: Nächste Runde', 'optional', 'nach Runden', 5, ['vorlage:runden'], true),
+  u('organisieren', 'zufall', 'Zufall', 'jemand oder etwas ausgelost wird', 'was gezogen wird (Name, Zettel, Begriff, Würfel)', 'Tafel: Ziehung', 'nein', '1 Min.', 1, ['vorlage:zufall'], true),
 
   u('gespraech', 'unterrichtsgespraech', 'Unterrichtsgespräch', 'eine Frage gemeinsam entwickelt wird', 'Leitfrage, ggf. Impuls', 'Tafel: Leitfrage und Mitschrift; Lehrkraft: Impulse und Erwartungshorizont', 'nein', '5–15 Min.', 10, ['vorlage:sammlung']),
   u('gespraech', 'sammeln', 'Sammeln', 'Ideen oder Vorwissen zusammengetragen werden', 'Frage', 'Tafel: Sammelfläche, Lehrkraft ordnet', 'nein', '5–10 Min.', 7, ['vorlage:sammlung']),
@@ -84,8 +85,8 @@ export const UNTERKATEGORIEN = [
   u('beenden', 'reflexion', 'Reflexion', 'Schüler auf ihr Lernen schauen: Fünf-Finger, Zielscheibe, Two Stars and a Wish', 'Form', 'Tafel: Reflexionsfrage oder Grafik; Gerät: Eingabe auf Wunsch', 'optional', '3–5 Min.', 4, ['ci:reflexion']),
   u('beenden', 'exit', 'Exit-Ticket', 'ein kurzer Lernstand erhoben wird', 'ein bis drei Fragen', 'Gerät: Fragen; Lehrkraft: Auswertung für die nächste Stunde', 'ja', '3–5 Min.', 4, ['ci:reflexion']),
   u('beenden', 'hausaufgabe', 'Hausaufgabe', 'eine Aufgabe für zu Hause gestellt wird', 'Aufgabe (oft Buchseite und Nummern)', 'Tafel: Hausaufgabe; Gerät: Eintrag für zu Hause', 'optional', '1–2 Min.', 2, ['ci:aufgabenerklaerung']),
-  u('beenden', 'ausblick', 'Ausblick', 'die nächste Stunde angekündigt wird', 'Thema der nächsten Stunde', 'Tafel: Ausblicksfolie', 'nein', '1–2 Min.', 2, ['vorlage:fokus']),
-  u('beenden', 'ritual', 'Ritual', 'jede Stunde gleich endet', 'Art des Rituals', 'Tafel: Ritualfolie', 'nein', '1–3 Min.', 2),
+  u('beenden', 'ausblick', 'Ausblick', 'die nächste Stunde angekündigt wird', 'Thema der nächsten Stunde', 'Tafel: Ausblicksfolie', 'nein', '1–2 Min.', 2, ['vorlage:ausblick']),
+  u('beenden', 'ritual', 'Ritual', 'jede Stunde gleich endet', 'Art des Rituals', 'Tafel: Ritualfolie', 'nein', '1–3 Min.', 2, ['vorlage:abschluss']),
 ].map((x, i) => ({ ...x, reihenfolge: (i + 1) * 10, ist_aktiv: true }));
 
 /** Kategorie eines Bausteins: gesetzt, aus dem alten Typ übersetzt oder aus Art und Folien abgeleitet. 'methode' = Teil einer Methode. */
@@ -113,11 +114,16 @@ const VORLAGE_START = {
   uebersicht: { titel: 'So läuft es ab', untertitel: '', phasen: [{ name: 'Schritt 1', sozialform: 'EA', satz: '…' }, { name: 'Schritt 2', sozialform: 'PA', satz: '…' }] },
   partnersuche: { partnersuche: 'nachbar' },
   sammlung: { titel: 'Wir sammeln', frage: 'Leitfrage …' },
+  ...REGIE_START,
 };
 
 // Rezept-Namen, die eine Vorlage mit besonderem Zweck anlegen (2026-12-11): 'vorlage:loesung' = Lösungsfolie.
 const REZEPT_SONDER = {
   loesung: { vorlage: 'sicherung', rolle: 'loesung', titel: 'Lösungen', punkte: ['Lösung zur ersten Aufgabe', 'Lösung zur zweiten Aufgabe'] },
+  // Rahmen der Stunde (Etappe 4): Ausblick und Abschlussritual als Fokusfolien, Aufstellung für Gespräche.
+  ausblick: { vorlage: 'fokus', titel: 'Nächste Stunde', satz: 'Als Nächstes geht es um …' },
+  abschluss: { vorlage: 'fokus', titel: 'Bis zum nächsten Mal!', satz: 'Danke für eure Mitarbeit. Stellt bitte die Stühle hoch.' },
+  aufstellung: { vorlage: 'raum', ...REGIE_START.raum, titel: 'So sitzen wir', aufstellung: 'innenaussen', gruppen: 0 },
 };
 
 const neueFolienId = (k) => `${k}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
