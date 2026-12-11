@@ -16,10 +16,13 @@ export default function useErgebnisMelden(kopf, { onFehler, aktiv = true } = {})
   // Neue Seite oder neuer Schüler: neuer Datensatz.
   React.useEffect(() => { stand.current = null; id.current = null; }, [kopf.uebung_id, kopf.seite_id, kopf.schueler_name]);
 
-  const speichern = (patch) => {
+  // patchOderFn: Objekt oder (alter Stand) => Objekt; läuft der Reihe nach, damit schnelle Nachrichten sich nicht überschreiben.
+  const speichern = (patchOderFn) => {
     if (!aktiv) return;
     kette.current = kette.current.then(async () => {
-      const neu = { ...(stand.current || { aufgaben: [], fertig: false }), ...patch };
+      const alt = stand.current || { aufgaben: [], fertig: false };
+      const patch = typeof patchOderFn === 'function' ? patchOderFn(alt) : patchOderFn;
+      const neu = { ...alt, ...patch };
       stand.current = neu;
       if (!id.current) {
         const r = await base44.entities.UebungErgebnis.create({ ...kopf, ...neu, loeschen_am: loeschDatum(kopf.art || 'uebung') });
@@ -36,9 +39,8 @@ export default function useErgebnisMelden(kopf, { onFehler, aktiv = true } = {})
     if (n.typ === 'fertig') speichern({ fertig: true });
     if (n.typ === 'produkt') speichern({ produkt: n.text });
     if (n.typ === 'ergebnis') {
-      const alt = stand.current?.aufgaben || [];
       const eintrag = { id: n.aufgabe, richtig: n.richtig, versuche: n.versuche, hilfe: n.hilfe };
-      speichern({ aufgaben: [...alt.filter((a) => a.id !== n.aufgabe), eintrag] });
+      speichern((alt) => ({ aufgaben: [...(alt.aufgaben || []).filter((a) => a.id !== n.aufgabe), eintrag] }));
     }
   }, [kopf.uebung_id, kopf.seite_id, kopf.schueler_name, aktiv]);
 }
