@@ -149,5 +149,17 @@ export function mitKategorie(b, kategorie, uk, folienAnlegen = true) {
   return neu;
 }
 
+/**
+ * Standardstunde (2026-12-11, Konzept „Für wen der Assistent plant“): das übliche Gerüst einer Alltagsstunde.
+ * Je Eintrag: Phase, Kategorie, Unterkategorie, Titel, Minuten, Auftrag. Alle Karten starten als „geplant“ ohne Folien.
+ */
+export const STANDARDSTUNDE = [
+  { phase: 'Einstieg', kategorie: 'einsteigen', unterkategorie: 'anknuepfen', titel: 'An die letzte Stunde anknüpfen', minuten: 5, auftrag: 'Hausaufgabe oder letzte Stunde kurz aufgreifen.' },
+  { phase: 'Erarbeitung', kategorie: 'zeigen', unterkategorie: 'foliensatz', titel: 'Neues erklären', minuten: 10, auftrag: 'Die Lehrkraft erklärt das Neue der Stunde.' },
+  { phase: 'Übung', kategorie: 'arbeiten', unterkategorie: 'buch', titel: 'Aufgaben bearbeiten', minuten: 15, auftrag: 'Die Schüler üben das Neue an Aufgaben.' },
+  { phase: 'Sicherung', kategorie: 'gespraech', unterkategorie: 'unterrichtsgespraech', titel: 'Ergebnisse vergleichen', minuten: 10, auftrag: 'Ergebnisse gemeinsam vergleichen und festhalten.' },
+  { phase: 'Abschluss', kategorie: 'beenden', unterkategorie: 'hausaufgabe', titel: 'Hausaufgabe', minuten: 5, auftrag: 'Hausaufgabe stellen.' },
+];
+
 /** Zustand einer Karte: ausdrücklich gesetzt, sonst „fertig“, sobald sie Folien hat. */
 export const zustand = (b) => b.zustand || ((b.folien || []).length ? 'fertig' : 'geplant');
