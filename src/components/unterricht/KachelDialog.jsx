@@ -85,14 +85,14 @@ export default function KachelDialog({ open, onOpenChange, kachel, faecher = [],
             </select>
           </div>
           <div className="space-y-2">
-            <Label>Name der Lerngruppe</Label>
+            <Label>Klasse oder Kurs</Label>
             <Input
-              placeholder="z. B. 9a"
+              placeholder="z. B. 9a oder 9amber"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Mehrere Lerngruppen im selben Fach und Jahrgang sind möglich (z. B. 9a, 9b).
+              Nur die Klasse oder den Kurs eintragen, das Fach steht schon oben. Mehrere Lerngruppen im selben Fach und Jahrgang sind möglich (z. B. 9a, 9b).
             </p>
           </div>
           <LerngruppenProfil profil={profil} setProfil={setProfil} />
