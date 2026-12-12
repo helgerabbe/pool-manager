@@ -68,4 +68,26 @@ async function interceptedFetch(url, options = {}) {
 // Optionaler Interceptor-Hook (nur wenn SDK keinen nativen Support hat)
 // globalThis.fetch = interceptedFetch;  // ← Aktiviere nur bei Bedarf
 
+/**
+ * Anführungszeichen in KI-Antworten (2026-12-12): Bei JSON-Antworten beendete ein schließendes “ (wie in „Hard Land“)
+ * den Text vorzeitig, z. B. „Was ist euch beim Cover von „Hard Land“ statt des ganzen Satzes. Darum bekommt jeder
+ * InvokeLLM-Aufruf mit response_json_schema die Regel, in Texten nur »…« zu verwenden.
+ */
+const ZITAT_REGEL = '\n\nWICHTIG FÜR DIE AUSGABE: Verwende in allen Texten als Anführungszeichen ausschließlich »…« (zum Beispiel »Hard Land«), niemals „…“, “…” oder gerade Anführungszeichen.';
+const mitZitatRegel = (data) => (data && typeof data.prompt === 'string' && data.response_json_schema && !(data instanceof FormData)
+  ? { ...data, prompt: data.prompt + ZITAT_REGEL } : data);
+const integrationenRoh = base44Instance.integrations;
+base44Instance.integrations = new Proxy(integrationenRoh, {
+  get(ziel, paket) {
+    const p = ziel[paket];
+    if (paket !== 'Core' || !p) return p;
+    return new Proxy(p, {
+      get(z, endpunkt) {
+        const f = z[endpunkt];
+        return endpunkt === 'InvokeLLM' && typeof f === 'function' ? (data) => f(mitZitatRegel(data)) : f;
+      },
+    });
+  },
+});
+
 export const base44 = base44Instance;
