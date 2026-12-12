@@ -35,12 +35,12 @@ export default function GriffLeiste({ f, ansicht, griffe, gewaehlt, onWahl, feld
         <div className="space-y-1">
           <Kopf icon={Type}>Texte</Kopf>
           {texte.map((g) => (
-            {rahmen(g.name, <>
+            rahmen(g.name, <>
               <p className="text-xs font-medium">{g.label}</p>
               <Textarea rows={2} value={f[g.name] ?? g.vorgabe ?? ''} placeholder={g.platzhalter} onFocus={() => { onWahl(g.name); merke(); }}
                 onChange={(e) => feldSetzen(g.name, e.target.value, true)} className="text-sm" />
               {zurueck(g.name)}
-            </>)}
+            </>)
           ))}
         </div>
       )}
@@ -48,13 +48,13 @@ export default function GriffLeiste({ f, ansicht, griffe, gewaehlt, onWahl, feld
         <div className="space-y-1">
           <Kopf icon={Bild}>Bild</Kopf>
           {bilder.map((g) => (
-            {rahmen(g.name, <>
+            rahmen(g.name, <>
               <p className="text-xs font-medium">{g.label}</p>
               <Input value={f[g.name] || ''} placeholder="Bildadresse https://…" onFocus={() => merke()} onChange={(e) => feldSetzen(g.name, e.target.value, true)} className="h-8 text-xs" />
               <DateiFeld accept="image/*" label="Bild hochladen" setze={(uri) => feldSetzen(g.name, uri)} />
               {f[g.name] && <button onClick={() => feldSetzen(g.name, null)} className="text-[11px] text-destructive hover:underline">Bild entfernen</button>}
               {zurueck(g.name)}
-            </>)}
+            </>)
           ))}
         </div>
       )}
@@ -62,7 +62,7 @@ export default function GriffLeiste({ f, ansicht, griffe, gewaehlt, onWahl, feld
         <div className="space-y-1">
           <Kopf icon={Lock}>Funktionsfelder</Kopf>
           {funktionen.map((g) => (
-            {rahmen(g.name, <>
+            rahmen(g.name, <>
               <p className="text-xs font-medium">{g.label}</p>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-muted-foreground">Größe</span>
@@ -71,7 +71,7 @@ export default function GriffLeiste({ f, ansicht, griffe, gewaehlt, onWahl, feld
                 <span className="w-9 text-right text-[11px] tabular-nums text-muted-foreground">{Math.round((lage(g.name)?.s || 1) * 100)} %</span>
               </div>
               {zurueck(g.name)}
-            </>)}
+            </>)
           ))}
         </div>
       )}
