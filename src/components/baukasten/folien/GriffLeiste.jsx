@@ -16,10 +16,11 @@ const Kopf = ({ icon: I, children }) => <p className="flex items-center gap-1.5 
 export default function GriffLeiste({ f, ansicht, griffe, gewaehlt, onWahl, feldSetzen, lageSetzen, merke, onKarte }) {
   const lage = (name) => f.lage?.[ansicht]?.[name];
   const zuruecksetzen = (name) => lageSetzen(name, null, true);
-  const Rahmen = ({ name, children }) => (
-    <div onClick={() => onWahl(name)} className={`space-y-1.5 rounded-lg p-2 ${gewaehlt === name ? 'bg-primary/5 ring-2 ring-primary' : ''}`}>{children}</div>
+  // Als Funktionen aufgerufen (nicht als Komponenten), damit Eingabefelder beim Tippen den Fokus behalten.
+  const rahmen = (name, inhalt) => (
+    <div key={name} onClick={() => onWahl(name)} className={`space-y-1.5 rounded-lg p-2 ${gewaehlt === name ? 'bg-primary/5 ring-2 ring-primary' : ''}`}>{inhalt}</div>
   );
-  const Zurueck = ({ name }) => (lage(name) ? <button onClick={() => zuruecksetzen(name)} className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"><RotateCcw className="h-3 w-3" /> Lage zurücksetzen</button> : null);
+  const zurueck = (name) => (lage(name) ? <button onClick={() => zuruecksetzen(name)} className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"><RotateCcw className="h-3 w-3" /> Lage zurücksetzen</button> : null);
   const texte = griffe.filter((g) => g.art === 'text');
   const bilder = griffe.filter((g) => g.art === 'bild');
   const funktionen = griffe.filter((g) => g.art === 'funktion');
@@ -34,12 +35,12 @@ export default function GriffLeiste({ f, ansicht, griffe, gewaehlt, onWahl, feld
         <div className="space-y-1">
           <Kopf icon={Type}>Texte</Kopf>
           {texte.map((g) => (
-            <Rahmen key={g.name} name={g.name}>
+            {rahmen(g.name, <>
               <p className="text-xs font-medium">{g.label}</p>
               <Textarea rows={2} value={f[g.name] ?? g.vorgabe ?? ''} placeholder={g.platzhalter} onFocus={() => { onWahl(g.name); merke(); }}
                 onChange={(e) => feldSetzen(g.name, e.target.value, true)} className="text-sm" />
-              <Zurueck name={g.name} />
-            </Rahmen>
+              {zurueck(g.name)}
+            </>)}
           ))}
         </div>
       )}
@@ -47,13 +48,13 @@ export default function GriffLeiste({ f, ansicht, griffe, gewaehlt, onWahl, feld
         <div className="space-y-1">
           <Kopf icon={Bild}>Bild</Kopf>
           {bilder.map((g) => (
-            <Rahmen key={g.name} name={g.name}>
+            {rahmen(g.name, <>
               <p className="text-xs font-medium">{g.label}</p>
               <Input value={f[g.name] || ''} placeholder="Bildadresse https://…" onFocus={() => merke()} onChange={(e) => feldSetzen(g.name, e.target.value, true)} className="h-8 text-xs" />
               <DateiFeld accept="image/*" label="Bild hochladen" setze={(uri) => feldSetzen(g.name, uri)} />
               {f[g.name] && <button onClick={() => feldSetzen(g.name, null)} className="text-[11px] text-destructive hover:underline">Bild entfernen</button>}
-              <Zurueck name={g.name} />
-            </Rahmen>
+              {zurueck(g.name)}
+            </>)}
           ))}
         </div>
       )}
@@ -61,7 +62,7 @@ export default function GriffLeiste({ f, ansicht, griffe, gewaehlt, onWahl, feld
         <div className="space-y-1">
           <Kopf icon={Lock}>Funktionsfelder</Kopf>
           {funktionen.map((g) => (
-            <Rahmen key={g.name} name={g.name}>
+            {rahmen(g.name, <>
               <p className="text-xs font-medium">{g.label}</p>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-muted-foreground">Größe</span>
@@ -69,8 +70,8 @@ export default function GriffLeiste({ f, ansicht, griffe, gewaehlt, onWahl, feld
                   onValueChange={([v]) => lageSetzen(g.name, { ...lage(g.name), s: v })} className="flex-1" />
                 <span className="w-9 text-right text-[11px] tabular-nums text-muted-foreground">{Math.round((lage(g.name)?.s || 1) * 100)} %</span>
               </div>
-              <Zurueck name={g.name} />
-            </Rahmen>
+              {zurueck(g.name)}
+            </>)}
           ))}
         </div>
       )}
