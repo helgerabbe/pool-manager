@@ -17,7 +17,7 @@ const Profil = ({ titel, profil }) => (
 
 /** Was die App über die Lerngruppe weiß. */
 export default function LerngruppePanel({ einheit, lerngruppe }) {
-  if (!lerngruppe) return <p className="text-sm text-muted-foreground">Die Einheit ist keiner Lerngruppe zugeordnet.</p>;
+  if (!lerngruppe) return <p className="text-sm text-muted-foreground">{einheit?.lerngruppe_id ? 'Die Lerngruppe dieser Einheit gehört einer anderen Lehrkraft und ist für dich nicht sichtbar.' : 'Die Einheit ist keiner Lerngruppe zugeordnet.'}</p>;
   return (
     <div className="space-y-3 text-sm">
       <p><span className="font-semibold">{lerngruppe.name}</span> · {lerngruppe.fach} · Jahrgang {lerngruppe.jahrgangsstufe}{lerngruppe.schuljahr && ` · ${lerngruppe.schuljahr}`}</p>
