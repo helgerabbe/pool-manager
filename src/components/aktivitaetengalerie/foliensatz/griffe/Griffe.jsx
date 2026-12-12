@@ -58,6 +58,9 @@ export function Feld({ f, name, as: Tag = 'p', className = '', style, label, pla
   const wert = f?.[name] ?? vorgabe ?? '';
   const lage = lageVon(f, ansicht, name);
   const aktiv = !!k && k.gewaehlt === name;
+  // Text beim Start des Tippens einfrieren: React zeichnet währenddessen nicht nach (sonst springt der Cursor).
+  const anfang = React.useRef(wert);
+  if (!aktiv) anfang.current = wert;
   React.useEffect(() => { if (!aktiv) gemerkt.current = false; }, [aktiv]);
   useMelden(k, { name, art: 'text', label: label || name, platzhalter, vorgabe });
   if (!k) {
@@ -79,7 +82,7 @@ export function Feld({ f, name, as: Tag = 'p', className = '', style, label, pla
       onPointerDown={(e) => { e.stopPropagation(); if (!aktiv) k.waehle(name); }}
       contentEditable={!render && aktiv} suppressContentEditableWarning onInput={render ? undefined : eingabe}
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') e.currentTarget.blur(); }}>
-      {render ? render(leer ? platzhalter : wert) : wert}
+      {render ? render(leer ? platzhalter : wert) : aktiv ? anfang.current : wert}
       {aktiv && <Ziehgriff onPointerDown={(e) => verschieben(e, ref.current, lage, (l) => k.lageSetzen(name, l), k.merke)} />}
     </Tag>
   );
