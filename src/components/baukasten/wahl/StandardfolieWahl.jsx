@@ -1,5 +1,5 @@
 import React from 'react';
-import { STANDARD_FOLIEN } from '@/lib/standardFolienBibliothek';
+import { WAEHLBARE_FOLIEN, UEBUNGEN_HINWEIS } from '@/lib/standardFolienBibliothek';
 import { EINSATZ, FOLIEN_EINSATZ } from '@/lib/standardFolienEinsatz';
 import FolieAnzeige from '@/components/aktivitaetengalerie/foliensatz/FolieAnzeige';
 
@@ -11,8 +11,8 @@ export const alsFolie = (s) => (s.ci
 
 /** Standardfolien nach Einsatz-Kategorie gruppiert. */
 export default function StandardfolieWahl({ onWahl }) {
-  const gruppen = { favoriten: STANDARD_FOLIEN.filter((s) => FAVORITEN.includes(s.key)) };
-  STANDARD_FOLIEN.forEach((s) => { const k = FOLIEN_EINSATZ[s.key]; (gruppen[k] = gruppen[k] || []).push(s); });
+  const gruppen = { favoriten: WAEHLBARE_FOLIEN.filter((s) => FAVORITEN.includes(s.key)) };
+  WAEHLBARE_FOLIEN.forEach((s) => { const k = FOLIEN_EINSATZ[s.key]; (gruppen[k] = gruppen[k] || []).push(s); });
   return (
     <div className="space-y-6">
       {Object.entries(gruppen).map(([k, liste]) => (
@@ -33,6 +33,7 @@ export default function StandardfolieWahl({ onWahl }) {
           </div>
         </div>
       ))}
+      <p className="rounded-lg border border-dashed border-chart-3/40 bg-chart-3/5 p-3 text-xs text-muted-foreground">{UEBUNGEN_HINWEIS}</p>
     </div>
   );
 }
