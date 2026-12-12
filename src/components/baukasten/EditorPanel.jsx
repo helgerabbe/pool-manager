@@ -8,7 +8,6 @@ import FeinschliffRahmen from '@/components/stundenbau/FeinschliffRahmen';
 import { bausteinTyp, folienName, verbundBereich, istOffen } from '@/lib/stundenbaukasten';
 import useBausteinKatalog from '@/hooks/useBausteinKatalog';
 import { KategorieChip, ZustandChip } from './KategorieWahl';
-import { istFreieFolie } from '@/lib/schnellFolien';
 import FolieHinzuButton from './FolieHinzuButton';
 import FolienTexte from './FolienTexte';
 import ArbeitsAuftrag from './ArbeitsAuftrag';
