@@ -7,6 +7,7 @@ import Kopfleiste from '@/components/layout/Kopfleiste';
 import Schublade from '@/components/baukasten/Schublade';
 import Stundenauswahl from '@/components/baukasten/Stundenauswahl';
 import StundenVorschau from '@/components/baukasten/StundenVorschau';
+import Weiterbearbeiten from '@/components/baukasten/Weiterbearbeiten';
 import { lerngruppeTitel } from '@/hooks/useLerngruppen';
 import { getFachFarbe } from '@/lib/fachFarben';
 import useStundenbaukasten from '@/hooks/useStundenbaukasten';
@@ -199,6 +200,7 @@ export default function StundenbauAssistent() {
         <div className="mx-auto max-w-6xl space-y-5 px-8 py-6">
           {(
             <>
+              {!bausteine.length && <Weiterbearbeiten stunde={stunde} />}
               <AssistentLeiste laedt={laedt} leer={!bausteine.length} geplant={offeneKarten.length} onVorschlag={vorschlag}
                 onStandardstunde={mitStandardstunde} onAllesAusarbeiten={allesAusarbeiten} />
               <VorschlagsBereich vorschlaege={bk.vorschlaege} kopf={kopf} onEntscheiden={entscheiden} onAlle={alle} ersetzen={ersetzen} onErsetzen={setErsetzen} />
