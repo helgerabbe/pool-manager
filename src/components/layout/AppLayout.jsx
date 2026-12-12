@@ -143,7 +143,7 @@ export default function AppLayout() {
             Legt die Seite nichts ab, steht hier der Name des Bereichs bzw. der aktiven Poolzeit-Einheit. */}
         <div className="flex min-h-12 items-center gap-3 px-4 py-1.5 sm:px-6">
           <Navigationsmenue einheit={activeEinheit} />
-          <div id={KOPFLEISTE_ID} className="peer flex min-w-0 flex-1 flex-wrap items-center gap-2 empty:hidden" />
+          <div id={KOPFLEISTE_ID} className="peer flex min-w-0 flex-1 flex-nowrap items-center gap-2 empty:hidden" />
           <div className="hidden min-w-0 flex-1 items-center peer-empty:flex">
             {activeEinheit ? (
               <h1 className="truncate text-lg font-extrabold tracking-tight text-red-800" title={activeEinheit.titel_der_einheit}>{activeEinheit.titel_der_einheit}</h1>
