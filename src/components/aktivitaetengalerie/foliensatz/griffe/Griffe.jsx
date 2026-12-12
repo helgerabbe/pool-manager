@@ -103,7 +103,7 @@ export function Funktionsfeld({ f, name, label, className = '', children }) {
       style={{ ...lageStil(lage), outlineOffset: 6 }}
       onPointerDown={(e) => { k.waehle(name); verschieben(e, ref.current, lage, (l) => k.lageSetzen(name, l), k.merke); }}>
       <div className="pointer-events-none">{children}</div>
-      <span className="pointer-events-none absolute -top-3 left-2 z-20 flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-700 px-1.5 text-[10px] font-medium leading-4 text-white"><Lock className="h-2.5 w-2.5" />{label}</span>
+      <span className="pointer-events-none absolute -top-3 right-2 z-20 flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-700 px-1.5 text-[10px] font-medium leading-4 text-white"><Lock className="h-2.5 w-2.5" />{label}</span>
     </div>
   );
 }
