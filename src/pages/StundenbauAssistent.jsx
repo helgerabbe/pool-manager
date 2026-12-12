@@ -267,7 +267,7 @@ export default function StundenbauAssistent() {
       {offenB && bereich === 'bau' && <div className="absolute inset-0 z-20 bg-black/25 animate-in fade-in duration-200" onClick={karteSchliessen} />}
       {/* Folienfenster: Klick auf eine Folie (Konzept „Folien“); speichert die Folien der Karte als Ganzes. */}
       {grossB && (
-        <Folienfenster key={grossB.id} b={grossB} start={gross.folie || 0} kopf={kopf} onSchliessen={() => setGross(null)}
+        <Folienfenster key={grossB.id} b={grossB} start={gross.folie || 0} kopf={kopf} stundeId={stunde.id} onSchliessen={() => setGross(null)}
           onSpeichern={(folien) => aendern((akt) => ({ bausteine: (akt.bausteine || []).map((x) => (x.id === grossB.id ? { ...x, folien } : x)) }))}
           onKarte={(i) => { setGross(null); karteOeffnen(grossB.id, i); }} />
       )}
