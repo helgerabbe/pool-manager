@@ -24,7 +24,7 @@ export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf })
     <AnsichtKontext.Provider value={ansicht}>
     <VorlageRahmen folie={folie} klein={klein} tablet={ansicht === 'schueler' && folie.vorlage !== 'standard'} kopf={[kopf?.einheit || 'Fach', kopf?.thema || 'Thema der Einheit'].filter(Boolean).join(' · ')}>
       {folie.vorlage === 'standard' && folie.standard === 'partner' && ansicht === 'lehrer'
-        ? <PartnerTafel />
+        ? <PartnerTafel folie={folie} />
         : folie.vorlage === 'standard' && folie.standard === 'ankuendigung'
         // Echte Ankündigung: eigener Text und eigenes Bild, kein Beispiel mehr (Etappe 7).
         ? <VorlagenInhalt f={{ ...ANKUENDIGUNG_BEISPIEL, ...folie, vorlage: 'fokus', titel: folie.titel ?? '', satz: folie.satz ?? folie.text ?? '', bild: folie.bild ?? null }} />
