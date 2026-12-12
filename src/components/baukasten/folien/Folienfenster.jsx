@@ -5,7 +5,7 @@ import FolieAnzeige from '@/components/aktivitaetengalerie/foliensatz/FolieAnzei
 import { folienName } from '@/lib/stundenbaukasten';
 import { leereFolie } from '@/lib/schnellFolien';
 import { FOLIE_B, FOLIE_H } from '@/lib/kiFoliensatz';
-import FolienLeinwand, { useEinpassen } from './FolienLeinwand';
+import FolienLeinwand, { useEinpassen, ElementSchicht } from './FolienLeinwand';
 import Werkzeugleiste, { WERKZEUG } from './Werkzeuge';
 import ElementLeiste from './ElementLeiste';
 import GriffLeiste from './GriffLeiste';
@@ -38,7 +38,8 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
   const f = folien[i];
   const frei = !!f && !f.vorlage;
   const schluessel = ansicht === 'schueler' && !f?.schueler_wie_tafel ? 'schueler' : 'lehrer';
-  const elemente = (f && f[schluessel]) || [];
+  // Freie Folie: Elemente in f.lehrer/f.schueler. Vorlage: freie Ebene darüber in f.ebene[ansicht].
+  const elemente = (f && (frei ? f[schluessel] : f.ebene?.[ansicht])) || [];
   const gewaehltEl = elemente.find((e) => e.id === gewaehlt);
 
   // Rückgängig: vor jeder Änderung (bzw. zu Beginn einer Geste) den Stand merken.
@@ -47,7 +48,11 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
   const vor = () => { const v = zukunft.current.pop(); if (!v) return; verlauf.current.push(stand.current); setFolien(v); setGewaehlt(null); zeichnen(); };
   const aendern = (fn, art) => {
     if (!art) merke(); else if (art !== 'mess') setGeaendert(true);
-    setFolien((l) => l.map((x, j) => (j === i ? { ...x, [schluessel]: fn(x[schluessel] || []) } : x)));
+    setFolien((l) => l.map((x, j) => {
+      if (j !== i) return x;
+      if (!x.vorlage) return { ...x, [schluessel]: fn(x[schluessel] || []) };
+      return { ...x, ebene: { ...(x.ebene || {}), [ansicht]: fn(x.ebene?.[ansicht] || []) } };
+    }));
   };
   const folieSetzen = (patch) => { merke(); setFolien((l) => l.map((x, j) => (j === i ? { ...x, ...patch } : x))); };
   const setzeEl = (patch) => aendern((l) => l.map((x) => (x.id === gewaehlt ? { ...x, ...patch } : x)));
@@ -71,11 +76,20 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
     setGriffe((l) => (l.some((x) => x.name === g.name) ? l : [...l, g]));
     return () => setGriffe((l) => l.filter((x) => x.name !== g.name));
   }, []);
-  const griffKontext = { gewaehlt: griffWahl, waehle: setGriffWahl, feldSetzen, lageSetzen, merke, melde };
+  // Griff und freies Element schließen sich aus: wer das eine wählt, hebt das andere auf.
+  const griffWaehlen = (name) => { setGriffWahl(name); setGewaehlt(null); setBearbeite(null); };
+  const elementWaehlen = (id) => { setGewaehlt(id); if (id) setGriffWahl(null); };
+  const griffKontext = {
+    gewaehlt: griffWahl, waehle: griffWaehlen, feldSetzen, lageSetzen, merke, melde,
+    schicht: (faktor) => (
+      <ElementSchicht elemente={elemente} faktor={faktor} gewaehlt={gewaehlt} setGewaehlt={elementWaehlen} bearbeite={bearbeite} setBearbeite={setBearbeite} aendern={aendern} merke={merke} />
+    ),
+  };
 
   const hinzu = (k, x, y) => {
     const w = WERKZEUG[k];
-    if (!w || !frei) return;
+    if (!w || !f) return;
+    setGriffWahl(null);
     const el = { ...w.neu(), id: neueId() };
     el.x = Math.round(Math.max(0, Math.min((x ?? FOLIE_B / 2) - el.b / 2, FOLIE_B - el.b)));
     el.y = Math.round(Math.max(0, Math.min((y ?? FOLIE_H / 2) - el.h / 2, FOLIE_H - el.h)));
@@ -150,23 +164,23 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
 
         {/* Arbeitsbereich */}
         <div className="flex min-h-0 flex-1">
-          {frei && <Werkzeugleiste onNeu={(k) => hinzu(k)} />}
+          <Werkzeugleiste onNeu={(k) => hinzu(k)} />
           <div className="relative min-h-0 min-w-0 flex-1 bg-muted/40 p-5">
             {frei ? (
               <FolienLeinwand elemente={elemente} folientyp={f.folientyp} gewaehlt={gewaehlt} setGewaehlt={setGewaehlt} bearbeite={bearbeite} setBearbeite={setBearbeite}
                 aendern={aendern} merke={merke} onAblegen={hinzu} />
             ) : (
               <GriffKontext.Provider value={griffKontext}>
-                <div className="h-full w-full" onPointerDown={() => setGriffWahl(null)}><Vorlage f={f} ansicht={ansicht} kopf={kopf} /></div>
+                <div className="h-full w-full" onPointerDown={() => { setGriffWahl(null); setGewaehlt(null); setBearbeite(null); }}><Vorlage f={f} ansicht={ansicht} kopf={kopf} /></div>
               </GriffKontext.Provider>
             )}
             {i > 0 && <button onClick={() => blaettern(i - 1)} title="Vorige Folie" className="absolute left-1 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-1.5 shadow hover:bg-background"><ChevronLeft className="h-5 w-5" /></button>}
             {i < folien.length - 1 && <button onClick={() => blaettern(i + 1)} title="Nächste Folie" className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-1.5 shadow hover:bg-background"><ChevronRight className="h-5 w-5" /></button>}
           </div>
-          {frei && gewaehltEl && (
+          {gewaehltEl && (
             <ElementLeiste el={gewaehltEl} setze={setzeEl} onDuplizieren={duplizieren} onVorn={() => ebene(true)} onHinten={() => ebene(false)} onLoeschen={loeschen} />
           )}
-          {!frei && (
+          {!frei && !gewaehltEl && (
             <GriffLeiste f={f} ansicht={ansicht} griffe={griffe} gewaehlt={griffWahl} onWahl={setGriffWahl} feldSetzen={feldSetzen} lageSetzen={lageSetzen} merke={merke}
               onKarte={() => { if (geaendert) onSpeichern(folien); onKarte?.(i); }} />
           )}
