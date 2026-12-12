@@ -215,7 +215,8 @@ export default function StundenbauAssistent() {
       const fundament = { ...bk.fundament, thema: v.thema || bk.fundament?.thema || '', ziel: v.ziel || bk.fundament?.ziel || '' };
       await aendern({ fundament });
       if (v.titel && (!stunde.arbeitstitel || stunde.arbeitstitel === NEUE_STUNDE)) stundeSetzen({ arbeitstitel: v.titel });
-      await sagen([{ role: 'assistant', content: `${v.verstanden || 'Ich baue dir jetzt eine einfache Stunde.'} Das dauert etwa eine Minute.` }]);
+      // Hat der Assistent schon gesagt, wie er es verstanden hat (Situation aus freiem Text erkannt), nur noch die Dauer.
+      await sagen([{ role: 'assistant', content: schonGemerkt ? 'Das dauert etwa eine Minute.' : `${v.verstanden || 'Ich baue dir jetzt eine einfache Stunde.'} Das dauert etwa eine Minute.` }]);
       const kontext = { ...bk, fundament };
       const karten = await vorschlagen(stunde, kontext, text, katalog, { bau: situationVon('schnell').bau, ganz: true, lage });
       if (!karten.length) throw new Error('leer');
