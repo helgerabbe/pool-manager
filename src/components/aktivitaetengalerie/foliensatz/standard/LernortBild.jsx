@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { Feld, Funktionsfeld } from '../griffe/Griffe';
+import { useKanal, neuesteJe } from '../live/Kanal';
 const zeilen = (l) => (l || []).map((x) => String(x).trim()).filter(Boolean);
 
 const ORTE = ['Klassenraum', 'Gruppenraum', 'Flur vorne', 'Flur hinten', 'Mensa', 'Kabine', 'Hof', 'Sonstiges'];
@@ -14,7 +15,11 @@ export default function LernortBild({ ansicht, folie }) {
 }
 
 function EchterLernort({ ansicht, f }) {
+  const kanal = useKanal();
   const [ort, setOrt] = useState('');
+  const melden = (o) => { setOrt(o); kanal?.senden('ort', { ort: o }); };
+  const je = neuesteJe(kanal?.meldungen, 'ort');
+  const wer = (o) => Object.entries(je).filter(([, d]) => d.ort === o).map(([n]) => n);
   const orte = zeilen(f.orte).length ? zeilen(f.orte) : ORTE;
   return (
     <div className="w-full space-y-1.5 text-center text-[10px]">
@@ -24,11 +29,11 @@ function EchterLernort({ ansicht, f }) {
         <Funktionsfeld f={f} name="auswahl" label={ansicht === 'schueler' ? 'Ortswahl' : 'Übersicht (live)'}>
           {ansicht === 'schueler' ? (
             <div className="grid grid-cols-4 gap-1">
-              {orte.map((o) => <button key={o} onClick={() => setOrt(o)} className={`rounded-lg border px-1 py-1 ${ort === o ? 'border-[#3E5C8A] bg-[#E3EEF9]' : 'bg-white'}`}>{o}</button>)}
+              {orte.map((o) => <button key={o} onClick={() => melden(o)} className={`rounded-lg border px-1 py-1 ${ort === o ? 'border-[#3E5C8A] bg-[#E3EEF9]' : 'bg-white'}`}>{o}</button>)}
             </div>
           ) : (
             <div className="grid grid-cols-4 gap-1 text-left">
-              {orte.map((o) => <div key={o} className="rounded-lg border bg-white p-1"><b className="flex items-center gap-0.5"><MapPin className="h-3 w-3" />{o}</b><span className="text-[#9AA3B2]">noch niemand</span></div>)}
+              {orte.map((o) => <div key={o} className="rounded-lg border bg-white p-1"><b className="flex items-center gap-0.5"><MapPin className="h-3 w-3" />{o}</b>{wer(o).length ? <span>{wer(o).join(', ')}</span> : <span className="text-[#9AA3B2]">noch niemand</span>}</div>)}
             </div>
           )}
         </Funktionsfeld>

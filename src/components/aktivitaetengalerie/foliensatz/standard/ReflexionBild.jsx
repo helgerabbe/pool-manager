@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CI_ERGEBNIS } from '@/lib/folienCI';
 import { Feld, Funktionsfeld } from '../griffe/Griffe';
+import { useKanal, neuesteJe } from '../live/Kanal';
 const zeilen = (l) => (l || []).map((x) => String(x).trim()).filter(Boolean);
 
 const AUSSAGEN = ['Ich habe das Thema verstanden', 'Ich habe alles geschafft', 'Ich habe mich wohlgefühlt', 'Das Thema war schwierig', 'Wir sollten das vertiefen'];
@@ -16,7 +17,10 @@ export default function ReflexionBild({ ansicht, folie }) {
 }
 
 function EchteReflexion({ ansicht, f }) {
+  const kanal = useKanal();
   const [antw, setAntw] = useState({});
+  const antworten = (a, w) => { const neu = { ...antw, [a]: w }; setAntw(neu); kanal?.senden('reflexion', neu); };
+  const je = Object.values(neuesteJe(kanal?.meldungen, 'reflexion'));
   const liste = zeilen(f.punkte).length ? zeilen(f.punkte) : AUSSAGEN;
   return (
     <div className="w-full text-[9px]">
@@ -26,12 +30,15 @@ function EchteReflexion({ ansicht, f }) {
           {liste.map((a) => (ansicht === 'schueler' ? (
             <div key={a} className="mb-0.5 flex items-center gap-1">
               <span className="flex-1">{a}</span>
-              {WAHL.map((w) => <button key={w} onClick={() => setAntw({ ...antw, [a]: w })} className={`rounded border px-1 ${antw[a] === w ? 'border-[#3E5C8A] bg-[#E3EEF9]' : 'bg-white'}`}>{w}</button>)}
+              {WAHL.map((w) => <button key={w} onClick={() => antworten(a, w)} className={`rounded border px-1 ${antw[a] === w ? 'border-[#3E5C8A] bg-[#E3EEF9]' : 'bg-white'}`}>{w}</button>)}
             </div>
           ) : (
             <div key={a} className="mb-0.5 flex items-center gap-1">
               <span className="w-28 truncate">{a}</span>
-              <div className="h-2 flex-1 rounded bg-[#EEF0F3]" />
+              {/* Anonyme Balken: Anteil stimmt / teils / stimmt nicht über alle, die geantwortet haben. */}
+              <div className="flex h-2 flex-1 overflow-hidden rounded bg-[#EEF0F3]">
+                {(() => { const n = je.filter((x) => x[a]).length; return n ? WAHL.map((w, j) => <div key={w} className="transition-all" style={{ width: `${(je.filter((x) => x[a] === w).length / n) * 100}%`, background: CI_ERGEBNIS.reihe[j] }} />) : null; })()}
+              </div>
             </div>
           )))}
           {ansicht !== 'schueler' && <p className="mt-1 text-[#6A7181]">Die Balken füllen sich während der Stunde.</p>}
