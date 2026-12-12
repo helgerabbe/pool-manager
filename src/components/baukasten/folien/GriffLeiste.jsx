@@ -37,8 +37,14 @@ export default function GriffLeiste({ f, ansicht, griffe, gewaehlt, onWahl, feld
           {texte.map((g) => (
             rahmen(g.name, <>
               <p className="text-xs font-medium">{g.label}</p>
-              <Textarea rows={2} value={f[g.name] ?? g.vorgabe ?? ''} placeholder={g.platzhalter} onFocus={() => { onWahl(g.name); merke(); }}
-                onChange={(e) => feldSetzen(g.name, e.target.value, true)} className="text-sm" />
+              {g.liste ? (
+                <Textarea rows={4} value={(f[g.name] ?? g.vorgabe ?? []).join('\n')} placeholder={g.platzhalter || 'Eine Zeile pro Eintrag'} onFocus={() => { onWahl(g.name); merke(); }}
+                  onChange={(e) => feldSetzen(g.name, e.target.value.split('\n'), true)} className="text-sm" />
+              ) : (
+                <Textarea rows={2} value={f[g.name] ?? g.vorgabe ?? ''} placeholder={g.platzhalter} onFocus={() => { onWahl(g.name); merke(); }}
+                  onChange={(e) => feldSetzen(g.name, e.target.value, true)} className="text-sm" />
+              )}
+              {g.liste && <p className="text-[11px] text-muted-foreground">Eine Zeile pro Eintrag.</p>}
               {zurueck(g.name)}
             </>)
           ))}

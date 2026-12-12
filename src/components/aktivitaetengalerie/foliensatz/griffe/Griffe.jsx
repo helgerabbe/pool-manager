@@ -49,25 +49,26 @@ const Ziehgriff = ({ onPointerDown }) => (
 /**
  * Ein Text der Vorlage. render = eigene Darstellung (z. B. automatisch eingepasster Text); dann wird nicht auf der
  * Folie getippt, sondern in der Liste rechts. vorgabe = Text, solange die Folie noch keinen eigenen hat.
+ * liste = der Wert ist eine Liste von Zeilen (z. B. Aussagen, Orte); bearbeitet zeilenweise rechts, render nötig.
  */
-export function Feld({ f, name, as: Tag = 'p', className = '', style, label, platzhalter = '', vorgabe, render }) {
+export function Feld({ f, name, as: Tag = 'p', className = '', style, label, platzhalter = '', vorgabe, render, liste }) {
   const k = React.useContext(GriffKontext);
   const ansicht = React.useContext(AnsichtKontext);
   const ref = React.useRef(null);
   const gemerkt = React.useRef(false);
-  const wert = f?.[name] ?? vorgabe ?? '';
+  const wert = f?.[name] ?? vorgabe ?? (liste ? [] : '');
   const lage = lageVon(f, ansicht, name);
   const aktiv = !!k && k.gewaehlt === name;
   // Text beim Start des Tippens einfrieren: React zeichnet währenddessen nicht nach (sonst springt der Cursor).
   const anfang = React.useRef(wert);
   if (!aktiv) anfang.current = wert;
   React.useEffect(() => { if (!aktiv) gemerkt.current = false; }, [aktiv]);
-  useMelden(k, { name, art: 'text', label: label || name, platzhalter, vorgabe });
+  useMelden(k, { name, art: 'text', label: label || name, platzhalter, vorgabe, liste: !!liste });
   if (!k) {
     if (render) return lage ? <div style={lageStil(lage)}>{render(wert)}</div> : render(wert);
     return <Tag className={className} style={lage ? { ...style, ...lageStil(lage) } : style}>{wert}</Tag>;
   }
-  const leer = !String(wert).trim();
+  const leer = liste ? !wert.length : !String(wert).trim();
   // Jede Eingabe sofort übernehmen (ein Rückgängig-Schritt je Bearbeitung). Während des Tippens bleibt das Element
   // stehen; danach wird es neu aufgebaut (key), damit es genau den gespeicherten Text zeigt.
   const eingabe = (e) => {
@@ -82,7 +83,7 @@ export function Feld({ f, name, as: Tag = 'p', className = '', style, label, pla
       onPointerDown={(e) => { e.stopPropagation(); if (!aktiv) k.waehle(name); }}
       contentEditable={!render && aktiv} suppressContentEditableWarning onInput={render ? undefined : eingabe}
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') e.currentTarget.blur(); }}>
-      {render ? render(leer ? platzhalter : wert) : aktiv ? anfang.current : wert}
+      {render ? render(liste || !leer ? wert : platzhalter) : aktiv ? anfang.current : wert}
       {aktiv && <Ziehgriff onPointerDown={(e) => verschieben(e, ref.current, lage, (l) => k.lageSetzen(name, l), k.merke)} />}
     </Tag>
   );
