@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Feld, Funktionsfeld } from '../griffe/Griffe';
 
 const STUFEN = ['Zustimmung', 'Eher Zustimmung', 'Unentschieden', 'Eher Ablehnung', 'Ablehnung'];
 const VORHER = [10, 25, 20, 30, 15];
@@ -6,7 +7,38 @@ const JETZT = [15, 35, 10, 25, 15];
 const THESE = 'Wer nicht perfekt Hochdeutsch spricht, hat keine Chance auf Erfolg.';
 
 /** Standardfolie Positionierung / Stimmungsbild, mit Variante Vorher-Nachher. */
-export default function PositionierungBild({ ansicht }) {
+// folie = echte Folie (Etappe 7): eigene These als Griff, Verteilung leer bis zur Stunde.
+export default function PositionierungBild({ ansicht, folie }) {
+  if (folie) return <EchtePositionierung ansicht={ansicht} f={folie} />;
+  return <BeispielPositionierung ansicht={ansicht} />;
+}
+
+function EchtePositionierung({ ansicht, f }) {
+  const [wahl, setWahl] = useState(null);
+  return (
+    <div className="w-full text-[9px]">
+      <Feld f={f} name="frage" vorgabe={f.inhalt || f.titel || ''} label="These" platzhalter="These, zu der sich alle positionieren" className="mb-1 text-center text-[11px] font-semibold" />
+      <Funktionsfeld f={f} name="skala" label={ansicht === 'schueler' ? 'Skala' : 'Verteilung (live)'}>
+        {ansicht === 'schueler' ? (
+          <div className="flex gap-1">
+            {STUFEN.map((s, i) => <button key={s} onClick={() => setWahl(i)} className={`flex-1 rounded-lg border-2 px-1 py-2 font-semibold ${wahl === i ? 'border-[#3E5C8A] bg-[#E3EEF9]' : 'bg-white'}`}>{s}</button>)}
+          </div>
+        ) : (
+          <div className="flex h-20 items-end gap-2">
+            {STUFEN.map((s) => (
+              <div key={s} className="flex flex-1 flex-col items-center">
+                <div className="flex h-14 w-full items-end justify-center"><div className="h-[3%] w-3 rounded-t bg-[#C9D6EA]" /></div>
+                <span className="text-center leading-tight">{s}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Funktionsfeld>
+    </div>
+  );
+}
+
+function BeispielPositionierung({ ansicht }) {
   const [variante, setVariante] = useState('erst');
   const [wahl, setWahl] = useState(null);
   const vergleich = variante === 'vergleich';

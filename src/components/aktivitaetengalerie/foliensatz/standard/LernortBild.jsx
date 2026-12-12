@@ -1,11 +1,43 @@
 import React, { useState } from 'react';
 import { MapPin } from 'lucide-react';
+import { Feld, Funktionsfeld } from '../griffe/Griffe';
+const zeilen = (l) => (l || []).map((x) => String(x).trim()).filter(Boolean);
 
 const ORTE = ['Klassenraum', 'Gruppenraum', 'Flur vorne', 'Flur hinten', 'Mensa', 'Kabine', 'Hof', 'Sonstiges'];
 const BELEGUNG = { Gruppenraum: ['Gruppe A', 'Gruppe C'], Mensa: ['Partner 3', 'Partner 7'], 'Flur hinten': ['Lena'] };
 
 /** Standardfolie „Lernort frei wählen“: Schüler gibt Ort an, Lehrkraft sieht die Übersicht. */
-export default function LernortBild({ ansicht }) {
+// folie = echte Folie (Etappe 7): eigener Satz und eigene Orte als Griffe, Übersicht leer bis zur Stunde.
+export default function LernortBild({ ansicht, folie }) {
+  if (folie) return <EchterLernort ansicht={ansicht} f={folie} />;
+  return <BeispielLernort ansicht={ansicht} />;
+}
+
+function EchterLernort({ ansicht, f }) {
+  const [ort, setOrt] = useState('');
+  const orte = zeilen(f.orte).length ? zeilen(f.orte) : ORTE;
+  return (
+    <div className="w-full space-y-1.5 text-center text-[10px]">
+      <MapPin className="mx-auto h-5 w-5 text-[#4A4170]" />
+      <Feld f={f} name="satz" vorgabe="Du darfst dir einen Lernort suchen. Wo arbeitest du?" label="Satz" className="font-semibold" />
+      <Feld f={f} name="orte" as="div" liste vorgabe={ORTE} label="Orte (einer je Zeile)" render={() => (
+        <Funktionsfeld f={f} name="auswahl" label={ansicht === 'schueler' ? 'Ortswahl' : 'Übersicht (live)'}>
+          {ansicht === 'schueler' ? (
+            <div className="grid grid-cols-4 gap-1">
+              {orte.map((o) => <button key={o} onClick={() => setOrt(o)} className={`rounded-lg border px-1 py-1 ${ort === o ? 'border-[#3E5C8A] bg-[#E3EEF9]' : 'bg-white'}`}>{o}</button>)}
+            </div>
+          ) : (
+            <div className="grid grid-cols-4 gap-1 text-left">
+              {orte.map((o) => <div key={o} className="rounded-lg border bg-white p-1"><b className="flex items-center gap-0.5"><MapPin className="h-3 w-3" />{o}</b><span className="text-[#9AA3B2]">noch niemand</span></div>)}
+            </div>
+          )}
+        </Funktionsfeld>
+      )} />
+    </div>
+  );
+}
+
+function BeispielLernort({ ansicht }) {
   const [ort, setOrt] = useState('');
   const [frei, setFrei] = useState(true);
   if (ansicht === 'schueler') return (
