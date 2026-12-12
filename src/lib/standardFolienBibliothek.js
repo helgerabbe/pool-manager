@@ -30,6 +30,13 @@ const CI_FOLIEN = Object.entries(CI_STANDARDFOLIEN).sort(([a], [b]) => rang(a) -
 
 export const STANDARD_FOLIEN = [...CI_FOLIEN, ...VORLAGEN_FOLIEN];
 
+// Etappe 7 (2026-12-12): Übungsformate mit festem Demo-Inhalt werden nicht mehr als Standardfolie angeboten.
+// Lückentext, Zuordnen, Multiple Choice usw. entstehen als echte Übung in der Übungswerkstatt.
+// Vorhandene Folien dieser Art werden weiter angezeigt (STANDARD_FOLIEN bleibt für das Nachschlagen vollständig).
+export const AUSGEMUSTERT = ['lueckentext'];
+export const WAEHLBARE_FOLIEN = STANDARD_FOLIEN.filter((s) => !AUSGEMUSTERT.includes(s.key));
+export const UEBUNGEN_HINWEIS = 'Lückentext, Zuordnen, Multiple Choice, Reihenfolge, Richtig/Falsch und Bildbeschriftung sind keine Standardfolien: Sie entstehen als echte Übung in der Übungswerkstatt, im Arbeitsauftrag einer Karte.';
+
 const liste = (a = []) => a.join('; ');
-export const standardFolienText = () => STANDARD_FOLIEN.map((s) =>
+export const standardFolienText = () => WAEHLBARE_FOLIEN.map((s) =>
   `- ${s.key} (${s.name}): ${s.ci ? `vorlage "standard", standard "${s.key}"` : `vorlage "${s.folie.vorlage}"`}, Einsatz: ${EINSATZ[FOLIEN_EINSATZ[s.key]].name}\n  Gestaltung: ${liste(s.gestaltung)}\n  Inhalt: ${liste(s.inhalt)}\n  Titel im Stil von: ${(s.titel || []).map((x) => `„${x}“`).join(', ')}\n  Muss geklärt werden (in "entscheidungen" übernehmen): ${liste(s.klaeren)}`).join('\n');
