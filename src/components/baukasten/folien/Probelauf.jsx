@@ -11,7 +11,7 @@ import { useEinpassen } from './FolienLeinwand';
 
 const SCHUELER = ['Schüler 1', 'Schüler 2', 'Schüler 3'];
 // Standardfolien, auf denen Schüler etwas tun, das an der Tafel ankommt.
-const MIT_ROLLE = ['kartenabfrage', 'abstimmung', 'positionierung', 'reflexion', 'lernort', 'sammlung', 'begruessung'];
+const MIT_ROLLE = ['kartenabfrage', 'abstimmung', 'positionierung', 'reflexion', 'lernort', 'sammlung', 'begruessung', 'partner'];
 
 /** Lohnt der Probelauf? Folien mit Funktionen für Schüler oder eine Karte mit Übung. */
 export const kannAusprobieren = (f, b) => !!b?.uebung_id || (f?.vorlage === 'standard' && MIT_ROLLE.includes(f.standard));
