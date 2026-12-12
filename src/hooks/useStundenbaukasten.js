@@ -38,5 +38,11 @@ export default function useStundenbaukasten(id) {
     await base44.entities.Unterrichtsstunde.update(id, { stundenbau: neu });
   }, [id]);
 
-  return { stunde, bk: stunde?.stundenbau, einheitTitel, aendern };
+  // Felder der Stunde selbst (z. B. arbeitstitel, wenn der Assistent die Stunde benennt).
+  const stundeSetzen = React.useCallback(async (felder) => {
+    setStunde((s) => ({ ...s, ...felder }));
+    await base44.entities.Unterrichtsstunde.update(id, felder);
+  }, [id]);
+
+  return { stunde, bk: stunde?.stundenbau, einheitTitel, aendern, stundeSetzen };
 }
