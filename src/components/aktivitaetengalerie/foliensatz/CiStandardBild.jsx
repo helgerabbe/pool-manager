@@ -38,7 +38,9 @@ const geraetText = (t) => (t ? <p className="max-w-md whitespace-pre-line text-x
 
 /** Skizze einer Standardfolie, je Ansicht (schueler | lehrer). folie: befindet sich die Standardfolie in einem
  *  Foliensatz, trägt sie evtl. eigene Inhalte (inhalt, sozialform, minuten; siehe befuellbareStandardfolien.js). */
-export default function CiStandardBild({ art, ansicht, folie = {} }) {
+export default function CiStandardBild({ art, ansicht, folie = {}, kopf }) {
+  // echt = eine Folie aus einer Stunde (nicht die Beispielansicht der Galerie): zeigt ihren Inhalt, mit Griffen.
+  const echt = !!folie.standard ? folie : null;
   const aufgabe = (folie.inhalt || '').trim();
   if (art === 'ankuendigung') return <AnkuendigungBild />;
   if (art === 'positionierung') return <PositionierungBild ansicht={ansicht} />;
@@ -48,12 +50,12 @@ export default function CiStandardBild({ art, ansicht, folie = {} }) {
   if (art === 'sammlung_procontra') return <ProContraBild ansicht={ansicht} />;
   if (art === 'einschub') return <EinschubBild ansicht={ansicht} />;
   if (art === 'irritieren') return <IrritierenBild ansicht={ansicht} />;
-  if (art === 'impuls') return <div className="relative aspect-video w-full [container-type:inline-size]"><ImpulsSetzenTafel /></div>;
-  if (art === 'begruessung') return <BegruessungBild ansicht={ansicht} />;
+  if (art === 'impuls') return <div className="relative aspect-video w-full [container-type:inline-size]"><ImpulsSetzenTafel folie={echt} /></div>;
+  if (art === 'begruessung') return <BegruessungBild ansicht={ansicht} folie={echt} fach={kopf?.einheit} />;
   if (art === 'start') return <StartBild ansicht={ansicht} />;
   if (art === 'reflexion') return <ReflexionBild ansicht={ansicht} />;
   if (art === 'lernort') return <LernortBild ansicht={ansicht} />;
-  if (art === 'aufgabenerklaerung') return <AufgabenerklaerungBild ansicht={ansicht} aufgabe={aufgabe} />;
+  if (art === 'aufgabenerklaerung') return <AufgabenerklaerungBild ansicht={ansicht} aufgabe={aufgabe} f={echt} />;
   if (art === 'zuhoeren') return <ZuhoerenBild ansicht={ansicht} />;
   if (art === 'partner_analog') return <PartnerAnalogBild />;
   if (art === 'partner') return ansicht === 'schueler' ? <PartnerSchueler /> : <PartnerLehrer />;
@@ -68,9 +70,9 @@ export default function CiStandardBild({ art, ansicht, folie = {} }) {
   if (art === 'richtig_falsch') return <TafelVorschau scroll><KlassenRichtigFalschTafel /></TafelVorschau>;
   if (art === 'reihenfolge') return <TafelVorschau><KlassenReihenfolgeTafel /></TafelVorschau>;
   if (art === 'zuordnen') return <TafelVorschau><KlassenZuordnenTafel /></TafelVorschau>;
-  if (art === 'arbeitsphase_analog') return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Kein Gerät · die Aufgabe steht an der Tafel</p>{geraetText(aufgabe)}</div> : <TafelVorschau><AnalogArbeitsTafel aufgabe={aufgabe} sozialform={folie.sozialform} minuten={folie.minuten} zusatz={folie.zusatz} nachbar={!!folie.nachbar} /></TafelVorschau>;
+  if (art === 'arbeitsphase_analog') return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Kein Gerät · die Aufgabe steht an der Tafel</p>{geraetText(aufgabe)}</div> : <TafelVorschau><AnalogArbeitsTafel f={echt} aufgabe={aufgabe} sozialform={folie.sozialform} minuten={folie.minuten} zusatz={folie.zusatz} nachbar={!!folie.nachbar} /></TafelVorschau>;
   const minuten = Number(folie.minuten) || null;
-  if (art === 'einzelphase') return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Aufgabe auf dem Gerät · oben rechts <User className="inline h-3 w-3" /> {timer}</p>{geraetText(aufgabe)}</div> : <TafelVorschau><ArbeitsphaseTafel sozialform="EA" aufgabe={aufgabe} minuten={minuten} zusatz={folie.zusatz} /></TafelVorschau>;
-  if (art === 'partnerphase') return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Aufgabe auf dem Gerät · oben rechts <Users className="inline h-3 w-3" />7 {timer}</p>{geraetText(aufgabe)}</div> : <TafelVorschau><ArbeitsphaseTafel sozialform="PA" aufgabe={aufgabe} minuten={minuten} zusatz={folie.zusatz} /></TafelVorschau>;
-  return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Aufgabe auf dem Gerät · oben rechts <Network className="inline h-3 w-3" />B {timer}</p>{geraetText(aufgabe)}</div> : <TafelVorschau><ArbeitsphaseTafel sozialform="GA" aufgabe={aufgabe} minuten={minuten} zusatz={folie.zusatz} /></TafelVorschau>;
+  if (art === 'einzelphase') return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Aufgabe auf dem Gerät · oben rechts <User className="inline h-3 w-3" /> {timer}</p>{geraetText(aufgabe)}</div> : <TafelVorschau><ArbeitsphaseTafel f={echt} sozialform="EA" aufgabe={aufgabe} minuten={minuten} zusatz={folie.zusatz} /></TafelVorschau>;
+  if (art === 'partnerphase') return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Aufgabe auf dem Gerät · oben rechts <Users className="inline h-3 w-3" />7 {timer}</p>{geraetText(aufgabe)}</div> : <TafelVorschau><ArbeitsphaseTafel f={echt} sozialform="PA" aufgabe={aufgabe} minuten={minuten} zusatz={folie.zusatz} /></TafelVorschau>;
+  return ansicht === 'schueler' ? <div className="space-y-1 text-center"><p className="text-xs">Aufgabe auf dem Gerät · oben rechts <Network className="inline h-3 w-3" />B {timer}</p>{geraetText(aufgabe)}</div> : <TafelVorschau><ArbeitsphaseTafel f={echt} sozialform="GA" aufgabe={aufgabe} minuten={minuten} zusatz={folie.zusatz} /></TafelVorschau>;
 }

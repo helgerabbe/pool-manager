@@ -12,6 +12,7 @@ import HilfeWarteschlange from './HilfeWarteschlange';
 import Stimmungsbarometer from './Stimmungsbarometer';
 import TafelTimer from './TafelTimer';
 import TafelFortschritt from './TafelFortschritt';
+import { Feld } from '../griffe/Griffe';
 
 const SATZ = { EA: 'Jeder arbeitet für sich.', PA: 'Ihr arbeitet zu zweit.', GA: 'Ihr arbeitet in eurer Gruppe.' };
 const SYMBOL = { EA: User, PA: Users, GA: Network };
@@ -23,7 +24,7 @@ const chip = 'flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10
  *  die Tafel zeigt groß nur Sozialform + Lautstärke. Anzeigen im Menü oben links, Aktionen oben rechts. */
 // analog = Schüler arbeiten ohne Geräte: nur Anzeigen/Aktionen, die die Lehrkraft allein bedient.
 // aufgabe, minuten: Inhalte der Folie (befuellbareStandardfolien.js); die Aufgabe steht klein unter dem Satz.
-export default function ArbeitsphaseTafel({ sozialform, analog = false, aufgabe = '', minuten = null, zusatz = '' }) {
+export default function ArbeitsphaseTafel({ f, sozialform, analog = false, aufgabe = '', minuten = null, zusatz = '' }) {
   const team = sozialform !== 'EA';
   const teams = sozialform === 'PA' ? PAARE : sozialform === 'GA' ? GRUPPEN : null;
   const [an, setAn] = React.useState(() => startWerkzeuge(sozialform, analog));
@@ -66,7 +67,7 @@ export default function ArbeitsphaseTafel({ sozialform, analog = false, aufgabe 
             {laut.symbol}
           </div>
           <p className="text-4xl font-bold leading-tight text-[#121721]">{laut.stufe === 'still' ? <>Kein Wort,<br />jeder arbeitet für sich.</> : <>{SATZ[sozialform]}<br />{laut.satz}</>}</p>
-          {aufgabe && <p className="line-clamp-3 max-w-full whitespace-pre-line rounded-xl bg-white/80 px-4 py-2 text-lg font-semibold leading-snug text-[#2A4074]">{aufgabe}</p>}
+          <Feld f={f} name="inhalt" as="div" label="Aufgabe" vorgabe={aufgabe} render={(t) => (t ? <p className="line-clamp-3 max-w-full whitespace-pre-line rounded-xl bg-white/80 px-4 py-2 text-lg font-semibold leading-snug text-[#2A4074]">{t}</p> : null)} />
           {zusatz && <p className="line-clamp-2 max-w-full text-sm text-[#121721]"><span className="font-bold">Wer fertig ist:</span> {zusatz}</p>}
           <div className="flex flex-wrap justify-center gap-1">
             {tipps > 0 && <span className={chip}><Lightbulb className="h-3 w-3 text-[#C98A12]" />Tipp {tipps} ist freigeschaltet</span>}
