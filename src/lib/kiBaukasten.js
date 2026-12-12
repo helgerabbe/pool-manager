@@ -29,7 +29,15 @@ const grobBaustein = {
  * Folien entstehen erst beim Ausarbeiten (Methoden bringen ihre Vorlage mit). wunsch leer = ganzer Ablauf.
  * Jeder Vorschlag trägt `phase_name` (siehe vorschlaegeEinordnen).
  */
-export async function vorschlagen(stunde, bk, wunsch, katalog = UNTERKATEGORIEN) {
+// extra (Etappe 8, Planungssituationen): bau = Art der Planung, ganz = der Wunsch beschreibt die ganze Stunde,
+// lage = was die App zur Einheit weiß (Tagebuch, Verlauf).
+export async function vorschlagen(stunde, bk, wunsch, katalog = UNTERKATEGORIEN, extra = {}) {
+  const auftrag = wunsch && extra.ganz
+    ? `DIE LEHRKRAFT BESCHREIBT DIE STUNDE: ${wunsch}\nPlane daraus den vollständigen Ablauf (so viele Bausteine wie nötig, meist 3 bis 7).`
+    : wunsch
+      ? `WUNSCH DER LEHRKRAFT: ${wunsch}\nSchlage 1 bis 3 Bausteine vor, die diesen Wunsch erfüllen.`
+      : 'Schlage einen vollständigen, schlüssigen Stundenablauf mit 4 bis 7 Bausteinen vor. Denke an eine ganz normale Lehrkraft mit wenig Zeit: ein klarer Einstieg, eine Erarbeitung, eine Übung, eine Sicherung, ein Abschluss. Methoden nur, wo sie wirklich helfen.';
+  const lage = extra.lage || {};
   const methoden = await base44.entities.MethodenKatalog.filter({ quelle: 'methode', ist_aktiv: true }, 'name', 300);
   const namen = methoden.map((m) => m.name);
   const r = await base44.integrations.Core.InvokeLLM({
@@ -39,7 +47,7 @@ STUNDENFUNDAMENT:
 ${fundamentText(bk.fundament)}
 BISHERIGER ABLAUF: ${(bk.bausteine || []).map((b, i) => `${i + 1}. ${b.titel}`).join(' · ') || 'leer'}
 PHASEN BISHER: ${(bk.phasenfolge || []).map((p) => p.name).filter(Boolean).join(', ') || 'keine'}
-${wunsch ? `WUNSCH DER LEHRKRAFT: ${wunsch}\nSchlage 1 bis 3 Bausteine vor, die diesen Wunsch erfüllen.` : 'Schlage einen vollständigen, schlüssigen Stundenablauf mit 4 bis 7 Bausteinen vor. Denke an eine ganz normale Lehrkraft mit wenig Zeit: ein klarer Einstieg, eine Erarbeitung, eine Übung, eine Sicherung, ein Abschluss. Methoden nur, wo sie wirklich helfen.'}
+${lage.zuletzt ? `ZULETZT IM UNTERRICHTSTAGEBUCH: ${lage.zuletzt}${lage.offen ? ` (offen: ${lage.offen})` : ''}\n` : ''}${extra.bau ? `ART DER PLANUNG: ${extra.bau}\n` : ''}${auftrag}
 Jeder Baustein bekommt:
 - "phase": Name der Phase (z. B. Einstieg, Erarbeitung, Übung, Sicherung, Abschluss); vorhandene Phasennamen wiederverwenden.
 - "kategorie" und "unterkategorie" aus dem BAUSTEINKATALOG unten (Schlüssel exakt übernehmen) ODER kategorie "methode" mit "methode" = Name aus der Methodenliste (exakt).
