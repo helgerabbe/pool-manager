@@ -1,7 +1,14 @@
 import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Loader2, ArrowLeft, Clock, RefreshCw } from 'lucide-react';
+import { Loader2, Clock, RefreshCw, ChevronRight, Eye } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Kopfleiste from '@/components/layout/Kopfleiste';
+import Schublade from '@/components/baukasten/Schublade';
+import Stundenauswahl from '@/components/baukasten/Stundenauswahl';
+import StundenVorschau from '@/components/baukasten/StundenVorschau';
+import { lerngruppeTitel } from '@/hooks/useLerngruppen';
+import { getFachFarbe } from '@/lib/fachFarben';
 import useStundenbaukasten from '@/hooks/useStundenbaukasten';
 import { neuerBaustein, summeMinuten, ueberfuehren, kiStunde, amEinschubTeilen, einfuegen, neuePhase, vorschlaegeEinordnen, istOffen } from '@/lib/stundenbaukasten';
 import { mitKategorie, folienAusRezept } from '@/lib/bausteinKatalog';
@@ -22,7 +29,10 @@ import AltinhalteHinweis from '@/components/baukasten/AltinhalteHinweis';
 import FolienDesignerDialog from '@/components/baukasten/FolienDesignerDialog';
 import UnterrichtStartenButton from '@/components/baukasten/UnterrichtStartenButton';
 import StundenTitelFeld from '@/components/baukasten/StundenTitelFeld';
-import WissensLeiste from '@/components/baukasten/wissen/WissensLeiste';
+import { REITER } from '@/components/baukasten/wissen/WissensLeiste';
+
+// Schubladen der Kopfleiste (Konzept „Benutzeroberfläche“): Fundament, Fachinhalt, Materialien, Lerngruppe, Einheit.
+const SCHUBLADEN = REITER.filter((r) => r.k !== 'bau');
 import WissensBereich from '@/components/baukasten/wissen/WissensBereich';
 import useEinheitWissen from '@/hooks/useEinheitWissen';
 
@@ -36,7 +46,9 @@ export default function StundenbauAssistent() {
   const [laedt, setLaedt] = React.useState(false);
   const [ersetzen, setErsetzen] = React.useState(false);
   const [design, setDesign] = React.useState(null);
-  const [bereich, setBereich] = React.useState('bau');
+  const bereich = 'bau'; // Die Arbeitsfläche ist immer da; alles andere öffnet eine Schublade.
+  const [schublade, setSchublade] = React.useState(null); // 'fach' | 'mat' | 'lg' | 'bisher'
+  const [vorschau, setVorschau] = React.useState(false);
   const [breit, setBreit] = React.useState(false);
   const [arbeiten, setArbeiten] = React.useState([]);
   const [werkstatt, setWerkstatt] = React.useState(null); // { bid, art } – Übungswerkstatt (Etappe 5)
@@ -44,15 +56,16 @@ export default function StundenbauAssistent() {
   const [gross, setGross] = React.useState(null); // { bid, folie } – Großansicht einer Folie
   // Escape schließt die Schublade (die Großansicht und Fenster kümmern sich selbst darum).
   React.useEffect(() => {
-    const taste = (e) => { if (e.key === 'Escape' && !gross && !werkstatt && !design) { setDetail(null); setBreit(false); } };
+    const taste = (e) => { if (e.key === 'Escape' && !gross && !werkstatt && !design && !schublade && !vorschau) { setDetail(null); setBreit(false); } };
     window.addEventListener('keydown', taste);
     return () => window.removeEventListener('keydown', taste);
-  }, [gross, werkstatt, design]);
+  }, [gross, werkstatt, design, schublade, vorschau]);
   const wissen = useEinheitWissen(stunde?.unterrichtseinheit_id);
   const { liste: katalog, finde } = useBausteinKatalog();
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   const kopf = { einheit: stunde.fach, thema: einheitTitel };
+  const fachFarbe = getFachFarbe(stunde.fach);
   const bausteine = bk.bausteine || [];
   const mitLaden = async (fn) => { setLaedt(true); try { await fn(); } catch { toast.error('Der Assistent hat nicht geantwortet. Bitte noch einmal versuchen.'); } finally { setLaedt(false); } };
   // Immer gegen den neuesten Stand rechnen, damit parallel laufende Änderungen einander nicht überschreiben.
@@ -84,7 +97,6 @@ export default function StundenbauAssistent() {
     }
     aendern({ bausteine: bausteine.filter((x) => x.id !== bid) });
   };
-  const zurueck = () => (detail ? setDetail(null) : navigate(-1));
   const vorschlag = (wunsch) => mitLaden(async () => { setErsetzen(!wunsch && !bausteine.length ? false : !wunsch); await aendern({ vorschlaege: await vorschlagen(stunde, bk, wunsch, katalog) }); });
   // Vorschläge tragen ihren Phasennamen; beim Übernehmen landen sie in gleichnamigen (oder neuen) Phasen.
   const entscheiden = (vid, ja) => aendern((akt) => {
@@ -234,6 +246,12 @@ export default function StundenbauAssistent() {
         return <UebungWerkstatt uebungId={karte.uebung_id} kontext={kontext} vorgabe={{ art: werkstatt.art, wunsch: auftrag || karte.beschreibung || '' }} stundeId={stunde.id}
           onUebernehmen={verknuepfen} onSchliessen={() => { setWerkstatt(null); setUebungStand((n) => n + 1); }} />;
       })()}
+      {schublade && (
+        <Schublade titel={SCHUBLADEN.find((r) => r.k === schublade)?.l} untertitel={SCHUBLADEN.find((r) => r.k === schublade)?.sub} onSchliessen={() => setSchublade(null)}>
+          <WissensBereich bereich={schublade} wissen={wissen} fundament={bk.fundament} onFundament={() => { setSchublade(null); setFundOffen(true); }} inSchublade />
+        </Schublade>
+      )}
+      {vorschau && <StundenVorschau bausteine={bausteine} phasenfolge={phasenfolge} kopf={kopf} onSchliessen={() => setVorschau(false)} />}
       <FundamentPanel offen={fundOffen} onOffen={setFundOffen} fundament={bk.fundament} onAendern={(fundament) => aendern({ fundament })} />
     </div>
   );
