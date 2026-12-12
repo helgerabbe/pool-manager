@@ -1,6 +1,7 @@
 import { base44 } from '@/api/base44Client';
 import { fundamentText } from '@/lib/stundenbaukasten';
 import { KATEGORIEN } from '@/lib/bausteinKatalog';
+import { SITUATIONEN, situation as situationVon } from '@/lib/planungssituationen';
 
 const MODELL = 'claude_sonnet_4_6';
 
@@ -53,7 +54,17 @@ function fokusText(bk, fokus) {
  * bezieht sich auf den Fokus. Will die Lehrkraft, dass etwas gebaut wird, sagt er das (bauen = true) und
  * formuliert den Wunsch für die Grobplanung (wunsch); gebaut wird erst danach, als Vorschlag.
  */
-export async function beraten({ stunde, bk, fokus, frage, verlauf = [] }) {
+// Planungssituation (Etappe 8): gewählt = Verhalten einstellen; noch keine = aus der Nachricht erkennen, wenn eindeutig.
+function situationText(k, lage = {}) {
+  const s = situationVon(k);
+  const wissen = [lage.zuletzt && `Zuletzt im Unterrichtstagebuch: ${lage.zuletzt}${lage.offen ? ` (offen: ${lage.offen})` : ''}`,
+    lage.verlauf && `Geplanter Verlauf der Einheit: ${lage.verlauf}`].filter(Boolean).join('\n');
+  if (s) return `PLANUNGSSITUATION: „${s.titel}“. VERHALTEN: ${s.ki}${wissen ? `\n${wissen}` : ''}`;
+  const liste = SITUATIONEN.map((x) => `${x.k} = ${x.titel} (${x.satz})`).join('; ');
+  return `PLANUNGSSITUATION: noch nicht gewählt. Erkenne sie aus der Nachricht, wenn sie eindeutig ist, und setze "situation" auf den Schlüssel (${liste}); sonst "situation": "". Hast du eine erkannt, sag in der Antwort in einem Satz, wie du es verstanden hast (z. B. „Ich baue dir jetzt eine einfache Stunde, ohne viel nachzufragen.“).${wissen ? `\n${wissen}` : ''}`;
+}
+
+export async function beraten({ stunde, bk, fokus, frage, verlauf = [], lage = {} }) {
   const r = await base44.integrations.Core.InvokeLLM({
     model: MODELL,
     prompt: `Du bist der Assistent in einer App zur Unterrichtsplanung und sprichst mit einer Lehrkraft (duzen, freundlich, knapp, ohne Floskeln).
@@ -67,6 +78,7 @@ ${fundamentText(bk.fundament)}
 ABLAUF:
 ${ablaufText(bk)}
 FOKUS: ${fokusText(bk, fokus)}
+${situationText(bk.situation, lage)}
 
 ${APP_WISSEN}
 
@@ -76,11 +88,31 @@ ${verlauf.slice(-6).map((m) => `${m.role === 'user' ? 'Lehrkraft' : 'Assistent'}
 NEUE NACHRICHT DER LEHRKRAFT: ${frage}`,
     response_json_schema: {
       type: 'object',
-      properties: { antwort: { type: 'string' }, bauen: { type: 'boolean' }, wunsch: { type: 'string' } },
+      properties: { antwort: { type: 'string' }, bauen: { type: 'boolean' }, wunsch: { type: 'string' }, situation: { type: 'string' } },
       required: ['antwort'],
     },
   });
-  return { antwort: r?.antwort || 'Dazu fällt mir gerade nichts ein. Magst du es anders formulieren?', bauen: !!r?.bauen, wunsch: r?.wunsch || '' };
+  const erkannt = !bk.situation && situationVon(r?.situation) ? r.situation : '';
+  return { antwort: r?.antwort || 'Dazu fällt mir gerade nichts ein. Magst du es anders formulieren?', bauen: !!r?.bauen, wunsch: r?.wunsch || '', situation: erkannt };
+}
+
+/**
+ * Schnell für morgen (Etappe 8): aus ein, zwei Sätzen der Lehrkraft Thema, Ziel und Titel der Stunde ableiten,
+ * dazu ein Satz, wie der Assistent es verstanden hat. lage = was die App zur Einheit weiß.
+ */
+export async function stundeVerstehen({ stunde, einheit, text, lage = {} }) {
+  const r = await base44.integrations.Core.InvokeLLM({
+    model: MODELL,
+    prompt: `Eine Lehrkraft braucht schnell eine Stunde. Fach ${stunde.fach || '?'}, Jahrgang ${stunde.jahrgangsstufe || '?'}, Einheit „${einheit || ''}“.
+${lage.zuletzt ? `Zuletzt im Unterrichtstagebuch: ${lage.zuletzt}${lage.offen ? ` (offen: ${lage.offen})` : ''}\n` : ''}${lage.verlauf ? `Geplanter Verlauf der Einheit: ${lage.verlauf}\n` : ''}Was sie sagt: „${text}“
+Leite daraus ab:
+- "titel": kurzer Titel der Stunde (höchstens 6 Wörter),
+- "thema": das Thema der Stunde, konkret,
+- "ziel": ein Satz, was die Schüler am Ende können,
+- "verstanden": ein Satz in du-Form, was du jetzt baust (z. B. „Ich baue dir eine einfache Stunde zum Kürzen von Brüchen: kurz erklären, dann üben.“).`,
+    response_json_schema: { type: 'object', properties: { titel: { type: 'string' }, thema: { type: 'string' }, ziel: { type: 'string' }, verstanden: { type: 'string' } }, required: ['thema'] },
+  });
+  return r || {};
 }
 
 /** Eine Eingabe ist eine Frage (Erklärer/Berater) statt eines Bauauftrags, wenn sie mit „?“ endet. */
