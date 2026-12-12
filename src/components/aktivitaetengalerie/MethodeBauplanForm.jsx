@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, Save, Sparkles, FileText, Pencil, Palette } from 'lucide-react';
+import { Loader2, Save, Sparkles, FileText, Palette } from 'lucide-react';
 import BauplanKompakt from './BauplanKompakt';
 import { modusText } from '@/lib/methodenModus';
 import { urheberText } from '@/lib/methodenUrheber';

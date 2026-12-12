@@ -11,7 +11,6 @@ import { ERSCHLIESSUNG_VARIANTEN } from '@/lib/erschliessungVarianten';
 import { GESTALTUNG_VARIANTEN } from '@/lib/gestaltungVarianten';
 import { EINSTIEG_VARIANTEN } from '@/lib/einstiegVarianten';
 import { PRAESENTATION_VARIANTEN } from '@/lib/praesentationVarianten';
-import VariantenKriterien from './VariantenKriterien';
 import KonzeptionBeispiel from './KonzeptionBeispiel';
 import { KONZEPTION_BLOECKE } from '@/lib/konzeptionBloecke';
 
