@@ -13,7 +13,7 @@ import ZeitPopover, { zeitText } from './ZeitPopover';
  * Eine Karte der Arbeitsfläche: Kopf (Kategorie, Zustand, Titel, Richtwert) + horizontaler Folienstreifen.
  * Gestrichelt = geplant, durchgezogen = fertig, farbiger Rand = Teil einer Methode.
  */
-export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeffnen, onEntfernen, vorschlag, onUebernehmen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onZeit, onKategorie, onZustand, onAusarbeiten, arbeitet }) {
+export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeffnen, onAnsehen, onEntfernen, vorschlag, onUebernehmen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onZeit, onKategorie, onZustand, onAusarbeiten, arbeitet }) {
   const methode = methodeAnzeige(b, useMethodenNamen());
   const offen = istOffen(b);
   const ohneFolien = !(b.folien || []).length;
@@ -66,7 +66,7 @@ export default function BausteinZeile({ b, nr, kopf, griff, farbe, aktiv, onOeff
           </>
         )}
       </div>
-      {ohneFolien ? null : <FolienStreifen folien={b.folien} kopf={kopf} onFolie={vorschlag ? () => {} : onOeffnen} dropId={vorschlag ? null : `folien:${b.id}`} onFolien={vorschlag ? null : onFolien} onBearbeiten={vorschlag ? null : onBearbeiten} />}
+      {ohneFolien ? null : <FolienStreifen folien={b.folien} kopf={kopf} onFolie={vorschlag ? () => {} : onAnsehen || onOeffnen} dropId={vorschlag ? null : `folien:${b.id}`} onFolien={vorschlag ? null : onFolien} onBearbeiten={vorschlag ? null : onBearbeiten} />}
     </div>
   );
 }
