@@ -12,7 +12,8 @@ import UebungWerkstatt from '@/components/uebung/UebungWerkstatt';
 import { base44 } from '@/api/base44Client';
 import { vorschlagen, mitVorlage, standardstunde, fuellen } from '@/lib/kiBaukasten';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
-import BausteinPalette from '@/components/baukasten/BausteinPalette';
+import Bibliothek from '@/components/baukasten/Bibliothek';
+import Grossansicht from '@/components/baukasten/Grossansicht';
 import FundamentPanel from '@/components/baukasten/FundamentPanel';
 import AssistentLeiste from '@/components/baukasten/AssistentLeiste';
 import VorschlagsBereich from '@/components/baukasten/VorschlagsBereich';
@@ -40,6 +41,13 @@ export default function StundenbauAssistent() {
   const [arbeiten, setArbeiten] = React.useState([]);
   const [werkstatt, setWerkstatt] = React.useState(null); // { bid, art } – Übungswerkstatt (Etappe 5)
   const [uebungStand, setUebungStand] = React.useState(0);
+  const [gross, setGross] = React.useState(null); // { bid, folie } – Großansicht einer Folie
+  // Escape schließt die Schublade (die Großansicht und Fenster kümmern sich selbst darum).
+  React.useEffect(() => {
+    const taste = (e) => { if (e.key === 'Escape' && !gross && !werkstatt && !design) { setDetail(null); setBreit(false); } };
+    window.addEventListener('keydown', taste);
+    return () => window.removeEventListener('keydown', taste);
+  }, [gross, werkstatt, design]);
   const wissen = useEinheitWissen(stunde?.unterrichtseinheit_id);
   const { liste: katalog, finde } = useBausteinKatalog();
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -146,13 +154,10 @@ export default function StundenbauAssistent() {
   const designB = bausteine.find((b) => b.id === design?.bid);
 
   return (
-    <div className="flex h-full">
-      {/* Während der Editor offen ist, bekommt die Arbeitsfläche den Platz der Bibliothek. */}
-      {!offenB && bereich === 'bau' && (
-        <aside className="w-64 shrink-0 overflow-y-auto border-r bg-card/50 p-4">
-          <p className="mb-3 font-display font-bold">Bibliothek</p>
-          <BausteinPalette fundament={bk.fundament} onHinzu={hinzu} onKategorieHinzu={(k, uk) => kategorieHinzu(k, uk)} onPhaseHinzu={phaseHinzu} />
-        </aside>
+    <div className="relative flex h-full overflow-hidden">
+      {/* Nur die Bibliothek macht die Arbeitsfläche schmaler (Konzept „Benutzeroberfläche“). */}
+      {bereich === 'bau' && (
+        <Bibliothek fundament={bk.fundament} onHinzu={hinzu} onKategorieHinzu={(k, uk) => kategorieHinzu(k, uk)} onPhaseHinzu={phaseHinzu} />
       )}
       <main className="min-w-0 flex-1 overflow-y-auto">
         <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-background/90 px-8 py-4 backdrop-blur">
@@ -183,7 +188,7 @@ export default function StundenbauAssistent() {
               <AblaufZeitleiste phasenfolge={phasenfolge} bausteine={bausteine} kopf={kopf} onPatch={aendern} aktivId={offenB?.id}
                 onLeerHinzu={(pid) => kategorieHinzu('frei', null, pid)} onKategorie={kategorieSetzen} onZustand={zustandSetzen}
                 onAusarbeiten={ausarbeitenOeffnen} arbeiten={arbeiten}
-                onOeffnen={(bid, folie) => setDetail({ id: bid, folie })} onEntfernen={entfernen}
+                onOeffnen={(bid, folie) => setDetail({ id: bid, folie })} onAnsehen={(bid, folie) => setGross({ bid, folie })} onEntfernen={entfernen}
                 onFolieHinzu={(b, f) => setzeBaustein({ ...b, folien: [...b.folien, f] })}
                 onFolien={(b, folien) => setzeBaustein({ ...b, folien })}
                 onBearbeiten={(b, i) => setDesign({ bid: b.id, i })} onTitel={(b, titel, zeit) => setzeBaustein(zeit ? { ...b, ...zeit } : { ...b, titel, titel_auto: false })} />
@@ -195,6 +200,9 @@ export default function StundenbauAssistent() {
           )}
         </div>
       </main>
+      {offenB && bereich === 'bau' && <div className="absolute inset-0 z-20 bg-black/25 animate-in fade-in duration-200" onClick={() => { setDetail(null); setBreit(false); }} />}
+      {gross && <Grossansicht b={bausteine.find((x) => x.id === gross.bid)} start={gross.folie || 0} kopf={kopf} onSchliessen={() => setGross(null)}
+        onBearbeiten={(i) => { setDetail({ id: gross.bid, folie: i }); setGross(null); }} />}
       {offenB && bereich === 'bau' && (
         <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} startFolie={detail.folie || 0} ausarbeiten={!!detail.ausarbeiten} breit={breit} onBreit={() => setBreit(!breit)}
           onAendern={setzeBaustein} onKategorie={(w) => kategorieSetzen(offenB, w)} onDanach={danachKarte} onHausaufgabe={hausaufgabe} planung={ablaufAusPlanung(bk)}
