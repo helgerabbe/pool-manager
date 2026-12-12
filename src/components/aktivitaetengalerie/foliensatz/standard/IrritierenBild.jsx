@@ -1,5 +1,5 @@
 import React from 'react';
-import { Feld, Funktionsfeld, BildGriff, GriffKontext } from '../griffe/Griffe';
+import { Feld, BildGriff } from '../griffe/Griffe';
 
 /** Standardfolie „Irritieren und neugierig machen“: nur der Impuls, optional verblassendes Foto. */
 // folie = echte Folie: Impuls als Griff (inhalt, sonst Satz oder Titel), optional verblassendes Foto (Etappe 7).

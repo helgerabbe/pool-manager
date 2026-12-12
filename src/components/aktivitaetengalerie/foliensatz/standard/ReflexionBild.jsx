@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CI_ERGEBNIS } from '@/lib/folienCI';
-import { Feld, Funktionsfeld, BildGriff, GriffKontext } from '../griffe/Griffe';
+import { Feld, Funktionsfeld } from '../griffe/Griffe';
 const zeilen = (l) => (l || []).map((x) => String(x).trim()).filter(Boolean);
 
 const AUSSAGEN = ['Ich habe das Thema verstanden', 'Ich habe alles geschafft', 'Ich habe mich wohlgefühlt', 'Das Thema war schwierig', 'Wir sollten das vertiefen'];

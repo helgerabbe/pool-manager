@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CI_BOXEN } from '@/lib/folienCI';
-import { Feld, Funktionsfeld, BildGriff, GriffKontext } from '../griffe/Griffe';
+import { Feld, BildGriff, GriffKontext } from '../griffe/Griffe';
 const zeilen = (l) => (l || []).map((x) => String(x).trim()).filter(Boolean);
 
 const BILD = 'https://media.base44.com/images/public/69cb7e99726da2a1d81bee50/eb6a96219_generated_image.png';

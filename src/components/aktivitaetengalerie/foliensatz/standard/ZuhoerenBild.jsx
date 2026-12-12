@@ -2,7 +2,7 @@ import React from 'react';
 import { Ear, VolumeX } from 'lucide-react';
 import { CI_SYMBOL_STIL } from '@/lib/folienCI';
 import StoppHinweis from './StoppHinweis';
-import { Feld, Funktionsfeld, BildGriff, GriffKontext } from '../griffe/Griffe';
+import { Feld, Funktionsfeld } from '../griffe/Griffe';
 
 const gross = { background: CI_SYMBOL_STIL.hg, color: CI_SYMBOL_STIL.farbe };
 

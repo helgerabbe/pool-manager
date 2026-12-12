@@ -1,5 +1,5 @@
 import React from 'react';
-import { Feld, Funktionsfeld } from '../griffe/Griffe';
+import { Feld } from '../griffe/Griffe';
 
 /** Standardfolie Platzhalter: Unterricht (für Methoden, die den Unterricht einrahmen). */
 export default function EinschubBild({ ansicht, folie }) {
