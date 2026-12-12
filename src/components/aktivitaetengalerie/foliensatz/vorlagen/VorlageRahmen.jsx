@@ -8,10 +8,14 @@ import FolienTimer from './FolienTimer';
 import TabletKopfAktionen from './TabletKopfAktionen';
 import SchrittPunkte from './SchrittPunkte';
 import NotizHeft from './NotizHeft';
-import { Funktionsfeld } from '../griffe/Griffe';
+import { Funktionsfeld, GriffKontext, AnsichtKontext } from '../griffe/Griffe';
+import ElementInhalt from '@/components/foliendesigner/ElementInhalt';
 
 /** Fester Folienrahmen: Off-White, Folientyp-Ecke, Kopfleiste, Status oben rechts, Steuerung unten rechts. */
 export default function VorlageRahmen({ folie, kopf, klein, tablet, children }) {
+  const griffe = React.useContext(GriffKontext);
+  const ansicht = React.useContext(AnsichtKontext);
+  const ebene = folie.ebene?.[ansicht] || [];
   const ref = React.useRef(null);
   const innen = React.useRef(null);
   const [faktor, setFaktor] = React.useState(1);
@@ -45,6 +49,16 @@ export default function VorlageRahmen({ folie, kopf, klein, tablet, children }) 
         {tablet
           ? <div className={`relative flex flex-col gap-4 px-10 pb-5 pt-16 ${folie.kein_scroll ? 'overflow-hidden' : ''}`} style={folie.kein_scroll ? { height: FOLIE_H } : { minHeight: FOLIE_H }}><div className="flex flex-1 flex-col">{children}</div><Funktionsfeld f={folie} name="weiter" label="Weiter-Knopf" className="ml-auto w-fit"><Knopf knopf={knopf} /></Funktionsfeld></div>
           : <><div className="absolute inset-x-10 bottom-24 top-16 flex flex-col">{children}</div><div className="absolute bottom-6 right-8"><Funktionsfeld f={folie} name="weiter" label="Weiter-Knopf"><Knopf knopf={knopf} /></Funktionsfeld></div></>}
+        {/* Freie Ebene über der Vorlage (Etappe 7): eigene Texte, Bilder, Pfeile; im Folienfenster bearbeitbar. */}
+        {griffe?.schicht
+          ? <div className="pointer-events-none absolute inset-0 z-30">{griffe.schicht(faktor)}</div>
+          : ebene.length > 0 && (
+            <div className="pointer-events-none absolute inset-0 z-30">
+              {ebene.map((el) => (
+                <div key={el.id} className="pointer-events-auto absolute flex items-center justify-center" style={{ left: el.x, top: el.y, width: el.b, height: el.h }}><ElementInhalt el={el} /></div>
+              ))}
+            </div>
+          )}
       </div>
     </div>
   );
