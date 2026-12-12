@@ -19,6 +19,10 @@ import { ablaufAusPlanung } from '@/lib/regieFolien';
 import UebungWerkstatt from '@/components/uebung/UebungWerkstatt';
 import { base44 } from '@/api/base44Client';
 import { vorschlagen, mitVorlage, standardstunde, fuellen } from '@/lib/kiBaukasten';
+import { stundeVerstehen } from '@/lib/kiAssistent';
+import { situation as situationVon, begruessung, lageAusWissen } from '@/lib/planungssituationen';
+import { NEUE_STUNDE } from '@/lib/stundeOeffnen';
+import SituationsWahl, { SituationsSchild } from '@/components/baukasten/assistent/SituationsWahl';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
 import Bibliothek from '@/components/baukasten/Bibliothek';
 import Folienfenster from '@/components/baukasten/folien/Folienfenster';
@@ -42,7 +46,7 @@ import useEinheitWissen from '@/hooks/useEinheitWissen';
 export default function StundenbauAssistent() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { stunde, bk, einheitTitel, aendern } = useStundenbaukasten(id);
+  const { stunde, bk, einheitTitel, aendern, stundeSetzen } = useStundenbaukasten(id);
   const [fundOffen, setFundOffen] = React.useState(false);
   const [detail, setDetail] = React.useState(null);
   const [laedt, setLaedt] = React.useState(false);
@@ -74,6 +78,8 @@ export default function StundenbauAssistent() {
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   const kopf = { einheit: stunde.fach, thema: einheitTitel };
+  // Was die App zur Einheit schon weiß (Tagebuch, Material, Verlauf) – für die Planungssituationen (Etappe 8).
+  const lage = lageAusWissen(wissen.data);
   const fachFarbe = getFachFarbe(stunde.fach);
   const bausteine = bk.bausteine || [];
   const mitLaden = async (fn) => { setLaedt(true); try { return await fn(); } catch { toast.error('Der Assistent hat nicht geantwortet. Bitte noch einmal versuchen.'); } finally { setLaedt(false); } };
@@ -106,7 +112,14 @@ export default function StundenbauAssistent() {
     }
     aendern({ bausteine: bausteine.filter((x) => x.id !== bid) });
   };
-  const vorschlag = (wunsch) => mitLaden(async () => { setErsetzen(!wunsch && !bausteine.length ? false : !wunsch); const v = await vorschlagen(stunde, bk, wunsch, katalog); await aendern({ vorschlaege: v }); return v.length; });
+  // opts.ganz = der Wunsch beschreibt die ganze Stunde; die Planungssituation gibt die Art der Planung vor.
+  const vorschlag = (wunsch, opts = {}) => mitLaden(async () => {
+    setErsetzen(!wunsch && !bausteine.length ? false : !wunsch);
+    const s = situationVon(bk.situation);
+    const v = await vorschlagen(stunde, bk, wunsch, katalog, { bau: s?.bau, ganz: !!opts.ganz, lage });
+    await aendern({ vorschlaege: v });
+    return v.length;
+  });
   // Vorschläge tragen ihren Phasennamen; beim Übernehmen landen sie in gleichnamigen (oder neuen) Phasen.
   const entscheiden = (vid, ja) => aendern((akt) => {
     const v = akt.vorschlaege.find((x) => x.id === vid);
@@ -161,23 +174,59 @@ export default function StundenbauAssistent() {
   };
   // „Alles ausarbeiten“: alle geplanten, noch nicht ausgearbeiteten Karten nacheinander, ohne Rückfragen.
   const offeneKarten = bausteine.filter((b) => istOffen(b) && !b.ausgearbeitet);
-  const allesAusarbeiten = async () => {
-    const ziel = offeneKarten.map((b) => b.id);
-    if (!ziel.length) return;
-    setLaedt(true); setArbeiten(ziel);
+  // Karten ausarbeiten (liste = Karten, kontext = Baukasten als KI-Kontext); parallel = alle zugleich (Schnellstunde).
+  const ausarbeitenListe = async (liste, kontext = bk, parallel = false) => {
+    setArbeiten(liste.map((b) => b.id));
     let fehler = 0;
-    for (const bid of ziel) {
-      const b = bausteine.find((x) => x.id === bid);
+    const eine = async (b) => {
       try {
         const uk = b.unterkategorie ? finde(b.kategorie, b.unterkategorie) : null;
-        const neu = await fuellen(stunde, bk, b, uk);
-        await aendern((akt) => ({ bausteine: (akt.bausteine || []).map((x) => (x.id === bid ? { ...x, folien: neu.folien, vorlage: false, ausgearbeitet: true } : x)) }));
+        const neu = await fuellen(stunde, kontext, b, uk);
+        await aendern((akt) => ({ bausteine: (akt.bausteine || []).map((x) => (x.id === b.id ? { ...x, folien: neu.folien, vorlage: false, ausgearbeitet: true } : x)) }));
       } catch { fehler += 1; }
-      setArbeiten((l) => l.filter((x) => x !== bid));
-    }
+      setArbeiten((l) => l.filter((x) => x !== b.id));
+    };
+    if (parallel) await Promise.all(liste.map(eine));
+    else for (const b of liste) await eine(b); // eslint-disable-line no-await-in-loop
+    return fehler;
+  };
+  const allesAusarbeiten = async () => {
+    if (!offeneKarten.length) return;
+    setLaedt(true);
+    const fehler = await ausarbeitenListe(offeneKarten);
     setLaedt(false);
     if (fehler) toast.error(`${fehler} Karte(n) konnten nicht ausgearbeitet werden. Bitte einzeln noch einmal versuchen.`);
     else toast.success('Alle Karten sind ausgearbeitet. Bitte prüfe sie und setze sie dann auf „fertig“.');
+  };
+  // Planungssituation (Etappe 8): wählen = Verhalten des Assistenten einstellen; er sagt, was er jetzt braucht.
+  const sagen = (eintraege) => aendern((akt) => ({ gespraech: [...(akt.gespraech || []), ...eintraege].slice(-30) }));
+  const situationWaehlen = async (k, gruessen = true) => {
+    const text = gruessen ? begruessung(k, lage) : '';
+    await aendern((akt) => ({ situation: k, ...(text ? { gespraech: [...(akt.gespraech || []), { role: 'assistant', content: text }].slice(-30) } : {}) }));
+    if (k === 'selbst') setAssistent((a) => ({ ...a, offen: false }));
+    else { setFokus({ ebene: 'stunde' }); setAssistent((a) => ({ ...a, offen: true })); }
+  };
+  // Schnell für morgen: ein, zwei Sätze → Thema und Ziel → Ablauf → alle Karten ausgearbeitet, ohne Rückfragen.
+  const schnellBauen = async (text, schonGemerkt = false) => {
+    setLaedt(true);
+    try {
+      if (!schonGemerkt) await sagen([{ role: 'user', content: text }]);
+      const v = await stundeVerstehen({ stunde, einheit: einheitTitel, text, lage });
+      const fundament = { ...bk.fundament, thema: v.thema || bk.fundament?.thema || '', ziel: v.ziel || bk.fundament?.ziel || '' };
+      await aendern({ fundament });
+      if (v.titel && (!stunde.arbeitstitel || stunde.arbeitstitel === NEUE_STUNDE)) stundeSetzen({ arbeitstitel: v.titel });
+      await sagen([{ role: 'assistant', content: `${v.verstanden || 'Ich baue dir jetzt eine einfache Stunde.'} Das dauert etwa eine Minute.` }]);
+      const kontext = { ...bk, fundament };
+      const karten = await vorschlagen(stunde, kontext, text, katalog, { bau: situationVon('schnell').bau, ganz: true, lage });
+      if (!karten.length) throw new Error('leer');
+      await aendern((akt) => vorschlaegeEinordnen(akt, karten, true));
+      const fehler = await ausarbeitenListe(karten, { ...kontext, bausteine: karten }, true);
+      await sagen([{ role: 'assistant', content: fehler
+        ? `Die Stunde steht mit ${karten.length} Karten, aber ${fehler} konnte ich nicht ausarbeiten. Öffne sie und probier dort „Ausarbeiten“ noch einmal.`
+        : `Fertig: ${karten.length} Karten mit Folien. Klick oben auf „Vorschau“, um sie durchzugehen. Willst du etwas anders haben, sag es mir einfach.` }]);
+    } catch {
+      toast.error('Der Assistent hat nicht geantwortet. Bitte noch einmal versuchen.');
+    } finally { setLaedt(false); }
   };
   const offenB = bausteine.find((b) => b.id === detail?.id);
   const grossB = bausteine.find((b) => b.id === gross?.bid);
@@ -236,11 +285,15 @@ export default function StundenbauAssistent() {
           {(
             <>
               {!bausteine.length && <Weiterbearbeiten stunde={stunde} />}
-              {!bausteine.length && !(bk.vorschlaege || []).length && (
+              {/* Etappe 8: Auf einer leeren Stunde fragt der Assistent zuerst, was die Lehrkraft braucht. */}
+              {!bausteine.length && !(bk.vorschlaege || []).length && !bk.situation && !laedt && <SituationsWahl onWahl={situationWaehlen} />}
+              {!bausteine.length && !(bk.vorschlaege || []).length && bk.situation && (
                 <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed p-4">
-                  <span className="mr-2 text-sm text-muted-foreground">Eine leere Stunde. Wie willst du anfangen?</span>
+                  <SituationsSchild k={bk.situation} onAendern={() => aendern({ situation: null })} />
+                  <span className="mr-2 text-sm text-muted-foreground">Eine leere Stunde.</span>
+                  {laedt && <span className="flex items-center gap-1.5 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Der Assistent baut die Stunde …</span>}
                   <Button size="sm" disabled={laedt} onClick={mitStandardstunde} title="Einstieg, Erklären, Übung, Vergleichen, Hausaufgabe als geplante Karten"><LayoutList className="h-4 w-4" /> Mit der Standardstunde beginnen</Button>
-                  <Button size="sm" variant="outline" onClick={() => { setFokus({ ebene: 'stunde' }); setAssistent((a) => ({ ...a, offen: true })); }}><Sparkles className="h-4 w-4" /> Mit dem Assistenten planen</Button>
+                  <Button size="sm" variant="outline" onClick={() => { setFokus({ ebene: 'stunde' }); setAssistent((a) => ({ ...a, offen: true })); }}><Sparkles className="h-4 w-4" /> Assistent öffnen</Button>
                   <span className="text-xs text-muted-foreground">oder links eine Karte aus der Bibliothek wählen</span>
                 </div>
               )}
@@ -307,8 +360,9 @@ export default function StundenbauAssistent() {
             nr={folieNr} setNr={(n) => setDetail((d) => ({ ...d, folie: n }))} ebene={ebene} ausarbeiten={!!detail?.ausarbeiten}
             onAendern={setzeBaustein} onEbene={(e) => setFokus({ ebene: e })} />
         ) : (
-          <StundenAssistent schale={schale} stunde={stunde} bk={bk} fokus={ebene === 'phase' ? fokus : { ebene: 'stunde' }} aendern={aendern} laedt={laedt}
-            offeneKarten={offeneKarten.length} onVorschlag={vorschlag} onStandardstunde={mitStandardstunde} onAllesAusarbeiten={allesAusarbeiten} />
+          <StundenAssistent schale={schale} stunde={stunde} bk={bk} fokus={ebene === 'phase' ? fokus : { ebene: 'stunde' }} aendern={aendern} laedt={laedt} lage={lage}
+            offeneKarten={offeneKarten.length} onVorschlag={vorschlag} onStandardstunde={mitStandardstunde} onAllesAusarbeiten={allesAusarbeiten}
+            onSituation={situationWaehlen} onSchnell={schnellBauen} />
         )}
       <FundamentPanel offen={fundOffen} onOffen={setFundOffen} fundament={bk.fundament} onAendern={(fundament) => aendern({ fundament })} />
     </div>
