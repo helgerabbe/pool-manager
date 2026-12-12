@@ -9,6 +9,8 @@ export default function useStundenbaukasten(id) {
   const ref = React.useRef(null);
 
   React.useEffect(() => {
+    // Wechsel zu einer anderen Stunde (Stundenauswahl): alten Stand sofort verwerfen, damit nichts in die falsche Stunde geschrieben wird.
+    ref.current = null; setStunde(null); setEinheitTitel('');
     (async () => {
       const s = await base44.entities.Unterrichtsstunde.get(id);
       if (s.stundenbau?.version !== 2) s.stundenbau = ueberfuehren(s);
@@ -26,6 +28,7 @@ export default function useStundenbaukasten(id) {
   // patch: Objekt oder Funktion (aktueller Baukasten) => Objekt. Die Funktion rechnet immer mit dem neuesten Stand,
   // damit nacheinander laufende Änderungen (z. B. „Alles ausarbeiten“) sich nicht gegenseitig überschreiben.
   const aendern = React.useCallback(async (patchOderFn) => {
+    if (!ref.current) return;
     const patch = typeof patchOderFn === 'function' ? patchOderFn(ref.current) : patchOderFn;
     const roh = { ...ref.current, ...patch };
     // Bausteine oder Phasen geändert: Container-Zuordnung und flache Reihenfolge stimmig halten.
