@@ -1,7 +1,6 @@
 import React from 'react';
 import { CI_GRUND, CI_FOLIENTYPEN } from '@/lib/folienCI';
 import CiStandardBild from './CiStandardBild';
-import { STANDARD_FOLIEN } from '@/lib/standardFolienBibliothek';
 import FolieAnzeige from './FolieAnzeige';
 import AufgabeTafelUmschalter from './AufgabeTafelUmschalter';
 import NotizHeft from './vorlagen/NotizHeft';

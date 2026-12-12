@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Ear, VolumeX, NotebookPen } from 'lucide-react';
+import React from 'react';
+import { Ear, VolumeX } from 'lucide-react';
 import { CI_SYMBOL_STIL } from '@/lib/folienCI';
 import StoppHinweis from './StoppHinweis';
 
