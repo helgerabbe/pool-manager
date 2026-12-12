@@ -7,12 +7,13 @@ import { PHASEN_KATALOG, summeMinuten } from '@/lib/stundenbaukasten';
  * Ein Phasen-Container der Arbeitsfläche (2026-12-09): frei benennbar, darf leer sein.
  * Nimmt Bausteine per Ziehen auf; die Bausteine selbst rendert der Aufrufer (children).
  */
-export default function PhasenContainer({ phase, nr, anzahl, bausteine, onName, onHoch, onRunter, onEntfernen, onLeerHinzu, children }) {
+export default function PhasenContainer({ phase, nr, anzahl, bausteine, fokussiert, onFokus, onName, onHoch, onRunter, onEntfernen, onLeerHinzu, children }) {
   const [wert, setWert] = React.useState(phase.name || '');
   React.useEffect(() => setWert(phase.name || ''), [phase.name]);
   const minuten = summeMinuten(bausteine);
   return (
-    <section className="rounded-2xl border bg-muted/30 p-3">
+    // Klick in die Phase setzt den Fokus des Assistenten auf sie (Klicks auf Karten öffnen diese ohnehin).
+    <section onMouseDown={onFokus} className={`rounded-2xl border bg-muted/30 p-3 transition ${fokussiert ? 'border-accent ring-2 ring-accent/30' : ''}`}>
       <header className="mb-2 flex items-center gap-2 px-1">
         <input value={wert} onChange={(e) => setWert(e.target.value)} list="phasen-katalog"
           onBlur={() => wert.trim() !== (phase.name || '') && onName(wert.trim())}

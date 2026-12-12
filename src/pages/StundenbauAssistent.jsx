@@ -1,7 +1,7 @@
 import React from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Loader2, Clock, RefreshCw, ChevronRight, Eye } from 'lucide-react';
+import { Loader2, Clock, RefreshCw, ChevronRight, Eye, LayoutList, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Kopfleiste from '@/components/layout/Kopfleiste';
 import Schublade from '@/components/baukasten/Schublade';
@@ -23,7 +23,9 @@ import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
 import Bibliothek from '@/components/baukasten/Bibliothek';
 import Grossansicht from '@/components/baukasten/Grossansicht';
 import FundamentPanel from '@/components/baukasten/FundamentPanel';
-import AssistentLeiste from '@/components/baukasten/AssistentLeiste';
+import SchwebenderAssistent from '@/components/baukasten/assistent/SchwebenderAssistent';
+import StundenAssistent from '@/components/baukasten/assistent/StundenAssistent';
+import KartenAssistent from '@/components/baukasten/assistent/KartenAssistent';
 import VorschlagsBereich from '@/components/baukasten/VorschlagsBereich';
 import EditorPanel from '@/components/baukasten/EditorPanel';
 import AltinhalteHinweis from '@/components/baukasten/AltinhalteHinweis';
@@ -55,12 +57,20 @@ export default function StundenbauAssistent() {
   const [werkstatt, setWerkstatt] = React.useState(null); // { bid, art } – Übungswerkstatt (Etappe 5)
   const [uebungStand, setUebungStand] = React.useState(0);
   const [gross, setGross] = React.useState(null); // { bid, folie } – Großansicht einer Folie
+  // Schwebender Assistent (Etappe 6): offen/groß und Fokus (Stunde, Phase; Karte/Folie folgt der offenen Karte).
+  const [assistent, setAssistent] = React.useState({ offen: false, gross: false });
+  const [fokus, setFokus] = React.useState({ ebene: 'stunde' });
   // Escape schließt die Schublade (die Großansicht und Fenster kümmern sich selbst darum).
   React.useEffect(() => {
-    const taste = (e) => { if (e.key === 'Escape' && !gross && !werkstatt && !design && !schublade && !vorschau) { setDetail(null); setBreit(false); } };
+    const taste = (e) => {
+      if (e.key !== 'Escape' || gross || werkstatt || design || schublade || vorschau) return;
+      // Was zuletzt darüberliegt, schließt zuerst: der Assistent vor der Karten-Schublade.
+      if (assistent.offen) { setAssistent((a) => ({ ...a, offen: false })); return; }
+      setDetail(null); setBreit(false); setFokus({ ebene: 'stunde' });
+    };
     window.addEventListener('keydown', taste);
     return () => window.removeEventListener('keydown', taste);
-  }, [gross, werkstatt, design, schublade, vorschau]);
+  }, [gross, werkstatt, design, schublade, vorschau, assistent.offen]);
   const wissen = useEinheitWissen(stunde?.unterrichtseinheit_id);
   const { liste: katalog, finde } = useBausteinKatalog();
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -68,7 +78,7 @@ export default function StundenbauAssistent() {
   const kopf = { einheit: stunde.fach, thema: einheitTitel };
   const fachFarbe = getFachFarbe(stunde.fach);
   const bausteine = bk.bausteine || [];
-  const mitLaden = async (fn) => { setLaedt(true); try { await fn(); } catch { toast.error('Der Assistent hat nicht geantwortet. Bitte noch einmal versuchen.'); } finally { setLaedt(false); } };
+  const mitLaden = async (fn) => { setLaedt(true); try { return await fn(); } catch { toast.error('Der Assistent hat nicht geantwortet. Bitte noch einmal versuchen.'); } finally { setLaedt(false); } };
   // Immer gegen den neuesten Stand rechnen, damit parallel laufende Änderungen einander nicht überschreiben.
   const setzeBaustein = (b) => aendern((akt) => ({ bausteine: (akt.bausteine || []).map((x) => (x.id === b.id ? b : x)) }));
   const phasenfolge = bk.phasenfolge || [];
@@ -98,7 +108,7 @@ export default function StundenbauAssistent() {
     }
     aendern({ bausteine: bausteine.filter((x) => x.id !== bid) });
   };
-  const vorschlag = (wunsch) => mitLaden(async () => { setErsetzen(!wunsch && !bausteine.length ? false : !wunsch); await aendern({ vorschlaege: await vorschlagen(stunde, bk, wunsch, katalog) }); });
+  const vorschlag = (wunsch) => mitLaden(async () => { setErsetzen(!wunsch && !bausteine.length ? false : !wunsch); const v = await vorschlagen(stunde, bk, wunsch, katalog); await aendern({ vorschlaege: v }); return v.length; });
   // Vorschläge tragen ihren Phasennamen; beim Übernehmen landen sie in gleichnamigen (oder neuen) Phasen.
   const entscheiden = (vid, ja) => aendern((akt) => {
     const v = akt.vorschlaege.find((x) => x.id === vid);
@@ -106,7 +116,15 @@ export default function StundenbauAssistent() {
   });
   const alle = (ja) => aendern((akt) => ({ vorschlaege: [], ...(ja ? vorschlaegeEinordnen(akt, akt.vorschlaege, ersetzen) : {}) }));
   const mitStandardstunde = () => aendern((akt) => vorschlaegeEinordnen(akt, standardstunde(finde), true));
-  const ausarbeitenOeffnen = (bid) => setDetail({ id: bid, folie: 0, ausarbeiten: true });
+  // Karte öffnen = Fokus auf die Karte (mit Folien: auf die gezeigte Folie). „Ausarbeiten“ öffnet zusätzlich den
+  // Assistenten, denn dort stellt die Werkstatt ihre Rückfragen (die Lehrkraft hat ihn damit gerufen).
+  const karteOeffnen = (bid, folie = 0, ausarbeiten = false) => {
+    const b = bausteine.find((x) => x.id === bid);
+    setDetail({ id: bid, folie, ausarbeiten });
+    setFokus({ ebene: (b?.folien || []).length && !ausarbeiten ? 'folie' : 'karte' });
+  };
+  const karteSchliessen = () => { setDetail(null); setBreit(false); setFokus({ ebene: 'stunde' }); };
+  const ausarbeitenOeffnen = (bid) => { karteOeffnen(bid, 0, true); setAssistent((a) => ({ ...a, offen: true })); };
   // Arbeitsauftrag „Danach: vergleichen“ legt gleich hinter der Karte eine Gesprächskarte an (einmal je Karte).
   const danachKarte = (b, art) => {
     if (art !== 'vergleichen') return;
@@ -165,6 +183,25 @@ export default function StundenbauAssistent() {
   };
   const offenB = bausteine.find((b) => b.id === detail?.id);
   const designB = bausteine.find((b) => b.id === design?.bid);
+  // Fokus und Pfad des Assistenten (Konzept „Der Assistent“: Stunde › Einstieg › Karte „Im Buch“ › Folie 2).
+  const ebene = ['karte', 'folie'].includes(fokus.ebene) && !offenB ? 'stunde' : fokus.ebene;
+  const fokusPhase = ebene === 'phase' ? phasenfolge.find((p) => p.id === fokus.pid) : offenB ? phasenfolge.find((p) => p.id === offenB.phase_id) : null;
+  const folieNr = Math.min(detail?.folie || 0, Math.max((offenB?.folien || []).length - 1, 0));
+  const pfad = [
+    { label: 'Stunde', titel: 'Gespräch über die ganze Stunde', aktiv: ebene === 'stunde', onClick: () => setFokus({ ebene: 'stunde' }) },
+    ...(fokusPhase && ebene !== 'stunde' ? [{ label: fokusPhase.name || 'Phase', titel: 'Gespräch über diese Phase', aktiv: ebene === 'phase', onClick: () => setFokus({ ebene: 'phase', pid: fokusPhase.id }) }] : []),
+    ...(offenB && ['karte', 'folie'].includes(ebene) ? [{ label: `Karte „${offenB.titel || 'ohne Titel'}“`, titel: 'Neue Folien für diese Karte', aktiv: ebene === 'karte', onClick: () => setFokus({ ebene: 'karte' }) }] : []),
+    ...(offenB && ebene === 'folie' && (offenB.folien || []).length ? [{ label: `Folie ${folieNr + 1}`, aktiv: true }] : []),
+  ];
+  const kartenBreite = breit ? 'min(72vw,1100px)' : 'min(36rem,90vw)';
+  const schale = {
+    offen: assistent.offen, gross: assistent.gross, pfad,
+    rechts: offenB ? `calc(${kartenBreite} + 1rem)` : '1rem',
+    onOeffnen: () => setAssistent((a) => ({ ...a, offen: true })),
+    onSchliessen: () => setAssistent((a) => ({ ...a, offen: false })),
+    onGross: () => setAssistent((a) => ({ ...a, gross: !a.gross })),
+  };
+  const aufStunde = (e) => { if (e.target === e.currentTarget) setFokus({ ebene: 'stunde' }); };
 
   return (
     <div className="relative flex h-full overflow-hidden">
@@ -172,7 +209,7 @@ export default function StundenbauAssistent() {
       {bereich === 'bau' && (
         <Bibliothek fundament={bk.fundament} onHinzu={hinzu} onKategorieHinzu={(k, uk) => kategorieHinzu(k, uk)} onPhaseHinzu={phaseHinzu} />
       )}
-      <main className="min-w-0 flex-1 overflow-y-auto">
+      <main className="min-w-0 flex-1 overflow-y-auto" onClick={aufStunde}>
         {/* Eine Kopfleiste (Konzept „Benutzeroberfläche“): Pfad mit Stundenauswahl, Schubladen-Knöpfe, Dauer, Vorschau, Start. */}
         <Kopfleiste>
           <span className="h-6 w-1.5 shrink-0 rounded-full" style={{ background: fachFarbe }} title={stunde.fach} />
@@ -197,20 +234,27 @@ export default function StundenbauAssistent() {
             <UnterrichtStartenButton stunde={stunde} />
           </div>
         </Kopfleiste>
-        <div className="mx-auto max-w-6xl space-y-5 px-8 py-6">
+        <div className="mx-auto max-w-6xl space-y-5 px-8 pb-24 pt-6" onClick={aufStunde}>
           {(
             <>
               {!bausteine.length && <Weiterbearbeiten stunde={stunde} />}
-              <AssistentLeiste laedt={laedt} leer={!bausteine.length} geplant={offeneKarten.length} onVorschlag={vorschlag}
-                onStandardstunde={mitStandardstunde} onAllesAusarbeiten={allesAusarbeiten} />
+              {!bausteine.length && !(bk.vorschlaege || []).length && (
+                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed p-4">
+                  <span className="mr-2 text-sm text-muted-foreground">Eine leere Stunde. Wie willst du anfangen?</span>
+                  <Button size="sm" disabled={laedt} onClick={mitStandardstunde} title="Einstieg, Erklären, Übung, Vergleichen, Hausaufgabe als geplante Karten"><LayoutList className="h-4 w-4" /> Mit der Standardstunde beginnen</Button>
+                  <Button size="sm" variant="outline" onClick={() => { setFokus({ ebene: 'stunde' }); setAssistent((a) => ({ ...a, offen: true })); }}><Sparkles className="h-4 w-4" /> Mit dem Assistenten planen</Button>
+                  <span className="text-xs text-muted-foreground">oder links eine Karte aus der Bibliothek wählen</span>
+                </div>
+              )}
               <VorschlagsBereich vorschlaege={bk.vorschlaege} kopf={kopf} onEntscheiden={entscheiden} onAlle={alle} ersetzen={ersetzen} onErsetzen={setErsetzen} />
               <AltinhalteHinweis offen={bk.offen}
                 onUebernehmen={(i) => aendern({ bausteine: [...bausteine, neuerBaustein('inhalt', { titel: bk.offen[i].titel, folien: bk.offen[i].folien })], offen: bk.offen.filter((_, j) => j !== i) })}
                 onVerwerfen={(i) => aendern({ offen: bk.offen.filter((_, j) => j !== i) })} />
               <AblaufZeitleiste phasenfolge={phasenfolge} bausteine={bausteine} kopf={kopf} onPatch={aendern} aktivId={offenB?.id}
+                fokusPhaseId={assistent.offen && ebene === 'phase' ? fokus.pid : null} onPhaseFokus={(pid) => setFokus({ ebene: 'phase', pid })}
                 onLeerHinzu={(pid) => kategorieHinzu('frei', null, pid)} onKategorie={kategorieSetzen} onZustand={zustandSetzen}
                 onAusarbeiten={ausarbeitenOeffnen} arbeiten={arbeiten}
-                onOeffnen={(bid, folie) => setDetail({ id: bid, folie })} onAnsehen={(bid, folie) => setGross({ bid, folie })} onEntfernen={entfernen}
+                onOeffnen={(bid, folie) => karteOeffnen(bid, folie || 0)} onAnsehen={(bid, folie) => setGross({ bid, folie })} onEntfernen={entfernen}
                 onFolieHinzu={(b, f) => setzeBaustein({ ...b, folien: [...b.folien, f] })}
                 onFolien={(b, folien) => setzeBaustein({ ...b, folien })}
                 onBearbeiten={(b, i) => setDesign({ bid: b.id, i })} onTitel={(b, titel, zeit) => setzeBaustein(zeit ? { ...b, ...zeit } : { ...b, titel, titel_auto: false })} />
@@ -222,14 +266,16 @@ export default function StundenbauAssistent() {
           )}
         </div>
       </main>
-      {offenB && bereich === 'bau' && <div className="absolute inset-0 z-20 bg-black/25 animate-in fade-in duration-200" onClick={() => { setDetail(null); setBreit(false); }} />}
+      {offenB && bereich === 'bau' && <div className="absolute inset-0 z-20 bg-black/25 animate-in fade-in duration-200" onClick={karteSchliessen} />}
       {gross && <Grossansicht b={bausteine.find((x) => x.id === gross.bid)} start={gross.folie || 0} kopf={kopf} onSchliessen={() => setGross(null)}
-        onBearbeiten={(i) => { setDetail({ id: gross.bid, folie: i }); setGross(null); }} />}
+        onBearbeiten={(i) => { karteOeffnen(gross.bid, i); setGross(null); }} />}
       {offenB && bereich === 'bau' && (
-        <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} startFolie={detail.folie || 0} ausarbeiten={!!detail.ausarbeiten} breit={breit} onBreit={() => setBreit(!breit)}
+        <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} nr={folieNr} onNr={(n) => setDetail((d) => ({ ...d, folie: n }))} breit={breit} onBreit={() => setBreit(!breit)}
+          onAssistent={() => { setFokus({ ebene: (offenB.folien || []).length ? 'folie' : 'karte' }); setAssistent((a) => ({ ...a, offen: true })); }}
+          onAusarbeiten={() => ausarbeitenOeffnen(offenB.id)}
           onAendern={setzeBaustein} onKategorie={(w) => kategorieSetzen(offenB, w)} onDanach={danachKarte} onHausaufgabe={hausaufgabe} planung={ablaufAusPlanung(bk)}
           onUebung={(karte, art) => setWerkstatt({ bid: karte.id, art })} uebungStand={uebungStand}
-          onSchliessen={() => { setDetail(null); setBreit(false); }} onDesign={(i) => setDesign({ bid: offenB.id, i })} />
+          onSchliessen={karteSchliessen} onDesign={(i) => setDesign({ bid: offenB.id, i })} />
       )}
       <FolienDesignerDialog folie={designB?.folien[design.i] || null} onAbbrechen={() => setDesign(null)}
         onOk={(f) => { setzeBaustein({ ...designB, folien: designB.folien.map((x, j) => (j === design.i ? f : x)) }); setDesign(null); }} />
@@ -254,6 +300,16 @@ export default function StundenbauAssistent() {
         </Schublade>
       )}
       {vorschau && <StundenVorschau bausteine={bausteine} phasenfolge={phasenfolge} kopf={kopf} onSchliessen={() => setVorschau(false)} />}
+      {/* Der schwebende Assistent: geschlossen nur der Knopf; offen je nach Fokus Karte/Folie oder Stunde/Phase. */}
+      {!assistent.offen ? <SchwebenderAssistent {...schale} />
+        : offenB && ['karte', 'folie'].includes(ebene) ? (
+          <KartenAssistent key={offenB.id} schale={schale} b={offenB} finde={finde} stunde={stunde} bk={bk} stundeKi={kiStunde(stunde, bk)}
+            nr={folieNr} setNr={(n) => setDetail((d) => ({ ...d, folie: n }))} ebene={ebene} ausarbeiten={!!detail?.ausarbeiten}
+            onAendern={setzeBaustein} onEbene={(e) => setFokus({ ebene: e })} />
+        ) : (
+          <StundenAssistent schale={schale} stunde={stunde} bk={bk} fokus={ebene === 'phase' ? fokus : { ebene: 'stunde' }} aendern={aendern} laedt={laedt}
+            offeneKarten={offeneKarten.length} onVorschlag={vorschlag} onStandardstunde={mitStandardstunde} onAllesAusarbeiten={allesAusarbeiten} />
+        )}
       <FundamentPanel offen={fundOffen} onOffen={setFundOffen} fundament={bk.fundament} onAendern={(fundament) => aendern({ fundament })} />
     </div>
   );

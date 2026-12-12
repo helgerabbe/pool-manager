@@ -10,7 +10,7 @@ import { folieVerschieben, methodenFarben, neuePhase } from '@/lib/stundenbaukas
  * Bausteine lassen sich innerhalb und zwischen Phasen ziehen; Phasen sind benennbar,
  * verschiebbar und dürfen leer sein. Änderungen gehen als Patch { bausteine | phasenfolge } hinaus.
  */
-export default function AblaufZeitleiste({ phasenfolge, bausteine, kopf, aktivId, onPatch, onLeerHinzu, onOeffnen, onAnsehen, onEntfernen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onKategorie, onZustand, onAusarbeiten, arbeiten = [] }) {
+export default function AblaufZeitleiste({ phasenfolge, bausteine, kopf, aktivId, fokusPhaseId, onPhaseFokus, onPatch, onLeerHinzu, onOeffnen, onAnsehen, onEntfernen, onFolieHinzu, onFolien, onBearbeiten, onTitel, onKategorie, onZustand, onAusarbeiten, arbeiten = [] }) {
   const farben = methodenFarben(bausteine);
   const inPhase = (pid) => bausteine.filter((b) => b.phase_id === pid);
   const nr = {};
@@ -49,7 +49,7 @@ export default function AblaufZeitleiste({ phasenfolge, bausteine, kopf, aktivId
       <div className="space-y-1">
         {phasenfolge.map((p, i) => (
           <React.Fragment key={p.id}>
-            <PhasenContainer phase={p} nr={i + 1} anzahl={phasenfolge.length} bausteine={inPhase(p.id)}
+            <PhasenContainer phase={p} nr={i + 1} anzahl={phasenfolge.length} bausteine={inPhase(p.id)} fokussiert={fokusPhaseId === p.id} onFokus={onPhaseFokus ? () => onPhaseFokus(p.id) : undefined}
               onName={(name) => setzePhasen(phasenfolge.map((x) => (x.id === p.id ? { ...x, name } : x)))}
               onHoch={() => tauschen(i, i - 1)} onRunter={() => tauschen(i, i + 1)} onEntfernen={() => aufloesen(i)}
               onLeerHinzu={() => onLeerHinzu(p.id)}>
