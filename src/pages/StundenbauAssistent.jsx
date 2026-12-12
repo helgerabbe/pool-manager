@@ -21,7 +21,7 @@ import { base44 } from '@/api/base44Client';
 import { vorschlagen, mitVorlage, standardstunde, fuellen } from '@/lib/kiBaukasten';
 import AblaufZeitleiste from '@/components/baukasten/AblaufZeitleiste';
 import Bibliothek from '@/components/baukasten/Bibliothek';
-import Grossansicht from '@/components/baukasten/Grossansicht';
+import Folienfenster from '@/components/baukasten/folien/Folienfenster';
 import FundamentPanel from '@/components/baukasten/FundamentPanel';
 import SchwebenderAssistent from '@/components/baukasten/assistent/SchwebenderAssistent';
 import StundenAssistent from '@/components/baukasten/assistent/StundenAssistent';
@@ -29,7 +29,6 @@ import KartenAssistent from '@/components/baukasten/assistent/KartenAssistent';
 import VorschlagsBereich from '@/components/baukasten/VorschlagsBereich';
 import EditorPanel from '@/components/baukasten/EditorPanel';
 import AltinhalteHinweis from '@/components/baukasten/AltinhalteHinweis';
-import FolienDesignerDialog from '@/components/baukasten/FolienDesignerDialog';
 import UnterrichtStartenButton from '@/components/baukasten/UnterrichtStartenButton';
 import StundenTitelFeld from '@/components/baukasten/StundenTitelFeld';
 import { REITER } from '@/components/baukasten/wissen/WissensLeiste';
@@ -48,7 +47,6 @@ export default function StundenbauAssistent() {
   const [detail, setDetail] = React.useState(null);
   const [laedt, setLaedt] = React.useState(false);
   const [ersetzen, setErsetzen] = React.useState(false);
-  const [design, setDesign] = React.useState(null);
   const bereich = 'bau'; // Die Arbeitsfläche ist immer da; alles andere öffnet eine Schublade.
   const [schublade, setSchublade] = React.useState(null); // 'fach' | 'mat' | 'lg' | 'bisher'
   const [vorschau, setVorschau] = React.useState(false);
@@ -56,21 +54,21 @@ export default function StundenbauAssistent() {
   const [arbeiten, setArbeiten] = React.useState([]);
   const [werkstatt, setWerkstatt] = React.useState(null); // { bid, art } – Übungswerkstatt (Etappe 5)
   const [uebungStand, setUebungStand] = React.useState(0);
-  const [gross, setGross] = React.useState(null); // { bid, folie } – Großansicht einer Folie
+  const [gross, setGross] = React.useState(null); // { bid, folie } – Folienfenster (Etappe 7)
   // Schwebender Assistent (Etappe 6): offen/groß und Fokus (Stunde, Phase; Karte/Folie folgt der offenen Karte).
   const [assistent, setAssistent] = React.useState({ offen: false, gross: false });
   const [fokus, setFokus] = React.useState({ ebene: 'stunde' });
   // Escape schließt die Schublade (die Großansicht und Fenster kümmern sich selbst darum).
   React.useEffect(() => {
     const taste = (e) => {
-      if (e.key !== 'Escape' || gross || werkstatt || design || schublade || vorschau) return;
+      if (e.key !== 'Escape' || gross || werkstatt || schublade || vorschau) return;
       // Was zuletzt darüberliegt, schließt zuerst: der Assistent vor der Karten-Schublade.
       if (assistent.offen) { setAssistent((a) => ({ ...a, offen: false })); return; }
       setDetail(null); setBreit(false); setFokus({ ebene: 'stunde' });
     };
     window.addEventListener('keydown', taste);
     return () => window.removeEventListener('keydown', taste);
-  }, [gross, werkstatt, design, schublade, vorschau, assistent.offen]);
+  }, [gross, werkstatt, schublade, vorschau, assistent.offen]);
   const wissen = useEinheitWissen(stunde?.unterrichtseinheit_id);
   const { liste: katalog, finde } = useBausteinKatalog();
   if (!stunde) return <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -182,7 +180,7 @@ export default function StundenbauAssistent() {
     else toast.success('Alle Karten sind ausgearbeitet. Bitte prüfe sie und setze sie dann auf „fertig“.');
   };
   const offenB = bausteine.find((b) => b.id === detail?.id);
-  const designB = bausteine.find((b) => b.id === design?.bid);
+  const grossB = bausteine.find((b) => b.id === gross?.bid);
   // Fokus und Pfad des Assistenten (Konzept „Der Assistent“: Stunde › Einstieg › Karte „Im Buch“ › Folie 2).
   const ebene = ['karte', 'folie'].includes(fokus.ebene) && !offenB ? 'stunde' : fokus.ebene;
   const fokusPhase = ebene === 'phase' ? phasenfolge.find((p) => p.id === fokus.pid) : offenB ? phasenfolge.find((p) => p.id === offenB.phase_id) : null;
@@ -257,7 +255,7 @@ export default function StundenbauAssistent() {
                 onOeffnen={(bid, folie) => karteOeffnen(bid, folie || 0)} onAnsehen={(bid, folie) => setGross({ bid, folie })} onEntfernen={entfernen}
                 onFolieHinzu={(b, f) => setzeBaustein({ ...b, folien: [...b.folien, f] })}
                 onFolien={(b, folien) => setzeBaustein({ ...b, folien })}
-                onBearbeiten={(b, i) => setDesign({ bid: b.id, i })} onTitel={(b, titel, zeit) => setzeBaustein(zeit ? { ...b, ...zeit } : { ...b, titel, titel_auto: false })} />
+                onBearbeiten={(b, i) => setGross({ bid: b.id, folie: i })} onTitel={(b, titel, zeit) => setzeBaustein(zeit ? { ...b, ...zeit } : { ...b, titel, titel_auto: false })} />
               {stunde.planer_stand?.entwurf?.phasen?.length > 0 && (
                 <button onClick={() => window.confirm('Ablauf und Fundament aus der Planung neu übernehmen? Der jetzige Ablauf wird ersetzt.') && aendern({ ...ueberfuehren(stunde), phasenfolge: undefined })}
                   className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><RefreshCw className="h-3 w-3" /> Aus der Planung neu übernehmen</button>
@@ -267,18 +265,20 @@ export default function StundenbauAssistent() {
         </div>
       </main>
       {offenB && bereich === 'bau' && <div className="absolute inset-0 z-20 bg-black/25 animate-in fade-in duration-200" onClick={karteSchliessen} />}
-      {gross && <Grossansicht b={bausteine.find((x) => x.id === gross.bid)} start={gross.folie || 0} kopf={kopf} onSchliessen={() => setGross(null)}
-        onBearbeiten={(i) => { karteOeffnen(gross.bid, i); setGross(null); }} />}
+      {/* Folienfenster: Klick auf eine Folie (Konzept „Folien“); speichert die Folien der Karte als Ganzes. */}
+      {grossB && (
+        <Folienfenster key={grossB.id} b={grossB} start={gross.folie || 0} kopf={kopf} onSchliessen={() => setGross(null)}
+          onSpeichern={(folien) => aendern((akt) => ({ bausteine: (akt.bausteine || []).map((x) => (x.id === grossB.id ? { ...x, folien } : x)) }))}
+          onKarte={(i) => { setGross(null); karteOeffnen(grossB.id, i); }} />
+      )}
       {offenB && bereich === 'bau' && (
         <EditorPanel b={offenB} kopf={kopf} stundeKi={kiStunde(stunde, bk)} nr={folieNr} onNr={(n) => setDetail((d) => ({ ...d, folie: n }))} breit={breit} onBreit={() => setBreit(!breit)}
           onAssistent={() => { setFokus({ ebene: (offenB.folien || []).length ? 'folie' : 'karte' }); setAssistent((a) => ({ ...a, offen: true })); }}
           onAusarbeiten={() => ausarbeitenOeffnen(offenB.id)}
           onAendern={setzeBaustein} onKategorie={(w) => kategorieSetzen(offenB, w)} onDanach={danachKarte} onHausaufgabe={hausaufgabe} planung={ablaufAusPlanung(bk)}
           onUebung={(karte, art) => setWerkstatt({ bid: karte.id, art })} uebungStand={uebungStand}
-          onSchliessen={karteSchliessen} onDesign={(i) => setDesign({ bid: offenB.id, i })} />
+          onSchliessen={karteSchliessen} onDesign={(i) => setGross({ bid: offenB.id, folie: i })} />
       )}
-      <FolienDesignerDialog folie={designB?.folien[design.i] || null} onAbbrechen={() => setDesign(null)}
-        onOk={(f) => { setzeBaustein({ ...designB, folien: designB.folien.map((x, j) => (j === design.i ? f : x)) }); setDesign(null); }} />
       {werkstatt && (() => {
         const karte = bausteine.find((x) => x.id === werkstatt.bid);
         if (!karte) return null;

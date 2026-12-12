@@ -98,7 +98,7 @@ export default function EditorPanel({ b, kopf, stundeKi, nr: nrAussen, onNr, bre
             </>}
             <div className="ml-auto flex items-center gap-1">
               <FolieHinzuButton onFolie={(f) => { const l = [...folien]; l.splice(folien.length ? i + 1 : 0, 0, f); setze({ folien: l }); setNr(folien.length ? i + 1 : 0); }} />
-              {folie && istFreieFolie(folie) && <button onClick={() => onDesign(i)} title="Im Foliendesigner bearbeiten" className="rounded p-1.5 text-muted-foreground hover:bg-muted"><Pencil className="h-4 w-4" /></button>}
+              {folie && <button onClick={() => onDesign(i)} title="Im Folienfenster öffnen" className="rounded p-1.5 text-muted-foreground hover:bg-muted"><Pencil className="h-4 w-4" /></button>}
               {folie && <button onClick={() => setFein(!fein)} disabled={b.vorlage} title={b.vorlage ? 'Erst die Methode füllen' : 'Manueller Feinschliff: verschieben, ausblenden, Texte per Doppelklick'} className={`rounded p-1.5 hover:bg-muted disabled:opacity-30 ${fein ? 'bg-primary text-primary-foreground hover:bg-primary' : 'text-muted-foreground'}`}><SlidersHorizontal className="h-4 w-4" /></button>}
               {folie && <button onClick={loeschen} title="Folie löschen" className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive"><Trash2 className="h-4 w-4" /></button>}
             </div>
