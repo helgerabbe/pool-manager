@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Monitor, Tablet, Undo2, Redo2, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Monitor, Tablet, Undo2, Redo2, Plus, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import FolieAnzeige from '@/components/aktivitaetengalerie/foliensatz/FolieAnzeige';
 import { folienName } from '@/lib/stundenbaukasten';
@@ -9,6 +9,7 @@ import FolienLeinwand, { useEinpassen, ElementSchicht } from './FolienLeinwand';
 import Werkzeugleiste, { WERKZEUG } from './Werkzeuge';
 import ElementLeiste from './ElementLeiste';
 import GriffLeiste from './GriffLeiste';
+import Probelauf, { kannAusprobieren } from './Probelauf';
 import { GriffKontext } from '@/components/aktivitaetengalerie/foliensatz/griffe/Griffe';
 
 const neueId = () => `e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -20,7 +21,7 @@ const tippt = (t) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName) || t?.
  * „Speichern“ übernimmt, „Abbrechen“ verwirft. Freie Folien sind voll bearbeitbar; Vorlagenfolien über ihre Griffe
  * (benannte Texte, Bild, Funktionsfelder; siehe griffe/Griffe.jsx).
  */
-export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchliessen, onKarte }) {
+export default function Folienfenster({ b, start = 0, kopf, stundeId, onSpeichern, onSchliessen, onKarte }) {
   const [folien, setFolien] = React.useState(() => JSON.parse(JSON.stringify(b.folien || [])));
   const [nr, setNr] = React.useState(start);
   const [ansicht, setAnsicht] = React.useState('lehrer');
@@ -29,6 +30,7 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
   const [geaendert, setGeaendert] = React.useState(false);
   const [griffWahl, setGriffWahl] = React.useState(null);
   const [griffe, setGriffe] = React.useState([]);
+  const [probe, setProbe] = React.useState(false); // Ausprobieren: Probelauf mit Schülergerät und Tafel
   const verlauf = React.useRef([]);
   const zukunft = React.useRef([]);
   const [, zeichnen] = React.useReducer((x) => x + 1, 0);
@@ -56,7 +58,7 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
   };
   const folieSetzen = (patch) => { merke(); setFolien((l) => l.map((x, j) => (j === i ? { ...x, ...patch } : x))); };
   const setzeEl = (patch) => aendern((l) => l.map((x) => (x.id === gewaehlt ? { ...x, ...patch } : x)));
-  const blaettern = (n) => { setNr(Math.max(0, Math.min(n, folien.length - 1))); setGewaehlt(null); setBearbeite(null); setGriffWahl(null); };
+  const blaettern = (n) => { setProbe(false); setNr(Math.max(0, Math.min(n, folien.length - 1))); setGewaehlt(null); setBearbeite(null); setGriffWahl(null); };
 
   // Griffe der Vorlagenfolien: Texte in folie[name], Lage in folie.lage[ansicht][name] (still = Teil einer Geste).
   const feldSetzen = (name, wert, still) => {
@@ -114,6 +116,7 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
   tasten.current = (e) => {
     const strg = e.ctrlKey || e.metaKey;
     if (tippt(e.target)) return;
+    if (probe) { if (e.key === 'Escape') { e.preventDefault(); setProbe(false); } return; }
     if (strg && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) vor(); else zurueck(); return; }
     if (strg && e.key.toLowerCase() === 'y') { e.preventDefault(); vor(); return; }
     if (strg && e.key.toLowerCase() === 'd') { e.preventDefault(); duplizieren(); return; }
@@ -158,11 +161,17 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
               <input type="checkbox" checked={!!f.schueler_wie_tafel} onChange={(e) => folieSetzen({ schueler_wie_tafel: e.target.checked })} /> wie die Tafel
             </label>
           )}
+          {kannAusprobieren(f, b) && !probe && (
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => { setProbe(true); setGewaehlt(null); setGriffWahl(null); setBearbeite(null); }} title="Probelauf: als Schüler etwas tun und sehen, was an der Tafel passiert">
+              <PlayCircle className="h-4 w-4" /> Ausprobieren
+            </Button>
+          )}
           <Button variant="outline" size="sm" onClick={abbrechen}>Abbrechen</Button>
           <Button size="sm" onClick={speichern} disabled={!geaendert}>Speichern</Button>
         </div>
 
-        {/* Arbeitsbereich */}
+        {/* Arbeitsbereich (oder Probelauf) */}
+        {probe ? <Probelauf f={f} b={b} kopf={kopf} stundeId={stundeId} onEnde={() => setProbe(false)} /> : (
         <div className="flex min-h-0 flex-1">
           <Werkzeugleiste onNeu={(k) => hinzu(k)} />
           <div className="relative min-h-0 min-w-0 flex-1 bg-muted/40 p-5">
@@ -185,6 +194,8 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
               onKarte={() => { if (geaendert) onSpeichern(folien); onKarte?.(i); }} />
           )}
         </div>
+
+        )}
 
         {/* Folien der Karte */}
         <div className="flex items-center gap-2 overflow-x-auto border-t px-4 py-2">
