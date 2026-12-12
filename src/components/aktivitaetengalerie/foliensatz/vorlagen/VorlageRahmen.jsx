@@ -8,6 +8,7 @@ import FolienTimer from './FolienTimer';
 import TabletKopfAktionen from './TabletKopfAktionen';
 import SchrittPunkte from './SchrittPunkte';
 import NotizHeft from './NotizHeft';
+import { Funktionsfeld } from '../griffe/Griffe';
 
 /** Fester Folienrahmen: Off-White, Folientyp-Ecke, Kopfleiste, Status oben rechts, Steuerung unten rechts. */
 export default function VorlageRahmen({ folie, kopf, klein, tablet, children }) {
@@ -42,8 +43,8 @@ export default function VorlageRahmen({ folie, kopf, klein, tablet, children }) 
           {!['runden', 'zufall', 'raum', 'ablauf'].includes(folie.vorlage) && (['aufgabe', 'reflexion'].includes(folie.folientyp) || (folie.folientyp === 'organisation' && folie.minuten > 0)) && <FolienTimer key={folie.id || folie.titel} start={folie.minuten || 5} nurAnzeige={tablet} />}
         </div>
         {tablet
-          ? <div className={`relative flex flex-col gap-4 px-10 pb-5 pt-16 ${folie.kein_scroll ? 'overflow-hidden' : ''}`} style={folie.kein_scroll ? { height: FOLIE_H } : { minHeight: FOLIE_H }}><div className="flex flex-1 flex-col">{children}</div><Knopf knopf={knopf} /></div>
-          : <><div className="absolute inset-x-10 bottom-24 top-16 flex flex-col">{children}</div><div className="absolute bottom-6 right-8"><Knopf knopf={knopf} /></div></>}
+          ? <div className={`relative flex flex-col gap-4 px-10 pb-5 pt-16 ${folie.kein_scroll ? 'overflow-hidden' : ''}`} style={folie.kein_scroll ? { height: FOLIE_H } : { minHeight: FOLIE_H }}><div className="flex flex-1 flex-col">{children}</div><Funktionsfeld f={folie} name="weiter" label="Weiter-Knopf" className="ml-auto w-fit"><Knopf knopf={knopf} /></Funktionsfeld></div>
+          : <><div className="absolute inset-x-10 bottom-24 top-16 flex flex-col">{children}</div><div className="absolute bottom-6 right-8"><Funktionsfeld f={folie} name="weiter" label="Weiter-Knopf"><Knopf knopf={knopf} /></Funktionsfeld></div></>}
       </div>
     </div>
   );
