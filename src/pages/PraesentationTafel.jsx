@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Hand, CheckCircle2, Users, X, Loader2 } from
 import { useLiveRaum, useLiveMeldungen } from '@/hooks/useLiveRaum';
 import LiveTafelSchritt from '@/components/praesentation/LiveTafelSchritt';
 import LiveBeitrittCode from '@/components/praesentation/LiveBeitrittCode';
+import { KanalKontext } from '@/components/aktivitaetengalerie/foliensatz/live/Kanal';
 
 /** Tafel der Lehrkraft im Präsentationsmodus: zeigt den Schritt und steuert alle Tablets. */
 export default function PraesentationTafel() {
@@ -23,11 +24,17 @@ export default function PraesentationTafel() {
   const namen = new Set(meldungen.filter((m) => m.art === 'beitritt').map((m) => m.created_by_id || m.schueler_name));
   const fertig = new Set(meldungen.filter((m) => m.art === 'fertig' && m.schritt === nr).map((m) => m.created_by_id)).size;
   const meldend = meldungen.filter((m) => m.art === 'melden' && m.schritt === nr);
+  // Kanal für die Live-Vorlagen der Tafel (Etappe 7): echte Teilnehmer; Meldungen des aktuellen Schritts.
+  const kanal = {
+    ich: null, senden: () => {},
+    teilnehmer: [...new Set(meldungen.filter((m) => m.art === 'beitritt').map((m) => m.schueler_name).filter(Boolean))],
+    meldungen: meldungen.filter((m) => m.art !== 'beitritt' && m.schritt === nr).map((m) => ({ id: m.id, typ: m.art, von: m.schueler_name, daten: m.daten || {}, zeit: m.created_date })).reverse(),
+  };
 
   return (
     <div className="h-full flex flex-col bg-card">
       <div className="flex-1 min-h-0">
-        {nr < 0 ? <LiveBeitrittCode raum={raum} anzahl={namen.size} /> : <LiveTafelSchritt schritt={raum.schritte[nr]} nr={nr + 1} gesamt={gesamt} />}
+        {nr < 0 ? <LiveBeitrittCode raum={raum} anzahl={namen.size} /> : <KanalKontext.Provider value={kanal}><LiveTafelSchritt schritt={raum.schritte[nr]} nr={nr + 1} gesamt={gesamt} /></KanalKontext.Provider>}
       </div>
       <div className="border-t bg-muted/40 px-4 py-2 flex items-center gap-3 text-sm">
         <span className="font-mono font-bold text-primary">Code {raum.code}</span>

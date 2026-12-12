@@ -19,15 +19,10 @@ export default function BegruessungBild({ ansicht, folie, fach }) {
       {ansicht !== 'lehrer' && <Funktionsfeld f={folie} name="warten" label="Warten auf Freigabe"><StoppHinweis text="Gleich geht es los. Deine Lehrkraft gibt frei." /></Funktionsfeld>}
       {ansicht === 'lehrer' && (
         <Funktionsfeld f={folie} name="anmeldung" label="Anmeldungen">
-          {kanal ? (
-            <p className="mt-2 text-[10px]">{kanal.teilnehmer.length} angemeldet: {kanal.teilnehmer.join(', ')}</p>
-          ) : (
-            <div className="mt-2 space-y-1 text-[10px]">
-              <span>18 von 24 angemeldet · </span>
-              <button onClick={() => setOffen(!offen)} className="inline-flex items-center gap-1 rounded-full border border-[#D6DCE5] bg-white px-2 py-0.5"><UserX className="h-3 w-3" />{offen ? 'Ausblenden' : 'Wer fehlt noch?'}</button>
-              {offen && <div className="flex flex-wrap justify-center gap-1">{FEHLEN.map((n) => <span key={n} className="rounded-full bg-[#EEF0F3] px-2 py-0.5 text-[#6A7181]">{n}</span>)}</div>}
-            </div>
-          )}
+          {/* Echte Anmeldungen aus dem Kanal (Live-Tafel, Probelauf); sonst ein neutraler Hinweis statt erfundener Namen. */}
+          <p className="mt-2 text-[10px] text-[#6A7181]">
+            {kanal ? `${kanal.teilnehmer.length} angemeldet${kanal.teilnehmer.length ? `: ${kanal.teilnehmer.join(', ')}` : ''}` : 'Hier erscheint, wer sich angemeldet hat.'}
+          </p>
         </Funktionsfeld>
       )}
     </div>

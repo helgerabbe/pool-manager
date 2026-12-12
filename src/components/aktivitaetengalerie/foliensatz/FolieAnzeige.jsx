@@ -11,7 +11,9 @@ import { AnsichtKontext } from './griffe/Griffe';
 // Nur diese älteren Standardfolien sind kleine Skizzen und werden vergrößert (1,8-fach). Damit sie danach genau die
 // Folienbreite füllen statt links und rechts abgeschnitten zu werden, sind sie vorher 55 % breit (2026-12-12).
 // Alle anderen (auch jede neue Standardfolie) füllen die Folie selbst und werden nie vergrößert.
-const SKIZZE = ['positionierung', 'abstimmung', 'sammlung', 'sammlung_procontra', 'einschub', 'begruessung', 'reflexion', 'lernort', 'aufgabenerklaerung', 'zuhoeren', 'partner_analog', 'partner', 'klassenmodus'];
+const SKIZZE = ['positionierung', 'abstimmung', 'sammlung', 'sammlung_procontra', 'einschub', 'begruessung', 'reflexion', 'lernort', 'aufgabenerklaerung', 'zuhoeren', 'partner_analog', 'partner', 'klassenmodus', 'start'];
+// Diese sind nur auf dem Schülergerät kleine Skizzen (die Tafel füllt die Folie selbst).
+const SKIZZE_GERAET = ['kartenabfrage'];
 
 /** Zeigt eine Folie: neue Folien über feste Vorlagen, ältere Folien über die freien Elemente. */
 export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf }) {
@@ -27,7 +29,7 @@ export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf })
         // Echte Ankündigung: eigener Text und eigenes Bild, kein Beispiel mehr (Etappe 7).
         ? <VorlagenInhalt f={{ ...ANKUENDIGUNG_BEISPIEL, ...folie, vorlage: 'fokus', titel: folie.titel ?? '', satz: folie.satz ?? folie.text ?? '', bild: folie.bild ?? null }} />
         : folie.vorlage === 'standard'
-        ? <div className={`flex flex-1 items-center justify-center ${SKIZZE.includes(folie.standard) ? 'mx-auto w-[55%] origin-center scale-[1.8]' : 'w-full'}`}><CiStandardBild art={folie.standard} ansicht={ansicht} folie={folie} kopf={kopf} /></div>
+        ? <div className={`flex flex-1 items-center justify-center ${SKIZZE.includes(folie.standard) || (ansicht === 'schueler' && SKIZZE_GERAET.includes(folie.standard)) ? 'mx-auto w-[55%] origin-center scale-[1.8]' : 'w-full'}`}><CiStandardBild art={folie.standard} ansicht={ansicht} folie={folie} kopf={kopf} /></div>
         : ansicht === 'schueler' ? <TabletInhalt f={folie} /> : <VorlagenInhalt f={folie} />}
     </VorlageRahmen>
     </AnsichtKontext.Provider>
