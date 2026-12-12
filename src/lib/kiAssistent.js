@@ -24,6 +24,15 @@ function ablaufText(bk) {
   }).join('\n');
 }
 
+// Was auf einer Folie steht (nur Textfelder mit Inhalt), damit der Assistent über die echte Folie spricht.
+const FOLIEN_FELDER = ['titel', 'untertitel', 'satz', 'inhalt', 'frage', 'auftrag', 'hinweis', 'methodisch'];
+function folieText(f) {
+  if (!f) return '(keine Folie)';
+  const teile = FOLIEN_FELDER.filter((k) => typeof f[k] === 'string' && f[k].trim()).map((k) => `${k}: ${f[k].trim()}`);
+  ['punkte', 'satzimpulse'].forEach((k) => { if (Array.isArray(f[k]) && f[k].length) teile.push(`${k}: ${f[k].join(' | ')}`); });
+  return `Vorlage ${f.standard || f.vorlage || f.folientyp || 'frei'}; ${teile.join('; ') || 'ohne Text'}`;
+}
+
 function fokusText(bk, fokus) {
   if (fokus.ebene === 'phase') {
     const p = (bk.phasenfolge || []).find((x) => x.id === fokus.pid);
@@ -31,7 +40,10 @@ function fokusText(bk, fokus) {
   }
   if (fokus.ebene === 'karte' || fokus.ebene === 'folie') {
     const b = (bk.bausteine || []).find((x) => x.id === fokus.bid);
-    return `Die Lehrkraft schaut gerade auf die Karte „${b?.titel || 'ohne Titel'}“${fokus.ebene === 'folie' ? ` (Folie ${(fokus.folie || 0) + 1})` : ''}.`;
+    const folien = b?.folien || [];
+    const karte = `Die Lehrkraft schaut gerade auf die Karte „${b?.titel || 'ohne Titel'}“ (${b?.beschreibung || 'ohne Beschreibung'}). Sie hat ${folien.length} Folie(n): ${folien.map((f, j) => `${j + 1}. ${f.titel || f.standard || 'Folie'}`).join(', ') || 'noch keine'}.`;
+    if (fokus.ebene !== 'folie') return karte;
+    return `${karte}\nIm Fokus ist Folie ${(fokus.folie || 0) + 1}. Dort steht tatsächlich: ${folieText(folien[fokus.folie || 0])}\nBeurteile die Folie nach diesem Inhalt, nicht nach dem Kartentitel.`;
   }
   return 'Die Lehrkraft schaut auf die ganze Stunde (Struktur, Methodenmix, Abwechslung, Zeit).';
 }
