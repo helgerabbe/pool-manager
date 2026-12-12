@@ -81,10 +81,12 @@ export default function SchwebenderAssistent({ offen, gross, rechts = '1rem', on
 /** Eine Gesprächszeile; „- “-Zeilen werden zur Liste. */
 export function Nachricht({ m }) {
   const zeilen = String(m.content || '').split('\n').filter((z) => z.trim());
-  const liste = zeilen.length > 1 && zeilen.every((z) => /^\s*[-•]\s/.test(z) || !/^\s*[-•]\s/.test(zeilen[1]));
+  const punkt = (z) => /^\s*[-•*]\s/.test(z);
   return (
-    <div className={`rounded-xl px-3 py-2 text-sm ${m.role === 'user' ? 'ml-8 bg-muted' : 'mr-6 border bg-card'}`}>
-      {liste ? zeilen.map((z, j) => <p key={j} className={/^\s*[-•]\s/.test(z) ? 'pl-3 -indent-3' : 'mb-1'}>{z.replace(/^\s*[-•]\s/, '• ')}</p>) : m.content}
+    <div className={`space-y-1 rounded-xl px-3 py-2 text-sm ${m.role === 'user' ? 'ml-8 bg-muted' : 'mr-6 border bg-card'}`}>
+      {zeilen.map((z, j) => (punkt(z)
+        ? <p key={j} className="pl-3 -indent-3">• {z.replace(/^\s*[-•*]\s/, '')}</p>
+        : <p key={j}>{z}</p>))}
     </div>
   );
 }
