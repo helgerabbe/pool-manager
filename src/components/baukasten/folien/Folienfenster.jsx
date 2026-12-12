@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Monitor, Tablet, Undo2, Redo2, Plus, Pencil } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Monitor, Tablet, Undo2, Redo2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import FolieAnzeige from '@/components/aktivitaetengalerie/foliensatz/FolieAnzeige';
 import { folienName } from '@/lib/stundenbaukasten';
@@ -8,6 +8,8 @@ import { FOLIE_B, FOLIE_H } from '@/lib/kiFoliensatz';
 import FolienLeinwand, { useEinpassen } from './FolienLeinwand';
 import Werkzeugleiste, { WERKZEUG } from './Werkzeuge';
 import ElementLeiste from './ElementLeiste';
+import GriffLeiste from './GriffLeiste';
+import { GriffKontext } from '@/components/aktivitaetengalerie/foliensatz/griffe/Griffe';
 
 const neueId = () => `e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const tippt = (t) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName) || t?.isContentEditable;
@@ -15,8 +17,8 @@ const tippt = (t) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName) || t?.
 /**
  * Folienfenster (Etappe 7, Konzept „Folien“): der eine Ort, an dem Folien angesehen und bearbeitet werden.
  * Ein Modus: öffnen, sehen, darin arbeiten, schließen. Arbeitet auf einer Kopie der Folien der Karte;
- * „Speichern“ übernimmt, „Abbrechen“ verwirft. Freie Folien sind voll bearbeitbar; Vorlagenfolien bekommen
- * ihre Griffe im nächsten Schritt und werden bis dahin hier nur gezeigt.
+ * „Speichern“ übernimmt, „Abbrechen“ verwirft. Freie Folien sind voll bearbeitbar; Vorlagenfolien über ihre Griffe
+ * (benannte Texte, Bild, Funktionsfelder; siehe griffe/Griffe.jsx).
  */
 export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchliessen, onKarte }) {
   const [folien, setFolien] = React.useState(() => JSON.parse(JSON.stringify(b.folien || [])));
@@ -25,6 +27,8 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
   const [gewaehlt, setGewaehlt] = React.useState(null);
   const [bearbeite, setBearbeite] = React.useState(null);
   const [geaendert, setGeaendert] = React.useState(false);
+  const [griffWahl, setGriffWahl] = React.useState(null);
+  const [griffe, setGriffe] = React.useState([]);
   const verlauf = React.useRef([]);
   const zukunft = React.useRef([]);
   const [, zeichnen] = React.useReducer((x) => x + 1, 0);
@@ -47,7 +51,27 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
   };
   const folieSetzen = (patch) => { merke(); setFolien((l) => l.map((x, j) => (j === i ? { ...x, ...patch } : x))); };
   const setzeEl = (patch) => aendern((l) => l.map((x) => (x.id === gewaehlt ? { ...x, ...patch } : x)));
-  const blaettern = (n) => { setNr(Math.max(0, Math.min(n, folien.length - 1))); setGewaehlt(null); setBearbeite(null); };
+  const blaettern = (n) => { setNr(Math.max(0, Math.min(n, folien.length - 1))); setGewaehlt(null); setBearbeite(null); setGriffWahl(null); };
+
+  // Griffe der Vorlagenfolien: Texte in folie[name], Lage in folie.lage[ansicht][name] (still = Teil einer Geste).
+  const feldSetzen = (name, wert, still) => {
+    if (!still) merke(); else setGeaendert(true);
+    setFolien((l) => l.map((x, j) => (j === i ? { ...x, [name]: wert } : x)));
+  };
+  const lageSetzen = (name, lage, mitMerken) => {
+    if (mitMerken) merke(); else setGeaendert(true);
+    setFolien((l) => l.map((x, j) => {
+      if (j !== i) return x;
+      const je = { ...(x.lage?.[ansicht] || {}) };
+      if (lage) je[name] = lage; else delete je[name];
+      return { ...x, lage: { ...(x.lage || {}), [ansicht]: je } };
+    }));
+  };
+  const melde = React.useCallback((g) => {
+    setGriffe((l) => (l.some((x) => x.name === g.name) ? l : [...l, g]));
+    return () => setGriffe((l) => l.filter((x) => x.name !== g.name));
+  }, []);
+  const griffKontext = { gewaehlt: griffWahl, waehle: setGriffWahl, feldSetzen, lageSetzen, merke, melde };
 
   const hinzu = (k, x, y) => {
     const w = WERKZEUG[k];
@@ -79,7 +103,7 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
     if (strg && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) vor(); else zurueck(); return; }
     if (strg && e.key.toLowerCase() === 'y') { e.preventDefault(); vor(); return; }
     if (strg && e.key.toLowerCase() === 'd') { e.preventDefault(); duplizieren(); return; }
-    if (e.key === 'Escape') { e.preventDefault(); if (gewaehlt) setGewaehlt(null); else abbrechen(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (gewaehlt || griffWahl) { setGewaehlt(null); setGriffWahl(null); } else abbrechen(); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && gewaehltEl) { e.preventDefault(); loeschen(); return; }
     const pfeil = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!pfeil) return;
@@ -112,7 +136,7 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
           </div>
           <div className="flex rounded-lg border p-0.5 text-xs">
             {[['lehrer', 'Tafel', Monitor], ['schueler', 'Schülergerät', Tablet]].map(([k, l, Icon]) => (
-              <button key={k} onClick={() => { setAnsicht(k); setGewaehlt(null); setBearbeite(null); }} className={`flex items-center gap-1 rounded-md px-2 py-1 ${ansicht === k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}><Icon className="h-3.5 w-3.5" />{l}</button>
+              <button key={k} onClick={() => { setAnsicht(k); setGewaehlt(null); setBearbeite(null); setGriffWahl(null); }} className={`flex items-center gap-1 rounded-md px-2 py-1 ${ansicht === k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}><Icon className="h-3.5 w-3.5" />{l}</button>
             ))}
           </div>
           {frei && ansicht === 'schueler' && (
@@ -131,7 +155,11 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
             {frei ? (
               <FolienLeinwand elemente={elemente} folientyp={f.folientyp} gewaehlt={gewaehlt} setGewaehlt={setGewaehlt} bearbeite={bearbeite} setBearbeite={setBearbeite}
                 aendern={aendern} merke={merke} onAblegen={hinzu} />
-            ) : <Vorlage f={f} ansicht={ansicht} kopf={kopf} />}
+            ) : (
+              <GriffKontext.Provider value={griffKontext}>
+                <div className="h-full w-full" onPointerDown={() => setGriffWahl(null)}><Vorlage f={f} ansicht={ansicht} kopf={kopf} /></div>
+              </GriffKontext.Provider>
+            )}
             {i > 0 && <button onClick={() => blaettern(i - 1)} title="Vorige Folie" className="absolute left-1 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-1.5 shadow hover:bg-background"><ChevronLeft className="h-5 w-5" /></button>}
             {i < folien.length - 1 && <button onClick={() => blaettern(i + 1)} title="Nächste Folie" className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-1.5 shadow hover:bg-background"><ChevronRight className="h-5 w-5" /></button>}
           </div>
@@ -139,12 +167,8 @@ export default function Folienfenster({ b, start = 0, kopf, onSpeichern, onSchli
             <ElementLeiste el={gewaehltEl} setze={setzeEl} onDuplizieren={duplizieren} onVorn={() => ebene(true)} onHinten={() => ebene(false)} onLoeschen={loeschen} />
           )}
           {!frei && (
-            <aside className="w-72 shrink-0 space-y-3 border-l bg-card p-4 text-sm">
-              <p className="font-semibold">Vorlagenfolie</p>
-              <p className="text-muted-foreground">„{folienName(f)}“ ist eine Vorlage mit festem Aufbau. Bald kannst du ihre Texte hier direkt anklicken und ändern und ihre Felder verschieben.</p>
-              <p className="text-muted-foreground">Bis dahin änderst du Texte, Lage und Ausblenden in der Karte (Texte der Folien und Feinschliff).</p>
-              <Button size="sm" variant="outline" className="gap-1.5" onClick={() => { if (geaendert) onSpeichern(folien); onKarte?.(i); }}><Pencil className="h-4 w-4" /> In der Karte bearbeiten</Button>
-            </aside>
+            <GriffLeiste f={f} ansicht={ansicht} griffe={griffe} gewaehlt={griffWahl} onWahl={setGriffWahl} feldSetzen={feldSetzen} lageSetzen={lageSetzen} merke={merke}
+              onKarte={() => { if (geaendert) onSpeichern(folien); onKarte?.(i); }} />
           )}
         </div>
 
