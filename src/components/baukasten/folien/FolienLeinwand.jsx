@@ -36,9 +36,36 @@ export function useEinpassen() {
 export default function FolienLeinwand({ elemente, folientyp, gewaehlt, setGewaehlt, bearbeite, setBearbeite, aendern, merke, onAblegen }) {
   const [platz, breite] = useEinpassen();
   const faktor = breite / FOLIE_B || 1;
+  const typ = CI_FOLIENTYPEN[folientyp];
+  const drop = (e) => {
+    const typNeu = e.dataTransfer.getData('folienwerkzeug');
+    if (!typNeu) return;
+    e.preventDefault();
+    const r = e.currentTarget.getBoundingClientRect();
+    onAblegen?.(typNeu, (e.clientX - r.left) / faktor, (e.clientY - r.top) / faktor);
+  };
+  return (
+    <div ref={platz} className="flex h-full w-full items-center justify-center">
+      <div onPointerDown={() => { setGewaehlt(null); setBearbeite(null); }} onDragOver={(e) => e.preventDefault()} onDrop={drop}
+        className="relative overflow-hidden rounded-lg shadow-lg ring-1 ring-border" style={{ width: breite, height: (breite * 9) / 16, background: CI_GRUND.hintergrund, color: CI_GRUND.text }}>
+        {/* Rahmen (Schul-CI): nicht auswählbar */}
+        {typ && <div className="pointer-events-none absolute -right-[8%] -top-[14%] aspect-square w-[24%] rounded-full" style={{ background: typ.farbe }} />}
+        <div className="absolute left-0 top-0 origin-top-left" style={{ width: FOLIE_B, height: FOLIE_H, transform: `scale(${faktor})` }}>
+          {!elemente.length && <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-2xl text-[#9AA1AE]">Leere Folie: links ein Element wählen</p>}
+          <ElementSchicht elemente={elemente} faktor={faktor} gewaehlt={gewaehlt} setGewaehlt={setGewaehlt} bearbeite={bearbeite} setBearbeite={setBearbeite} aendern={aendern} merke={merke} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Bearbeitbare Elemente in Folienkoordinaten (1024 × 576), schon skaliert eingebettet (faktor = Bildschirm je Folienpunkt).
+ * Wird von der freien Folie und von der freien Ebene über Vorlagen benutzt (VorlageRahmen im Folienfenster).
+ */
+export function ElementSchicht({ elemente, faktor, gewaehlt, setGewaehlt, bearbeite, setBearbeite, aendern, merke }) {
   const [linien, setLinien] = React.useState({ v: false, h: false });
   const inhalt = React.useRef({});
-  const typ = CI_FOLIENTYPEN[folientyp];
 
   // Textkästen sind so hoch wie ihr Text: Höhe nach jedem Zeichnen nachmessen (still, ohne Rückgängig-Schritt).
   React.useLayoutEffect(() => {
@@ -87,56 +114,40 @@ export default function FolienLeinwand({ elemente, folientyp, gewaehlt, setGewae
   };
 
   const griff = 12 / faktor;
-  const drop = (e) => {
-    const typNeu = e.dataTransfer.getData('folienwerkzeug');
-    if (!typNeu) return;
-    e.preventDefault();
-    const r = e.currentTarget.getBoundingClientRect();
-    onAblegen?.(typNeu, (e.clientX - r.left) / faktor, (e.clientY - r.top) / faktor);
-  };
-
   return (
-    <div ref={platz} className="flex h-full w-full items-center justify-center">
-      <div onPointerDown={() => { setGewaehlt(null); setBearbeite(null); }} onDragOver={(e) => e.preventDefault()} onDrop={drop}
-        className="relative overflow-hidden rounded-lg shadow-lg ring-1 ring-border" style={{ width: breite, height: (breite * 9) / 16, background: CI_GRUND.hintergrund, color: CI_GRUND.text }}>
-        {/* Rahmen (Schul-CI): nicht auswählbar */}
-        {typ && <div className="pointer-events-none absolute -right-[8%] -top-[14%] aspect-square w-[24%] rounded-full" style={{ background: typ.farbe }} />}
-        <div className="absolute left-0 top-0 origin-top-left" style={{ width: FOLIE_B, height: FOLIE_H, transform: `scale(${faktor})` }}>
-          {!elemente.length && <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-2xl text-[#9AA1AE]">Leere Folie: links ein Element wählen</p>}
-          {linien.v && <div className="pointer-events-none absolute inset-y-0 left-1/2 z-10 border-l border-dashed border-pink-500" />}
-          {linien.h && <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 border-t border-dashed border-pink-500" />}
-          {elemente.map((el) => {
-            const aktiv = gewaehlt === el.id;
-            const text = istText(el);
-            const tippt = bearbeite === el.id && text;
-            return (
-              <div key={el.id} onPointerDown={(e) => !tippt && ziehen(e, el, 'ziehen')}
-                onDoubleClick={(e) => { e.stopPropagation(); if (text) { merke(); setBearbeite(el.id); } }}
-                style={{ left: el.x, top: el.y, width: el.b, height: text ? undefined : el.h, outline: aktiv ? `${2 / faktor}px solid #2563eb` : undefined, outlineOffset: 4 / faktor,
-                  transform: istDrehbar(el) && el.drehung ? `rotate(${el.drehung}deg)` : undefined }}
-                className={`absolute flex items-center justify-center ${tippt ? 'cursor-text' : 'cursor-move'} ${aktiv ? '' : 'hover:outline-dashed hover:outline-1 hover:outline-blue-400'}`}>
-                {tippt ? (
-                  <Tippfeld el={el} onText={(t) => aendern((l) => l.map((x) => (x.id === el.id ? { ...x, inhalt: t } : x)), 'still')}
-                    onFertig={() => setBearbeite(null)} refFn={(n) => { inhalt.current[el.id] = n; }} />
-                ) : (
-                  <div ref={text ? (n) => { inhalt.current[el.id] = n; } : undefined} className={`pointer-events-none flex w-full items-center justify-center ${text ? '' : 'h-full'}`}>
-                    <ElementInhalt el={el} />
-                  </div>
-                )}
-                {aktiv && !tippt && (
-                  <span onPointerDown={(e) => ziehen(e, el, 'ecke')} title={text ? 'Ziehen: Text wird größer oder kleiner' : 'Größe ändern'}
-                    className="absolute rounded-sm border-blue-600 bg-white" style={{ width: griff, height: griff, right: -griff / 2 - 4 / faktor, bottom: -griff / 2 - 4 / faktor, borderWidth: 2 / faktor, cursor: 'nwse-resize' }} />
-                )}
-                {aktiv && !tippt && text && (
-                  <span onPointerDown={(e) => ziehen(e, el, 'rand')} title="Ziehen: Kasten breiter, Schrift bleibt"
-                    className="absolute top-1/2 -translate-y-1/2 rounded-full border-blue-600 bg-white" style={{ width: griff * 0.7, height: griff * 2, right: -griff * 0.35 - 4 / faktor, borderWidth: 2 / faktor, cursor: 'ew-resize' }} />
-                )}
+    <>
+      {linien.v && <div className="pointer-events-none absolute inset-y-0 left-1/2 z-10 border-l border-dashed border-pink-500" />}
+      {linien.h && <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 border-t border-dashed border-pink-500" />}
+      {elemente.map((el) => {
+        const aktiv = gewaehlt === el.id;
+        const text = istText(el);
+        const tippt = bearbeite === el.id && text;
+        return (
+          <div key={el.id} onPointerDown={(e) => !tippt && ziehen(e, el, 'ziehen')}
+            onDoubleClick={(e) => { e.stopPropagation(); if (text) { merke(); setBearbeite(el.id); } }}
+            style={{ left: el.x, top: el.y, width: el.b, height: text ? undefined : el.h, outline: aktiv ? `${2 / faktor}px solid #2563eb` : undefined, outlineOffset: 4 / faktor,
+              transform: istDrehbar(el) && el.drehung ? `rotate(${el.drehung}deg)` : undefined }}
+            className={`pointer-events-auto absolute flex items-center justify-center ${tippt ? 'cursor-text' : 'cursor-move'} ${aktiv ? '' : 'hover:outline-dashed hover:outline-1 hover:outline-blue-400'}`}>
+            {tippt ? (
+              <Tippfeld el={el} onText={(t) => aendern((l) => l.map((x) => (x.id === el.id ? { ...x, inhalt: t } : x)), 'still')}
+                onFertig={() => setBearbeite(null)} refFn={(n) => { inhalt.current[el.id] = n; }} />
+            ) : (
+              <div ref={text ? (n) => { inhalt.current[el.id] = n; } : undefined} className={`pointer-events-none flex w-full items-center justify-center ${text ? '' : 'h-full'}`}>
+                <ElementInhalt el={el} />
               </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+            )}
+            {aktiv && !tippt && (
+              <span onPointerDown={(e) => ziehen(e, el, 'ecke')} title={text ? 'Ziehen: Text wird größer oder kleiner' : 'Größe ändern'}
+                className="absolute rounded-sm border-blue-600 bg-white" style={{ width: griff, height: griff, right: -griff / 2 - 4 / faktor, bottom: -griff / 2 - 4 / faktor, borderWidth: 2 / faktor, cursor: 'nwse-resize' }} />
+            )}
+            {aktiv && !tippt && text && (
+              <span onPointerDown={(e) => ziehen(e, el, 'rand')} title="Ziehen: Kasten breiter, Schrift bleibt"
+                className="absolute top-1/2 -translate-y-1/2 rounded-full border-blue-600 bg-white" style={{ width: griff * 0.7, height: griff * 2, right: -griff * 0.35 - 4 / faktor, borderWidth: 2 / faktor, cursor: 'ew-resize' }} />
+            )}
+          </div>
+        );
+      })}
+    </>
   );
 }
 
