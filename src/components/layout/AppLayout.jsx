@@ -1,43 +1,38 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import TutorialSlideshow from '@/components/onboarding/TutorialSlideshow';
-import { Home, User, LogOut, ChevronRight, BookOpen, Settings, FileText, Send, Cpu, GraduationCap, LifeBuoy, Inbox, Sparkles, Shapes, Presentation, MonitorPlay } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRBAC } from '@/hooks/useRBAC';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { ROLLEN } from '@/lib/rbac';
 import WartungsBanner from '@/components/layout/WartungsBanner';
 import WartungsSperre from '@/components/layout/WartungsSperre';
-import NavigationTooltip from '@/components/layout/NavigationTooltip';
-import { logout } from '@/services/AuthService';
 import { useQuery } from '@tanstack/react-query';
 import { getAllEinheiten } from '@/services/EinheitenService';
 import { usePresence } from '@/hooks/usePresence';
 import { useRealtimeUpdates } from '@/hooks/useRealtimeUpdates';
 import { useQueryClient } from '@tanstack/react-query';
 import { handleRealtimeUpdate } from '@/utils/realtimeCacheManager';
-import ProblemMeldenButton from '@/components/support/ProblemMeldenButton';
-import EinheitSchnellwahl from '@/components/layout/EinheitSchnellwahl';
-import { useImportCenterZugang } from '@/hooks/useImportCenterZugang';
+import Navigationsmenue from '@/components/layout/Navigationsmenue';
+import { KOPFLEISTE_ID } from '@/components/layout/Kopfleiste';
 
-// Wiederverwendbarer Icon-Nav-Link mit sofortigem Tooltip
-function NavIconLink({ to, icon: Icon, label, isActive }) {
-  return (
-    <NavigationTooltip label={label}>
-      <Link
-        to={to}
-        aria-label={label}
-        className={cn(
-          'flex items-center justify-center w-8 h-8 rounded-lg transition-all',
-          isActive
-            ? 'bg-primary text-primary-foreground shadow-sm'
-            : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-        )}
-      >
-        <Icon className="w-4 h-4" />
-      </Link>
-    </NavigationTooltip>
-  );
+// Name des Bereichs, wenn die Seite selbst nichts in die Kopfleiste legt.
+function bereichsName(pfad) {
+  if (pfad === '/') return 'Mein Unterricht';
+  if (pfad.startsWith('/uebungen')) return 'Übungen und Material';
+  if (pfad.startsWith('/einheiten') || pfad === '/workspace') return 'Poolzeit';
+  if (pfad.startsWith('/aktivitaetengalerie')) return 'Methodengalerie';
+  if (pfad.startsWith('/praesentation')) return 'Präsentationsmodus';
+  if (pfad.startsWith('/fachregister')) return 'Fachregister';
+  if (pfad.startsWith('/folien-designer')) return 'Folien-Designer';
+  if (pfad.startsWith('/docs')) return 'Hilfe und Assistent';
+  if (pfad.startsWith('/export-center')) return 'Export-Center';
+  if (pfad.startsWith('/import-center')) return 'Import-Center';
+  if (pfad.startsWith('/mbk')) return 'MBK';
+  if (pfad.startsWith('/benutzerverwaltung')) return 'Benutzerverwaltung';
+  if (pfad.startsWith('/admin-settings')) return 'Einstellungen';
+  if (pfad.startsWith('/unterricht')) return 'Mein Unterricht';
+  return 'Mein Unterricht';
 }
 
 // ── Breadcrumb-Logik ─────────────────────────────────────────────────────────
@@ -79,6 +74,7 @@ function WorkspaceAwareContent({ location }) {
     location.pathname === '/workspace' ||
     location.pathname.startsWith('/lernen') ||
     location.pathname.startsWith('/einheiten/') ||
+    location.pathname.endsWith('/stundenbau') ||
     (location.pathname.startsWith('/einheit/') && location.pathname !== '/einheit/create');
 
   if (isFullScreen) {
@@ -116,10 +112,9 @@ function GlobalRealtimeUpdates() {
 
 export default function AppLayout() {
   const location = useLocation();
-  const { realRolle, permissions } = useRBAC();
+  const { realRolle } = useRBAC();
   const { wartungsmodus } = useSystemSettings();
   const activeEinheit = useActiveEinheit(location);
-  const importZugang = useImportCenterZugang();
 
   // Globaler Wartungsmodus: Nicht-Admins werden komplett ausgesperrt
   // (Vollbild-Sperre statt App). Admins behalten Zugriff, um die Wartung
@@ -127,11 +122,6 @@ export default function AppLayout() {
   if (wartungsmodus && realRolle !== ROLLEN.ADMIN) {
     return <WartungsSperre />;
   }
-
-  const isActive = (path) =>
-    path === '/'
-      ? location.pathname === '/'
-      : location.pathname === path || location.pathname.startsWith(path);
 
   // Schüleransicht (/lernen): KEINE globale Top-Bar – die volle Höhe gehört
   // dem Cockpit. Stattdessen ein dezenter schwebender Button zum Verlassen
