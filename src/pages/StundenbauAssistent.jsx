@@ -160,24 +160,32 @@ export default function StundenbauAssistent() {
         <Bibliothek fundament={bk.fundament} onHinzu={hinzu} onKategorieHinzu={(k, uk) => kategorieHinzu(k, uk)} onPhaseHinzu={phaseHinzu} />
       )}
       <main className="min-w-0 flex-1 overflow-y-auto">
-        <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-background/90 px-8 py-4 backdrop-blur">
-          <button onClick={zurueck} className="text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /></button>
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">Stundenbau · {stunde.fach}</p>
-            <StundenTitelFeld stunde={stunde} />
-            {bk.fundament.thema && bk.fundament.thema !== stunde.arbeitstitel && <p className="truncate text-xs text-muted-foreground" title={bk.fundament.thema}>{bk.fundament.thema}</p>}
+        {/* Eine Kopfleiste (Konzept „Benutzeroberfläche“): Pfad mit Stundenauswahl, Schubladen-Knöpfe, Dauer, Vorschau, Start. */}
+        <Kopfleiste>
+          <span className="h-6 w-1.5 shrink-0 rounded-full" style={{ background: fachFarbe }} title={stunde.fach} />
+          <div className="flex min-w-0 items-center gap-1 text-sm">
+            <Link to="/" className="hidden shrink-0 truncate text-muted-foreground hover:text-foreground lg:inline" title="Zu Mein Unterricht">{wissen.data?.lerngruppe ? lerngruppeTitel(wissen.data.lerngruppe) : stunde.fach}</Link>
+            <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground lg:inline" />
+            {einheitTitel && <><span className="hidden max-w-[12rem] truncate text-muted-foreground md:inline" title={einheitTitel}>{einheitTitel}</span><ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground md:inline" /></>}
+            <div className="min-w-[8rem] max-w-[20rem]"><StundenTitelFeld stunde={stunde} /></div>
+            <Stundenauswahl stunde={stunde} einheit={wissen.data?.einheit} />
           </div>
-          <span className="ml-auto flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground" title="Grober Richtwert aus den Bausteinen">
-            <Clock className="h-3 w-3" /> geschätzt ca. {summeMinuten(bausteine)} Min.
-          </span>
-          <UnterrichtStartenButton stunde={stunde} />
-          <div className="w-full"><WissensLeiste aktiv={bereich} onAktiv={(k) => { setBereich(k); setDetail(null); }}
-            zahlen={wissen.data ? { bisher: wissen.data.tagebuch.length, fach: wissen.data.quellen.length } : {}} /></div>
-        </header>
+          <div className="ml-2 flex items-center gap-1">
+            {SCHUBLADEN.map(({ k, l, icon: I }) => (
+              <button key={k} onClick={() => (k === 'fundament' ? setFundOffen(true) : setSchublade(k))} title={l}
+                className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition hover:bg-muted ${schublade === k || (k === 'fundament' && fundOffen) ? 'bg-muted text-foreground' : 'text-muted-foreground'}`}>
+                <I className="h-4 w-4" /><span className="hidden xl:inline">{l}</span>
+              </button>
+            ))}
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <span className="flex items-center gap-1 rounded-full border bg-card px-2.5 py-1 text-xs text-muted-foreground" title="Grober Richtwert aus den Bausteinen"><Clock className="h-3 w-3" /> ca. {summeMinuten(bausteine)} Min.</span>
+            <Button size="sm" variant="outline" onClick={() => setVorschau(true)} className="gap-1.5" title="Alle Folien durchklicken, Tafel und Schülergerät nebeneinander"><Eye className="h-4 w-4" />Vorschau</Button>
+            <UnterrichtStartenButton stunde={stunde} />
+          </div>
+        </Kopfleiste>
         <div className="mx-auto max-w-6xl space-y-5 px-8 py-6">
-          {bereich !== 'bau' ? (
-            <WissensBereich bereich={bereich} wissen={wissen} fundament={bk.fundament} onFundament={() => setFundOffen(true)} onZurueck={() => setBereich('bau')} />
-          ) : (
+          {(
             <>
               <AssistentLeiste laedt={laedt} leer={!bausteine.length} geplant={offeneKarten.length} onVorschlag={vorschlag}
                 onStandardstunde={mitStandardstunde} onAllesAusarbeiten={allesAusarbeiten} />
