@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { CI_ERGEBNIS } from '@/lib/folienCI';
+import { Feld, Funktionsfeld, BildGriff, GriffKontext } from '../griffe/Griffe';
+const zeilen = (l) => (l || []).map((x) => String(x).trim()).filter(Boolean);
 
 const AUSSAGEN = ['Ich habe das Thema verstanden', 'Ich habe alles geschafft', 'Ich habe mich wohlgefühlt', 'Das Thema war schwierig', 'Wir sollten das vertiefen'];
 const LEHRKRAFT = ['Sie haben verständlich erklärt', 'Der Unterricht war spannend', 'Neu ausprobiert: Wie fandet ihr das?'];
@@ -7,7 +9,39 @@ const WAHL = ['stimmt', 'teils', 'stimmt nicht'];
 const WERTE = [[70, 20, 10], [55, 30, 15], [80, 10, 10], [30, 40, 30], [45, 35, 20]];
 
 /** Standardfolie Reflexion: Schüler bewertet Aussagen, Lehrkraft sieht anonyme Balken. */
-export default function ReflexionBild({ ansicht }) {
+// folie = echte Folie (Etappe 7): Titel und Aussagen als Griffe, Ergebnisse leer bis zur Stunde; ohne folie die Galerie.
+export default function ReflexionBild({ ansicht, folie }) {
+  if (folie) return <EchteReflexion ansicht={ansicht} f={folie} />;
+  return <BeispielReflexion ansicht={ansicht} />;
+}
+
+function EchteReflexion({ ansicht, f }) {
+  const [antw, setAntw] = useState({});
+  const liste = zeilen(f.punkte).length ? zeilen(f.punkte) : AUSSAGEN;
+  return (
+    <div className="w-full text-[9px]">
+      <Feld f={f} name="titel" vorgabe="Wie lief es für dich?" label="Überschrift" className="mb-1 text-xs font-bold" />
+      <Feld f={f} name="punkte" as="div" liste vorgabe={AUSSAGEN} label="Aussagen (Ich-Form, eine je Zeile)" render={() => (
+        <Funktionsfeld f={f} name="bewertung" label={ansicht === 'schueler' ? 'Bewerten' : 'Ergebnis (anonym)'}>
+          {liste.map((a) => (ansicht === 'schueler' ? (
+            <div key={a} className="mb-0.5 flex items-center gap-1">
+              <span className="flex-1">{a}</span>
+              {WAHL.map((w) => <button key={w} onClick={() => setAntw({ ...antw, [a]: w })} className={`rounded border px-1 ${antw[a] === w ? 'border-[#3E5C8A] bg-[#E3EEF9]' : 'bg-white'}`}>{w}</button>)}
+            </div>
+          ) : (
+            <div key={a} className="mb-0.5 flex items-center gap-1">
+              <span className="w-28 truncate">{a}</span>
+              <div className="h-2 flex-1 rounded bg-[#EEF0F3]" />
+            </div>
+          )))}
+          {ansicht !== 'schueler' && <p className="mt-1 text-[#6A7181]">Die Balken füllen sich während der Stunde.</p>}
+        </Funktionsfeld>
+      )} />
+    </div>
+  );
+}
+
+function BeispielReflexion({ ansicht }) {
   const [teil, setTeil] = useState('stunde');
   const [antw, setAntw] = useState({});
   const liste = teil === 'stunde' ? AUSSAGEN : LEHRKRAFT;

@@ -3,11 +3,12 @@ import { Eye, X, Link2, Info } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import KarteVorlage, { KARTEN_FARBEN } from './KarteVorlage';
 import KartenStapel from './KartenStapel';
+import { Feld } from '../../griffe/Griffe';
 
 let naechsteId = 1;
 
 /** Tafel: Sammeln (verdeckter Stapel) und Clustern (aufdecken, frei schieben, auf das Verbinden-Symbol ziehen = Stapel mit Oberbegriff). */
-export default function KartenTafel({ stapel, setStapel }) {
+export default function KartenTafel({ f, stapel, setStapel }) {
   const [modus, setModus] = useState('sammeln');
   const [items, setItems] = useState([]); // {id, x, y, titel, offen, karten:[{t,n,f,zeigen}]}
   const [zug, setZug] = useState(null);
@@ -59,7 +60,7 @@ export default function KartenTafel({ stapel, setStapel }) {
         <>
           <div className="absolute left-[4%] top-[5%] max-w-[55%] border-l-4 border-[#E07A5F] pl-2">
             <p className="text-[1.3cqw] font-semibold uppercase tracking-wider text-[#6A7181]">Leitfrage</p>
-            <p className="font-display text-[3.4cqw] font-extrabold leading-tight text-[#2A4074]">Was fällt euch dazu ein?</p>
+            <Feld f={f} name="frage" vorgabe={f?.titel || 'Was fällt euch dazu ein?'} label="Leitfrage" className="font-display text-[3.4cqw] font-extrabold leading-tight text-[#2A4074]" />
           </div>
           <div className="flex h-full items-center justify-center pt-[8%] text-[11px]"><KartenStapel anzahl={stapel.length} /></div>
         </>

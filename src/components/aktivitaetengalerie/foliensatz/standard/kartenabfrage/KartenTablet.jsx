@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import { Send } from 'lucide-react';
 import KarteVorlage, { KARTEN_FARBEN } from './KarteVorlage';
+import { Feld } from '../../griffe/Griffe';
 
 /** Tablet: eine echte Karte beschreiben und in den Stapel an der Tafel schicken (max. 3). */
-export default function KartenTablet({ onSenden }) {
+export default function KartenTablet({ f, onSenden }) {
   const [meine, setMeine] = useState([]);
   const [text, setText] = useState('');
   const senden = () => { setMeine([...meine, text.trim()]); onSenden?.(text.trim()); setText(''); };
   return (
     <div className="flex w-full items-center gap-[6%] px-[4%] text-[9px]">
       <div className="flex-1 space-y-1.5">
-        <p className="font-display text-[11px] font-bold">Was fällt dir dazu ein?</p>
+        <Feld f={f} name="frage_geraet" vorgabe={f?.frage || f?.titel || 'Was fällt dir dazu ein?'} label="Frage auf dem Gerät" className="font-display text-[11px] font-bold" />
         {meine.length < 3 ? (
           <>
             <KarteVorlage farbe={KARTEN_FARBEN[meine.length]} className="w-[62%] -rotate-1">

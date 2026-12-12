@@ -8,8 +8,9 @@ const START = [
 ];
 
 /** Interaktive Aufgabenfolie Digitale Kartenabfrage: Karten schreiben (Tablet), verdeckter Stapel und Clustern (Tafel). */
-export default function KartenabfrageBild({ ansicht }) {
-  const [stapel, setStapel] = useState(START);
-  if (ansicht === 'schueler') return <KartenTablet onSenden={(t) => setStapel([...stapel, { t, n: 'Du' }])} />;
-  return <KartenTafel stapel={stapel} setStapel={setStapel} />;
+// folie = echte Folie (Etappe 7): eigene Leitfrage, Stapel startet leer (keine Beispielkarten).
+export default function KartenabfrageBild({ ansicht, folie }) {
+  const [stapel, setStapel] = useState(folie ? [] : START);
+  if (ansicht === 'schueler') return <KartenTablet f={folie} onSenden={(t) => setStapel([...stapel, { t, n: 'Du' }])} />;
+  return <KartenTafel f={folie} stapel={stapel} setStapel={setStapel} />;
 }
