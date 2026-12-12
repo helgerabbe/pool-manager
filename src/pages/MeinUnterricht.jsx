@@ -2,32 +2,22 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Plus, Folder, MoreHorizontal, Loader2, ListTree, Pencil, Users } from 'lucide-react';
+import { Plus, Loader2, Pencil, Users } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useRBAC } from '@/hooks/useRBAC';
 import { useLerngruppen, lerngruppeTitel } from '@/hooks/useLerngruppen';
 import { getFachFarbe } from '@/lib/fachFarben';
 import { AKTUELLES_SCHULJAHR } from '@/lib/schuljahre';
 import { leereStundeOeffnen } from '@/lib/stundeOeffnen';
 import KachelDialog from '@/components/unterricht/KachelDialog';
-
-const Menue = ({ children }) => (
-  <Popover>
-    <PopoverTrigger asChild>
-      <button onClick={(e) => e.stopPropagation()} title="Mehr" className="rounded-md p-1 text-muted-foreground hover:bg-black/5 hover:text-foreground"><MoreHorizontal className="h-4 w-4" /></button>
-    </PopoverTrigger>
-    <PopoverContent align="end" className="w-56 p-1">{children}</PopoverContent>
-  </Popover>
-);
-const MenuePunkt = ({ icon: Icon, onClick, children }) => (
-  <button onClick={onClick} className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-muted"><Icon className="h-4 w-4 text-muted-foreground" />{children}</button>
-);
+import { Menue, MenuePunkt } from '@/components/unterricht/start/StartMenue';
+import EinheitKarte from '@/components/unterricht/start/EinheitKarte';
+import { useEinheitenStand } from '@/hooks/useEinheitenStand';
 
 /** Ein Container: Lerngruppe mit Fach in der Fachfarbe, darin ihre Einheiten. */
-function LerngruppeKasten({ lg, einheiten, stundenJe, farbe, oeffnet, onOeffnen, onBearbeiten }) {
+function LerngruppeKasten({ lg, einheiten, stand, farbe, oeffnet, onOeffnen, onBearbeiten }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [neu, setNeu] = React.useState(null);
@@ -37,8 +27,8 @@ function LerngruppeKasten({ lg, einheiten, stundenJe, farbe, oeffnet, onOeffnen,
     onError: () => toast.error('Die Einheit konnte nicht angelegt werden.'),
   });
   return (
-    <div className="flex flex-col rounded-2xl border p-3" style={{ background: `${farbe}12`, borderColor: `${farbe}40` }}>
-      <div className="mb-2 flex items-center gap-2">
+    <div className="flex flex-col rounded-2xl border p-4" style={{ background: `${farbe}12`, borderColor: `${farbe}40` }}>
+      <div className="mb-3 flex items-center gap-2">
         <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: farbe }} />
         <p className="min-w-0 flex-1 truncate font-display text-lg font-bold">{lerngruppeTitel(lg)}</p>
         {lg.jahrgangsstufe && <span className="text-xs text-muted-foreground">Jg. {lg.jahrgangsstufe}</span>}
@@ -47,18 +37,9 @@ function LerngruppeKasten({ lg, einheiten, stundenJe, farbe, oeffnet, onOeffnen,
           <MenuePunkt icon={Users} onClick={() => navigate(`/unterricht?lg=${lg.id}`)}>Alle Einheiten und Stunden</MenuePunkt>
         </Menue>
       </div>
-      <div className="space-y-1.5">
-        {einheiten.map((ue) => (
-          <div key={ue.id} role="button" tabIndex={0} onClick={() => onOeffnen(ue)} onKeyDown={(e) => e.key === 'Enter' && onOeffnen(ue)}
-            className="group flex cursor-pointer items-center gap-2 rounded-xl border bg-card px-3 py-2 transition hover:-translate-y-0.5 hover:shadow-md" title="Öffnen: eine neue Stunde in dieser Einheit bauen">
-            {oeffnet === ue.id ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" /> : <Folder className="h-4 w-4 shrink-0" style={{ color: farbe }} />}
-            <span className="min-w-0 flex-1 truncate text-sm font-medium">{ue.titel || 'Einheit ohne Titel'}</span>
-            <span className="text-xs text-muted-foreground">{stundenJe[ue.id] ? `${stundenJe[ue.id]} Std.` : 'noch leer'}</span>
-            <Menue>
-              <MenuePunkt icon={ListTree} onClick={() => navigate(`/unterrichtseinheit/${ue.id}/struktur`)}>Einheit planen</MenuePunkt>
-              <MenuePunkt icon={Users} onClick={() => navigate(`/unterricht?lg=${lg.id}`)}>Stunden der Einheit</MenuePunkt>
-            </Menue>
-          </div>
+      <div className="space-y-2.5">
+        {einheiten.map((ue) => stand[ue.id] && (
+          <EinheitKarte key={ue.id} ue={ue} lg={lg} stand={stand[ue.id]} farbe={farbe} laedt={oeffnet === ue.id} onOeffnen={onOeffnen} />
         ))}
       </div>
       {neu === null ? (
@@ -95,11 +76,7 @@ export default function MeinUnterricht() {
   const { data: faecher = [] } = useQuery({ queryKey: ['lookup-faecher'], queryFn: () => base44.entities.LookupFaecher.list() });
   const { lerngruppen = [], unterrichtseinheiten = [], isLoading } = useLerngruppen(email, { stunden });
 
-  const stundenJe = React.useMemo(() => {
-    const m = {};
-    stunden.forEach((s) => { if (s.unterrichtseinheit_id && (s.stundenbau?.bausteine?.length || s.arbeitstitel !== 'Neue Stunde')) m[s.unterrichtseinheit_id] = (m[s.unterrichtseinheit_id] || 0) + 1; });
-    return m;
-  }, [stunden]);
+  const stand = useEinheitenStand(email, unterrichtseinheiten, stunden);
   const aktuell = lerngruppen.filter((l) => !l.schuljahr || l.schuljahr === AKTUELLES_SCHULJAHR);
   const sichtbar = [...(alle || !aktuell.length ? lerngruppen : aktuell)]
     .sort((a, b) => (a.reihenfolge ?? 100) - (b.reihenfolge ?? 100) || (a.name || '').localeCompare(b.name || '', 'de') || a.fach.localeCompare(b.fach, 'de'));
@@ -137,9 +114,9 @@ export default function MeinUnterricht() {
           <Button onClick={() => setDialog({ lg: null })} className="mt-4 gap-2"><Plus className="h-4 w-4" />Lerngruppe anlegen</Button>
         </div>
       ) : (
-        <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
+        <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 440px), 1fr))' }}>
           {sichtbar.map((lg) => (
-            <LerngruppeKasten key={lg.id} lg={lg} farbe={getFachFarbe(lg.fach, faecher)} stundenJe={stundenJe} oeffnet={oeffnet}
+            <LerngruppeKasten key={lg.id} lg={lg} farbe={getFachFarbe(lg.fach, faecher)} stand={stand} oeffnet={oeffnet}
               einheiten={unterrichtseinheiten.filter((u) => u.lerngruppe_id === lg.id).sort((a, b) => (a.reihenfolge ?? 100) - (b.reihenfolge ?? 100))}
               onOeffnen={oeffnen} onBearbeiten={() => setDialog({ lg })} />
           ))}
