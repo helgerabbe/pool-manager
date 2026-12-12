@@ -54,22 +54,30 @@ export function Feld({ f, name, as: Tag = 'p', className = '', style, label, pla
   const k = React.useContext(GriffKontext);
   const ansicht = React.useContext(AnsichtKontext);
   const ref = React.useRef(null);
+  const gemerkt = React.useRef(false);
   const wert = f?.[name] ?? vorgabe ?? '';
   const lage = lageVon(f, ansicht, name);
+  const aktiv = !!k && k.gewaehlt === name;
+  React.useEffect(() => { if (!aktiv) gemerkt.current = false; }, [aktiv]);
   useMelden(k, { name, art: 'text', label: label || name, platzhalter, vorgabe });
   if (!k) {
     if (render) return lage ? <div style={lageStil(lage)}>{render(wert)}</div> : render(wert);
     return <Tag className={className} style={lage ? { ...style, ...lageStil(lage) } : style}>{wert}</Tag>;
   }
-  const aktiv = k.gewaehlt === name;
   const leer = !String(wert).trim();
-  const fertig = (e) => { const t = e.currentTarget.innerText.replace(/\n+$/, ''); if (t !== String(wert)) k.feldSetzen(name, t); };
+  // Jede Eingabe sofort übernehmen (ein Rückgängig-Schritt je Bearbeitung). Während des Tippens bleibt das Element
+  // stehen; danach wird es neu aufgebaut (key), damit es genau den gespeicherten Text zeigt.
+  const eingabe = (e) => {
+    const t = e.currentTarget.innerText.replace(/\n+$/, '');
+    if (!gemerkt.current) { k.merke(); gemerkt.current = true; }
+    k.feldSetzen(name, t, true);
+  };
   return (
-    <Tag ref={ref} data-platzhalter={platzhalter || label}
+    <Tag key={aktiv ? 'tippt' : `zeigt:${wert}`} ref={ref} data-platzhalter={platzhalter || label}
       className={`${className} relative cursor-text rounded-sm ${aktiv ? 'outline outline-[3px] outline-blue-600' : 'outline-dashed outline-2 outline-blue-400/60 hover:outline-blue-600'} ${leer && !render ? 'min-w-[8em] empty:before:text-[#9AA1AE] empty:before:content-[attr(data-platzhalter)]' : ''}`}
       style={{ ...style, ...lageStil(lage), outlineOffset: 6 }}
       onPointerDown={(e) => { e.stopPropagation(); if (!aktiv) k.waehle(name); }}
-      contentEditable={!render && aktiv} suppressContentEditableWarning onBlur={render ? undefined : fertig}
+      contentEditable={!render && aktiv} suppressContentEditableWarning onInput={render ? undefined : eingabe}
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') e.currentTarget.blur(); }}>
       {render ? render(leer ? platzhalter : wert) : wert}
       {aktiv && <Ziehgriff onPointerDown={(e) => verschieben(e, ref.current, lage, (l) => k.lageSetzen(name, l), k.merke)} />}
@@ -91,7 +99,7 @@ export function Funktionsfeld({ f, name, label, className = '', children }) {
       style={{ ...lageStil(lage), outlineOffset: 6 }}
       onPointerDown={(e) => { k.waehle(name); verschieben(e, ref.current, lage, (l) => k.lageSetzen(name, l), k.merke); }}>
       <div className="pointer-events-none">{children}</div>
-      <span className="pointer-events-none absolute -top-4 left-2 z-20 flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-700 px-2 py-0.5 text-xs font-medium text-white"><Lock className="h-3 w-3" />{label}</span>
+      <span className="pointer-events-none absolute -top-3 left-2 z-20 flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-700 px-1.5 text-[10px] font-medium leading-4 text-white"><Lock className="h-2.5 w-2.5" />{label}</span>
     </div>
   );
 }
