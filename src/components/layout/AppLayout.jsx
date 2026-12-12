@@ -139,115 +139,18 @@ export default function AppLayout() {
       {/* ═══════════════════════════════════════════════════════════════════════════ */}
       {!istSchuelerAnsicht && (
       <header className="shrink-0 bg-card/80 backdrop-blur-xl border-b border-border z-50">
-        <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-12">
-
-            {/* Links: Logo + (auf Workspace-Pfaden) Titel der aktiven Einheit.
-                Das Icon dient gleichzeitig als Home-Link und ersetzt zusammen mit
-                dem hier eingeblendeten Einheits-Titel die alte separate
-                Titel-Zeile im Workspace-Sub-Header. */}
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              <Link to="/" className="shrink-0" title="Pool-Manager – Startseite">
-                <img
-                  src="https://media.base44.com/images/public/69cb7e99726da2a1d81bee50/84d10855a_image.png"
-                  alt="Pool-Manager"
-                  className="w-7 h-7 rounded-lg object-cover"
-                />
-              </Link>
-              {activeEinheit ? (
-                <h1
-                  className="text-xl font-extrabold tracking-tight truncate min-w-0 text-red-800"
-                  title={activeEinheit.titel_der_einheit}
-                >
-                  {activeEinheit.titel_der_einheit}
-                </h1>
-              ) : (
-                <Link
-                  to="/"
-                  className="text-base font-bold text-foreground tracking-tight hidden sm:inline"
-                >
-                  Pool-Manager
-                </Link>
-              )}
-            </div>
-
-            {/* Rechts: NUR globale Icons (Home, Einheiten, Admin, Profil) */}
-            <nav className="flex items-center gap-1" aria-label="Globale Navigation">
-
-              {/* Schnellsprung in eine Einheit (links vom Trennstrich) */}
-              <EinheitSchnellwahl activeEinheitId={activeEinheit?.id} />
-
-              <div className="w-px h-6 bg-border mx-1" />
-
-              {/* Home / Startseite (= Einheiten-Arbeitsbereich) */}
-              <NavIconLink to="/" icon={Home} label="Startseite" isActive={isActive('/') || isActive('/einheiten') || isActive('/workspace')} />
-
-              {/* Phase G: Export-Center (nur sichtbar für Rollen mit
-                  Export-Berechtigung). Basismodule werden über die
-                  Startseite (Bereich-Umschalter) angesteuert. */}
-              {permissions.kannExportBedienen && (
-                <NavIconLink to="/export-center" icon={Send} label="Export-Center" isActive={isActive('/export-center')} />
-              )}
-
-              {/* Import-Center: Auftrags-Posteingang für Änderungen von außen. */}
-              {importZugang.hatZugang && (
-                <NavIconLink to="/import-center" icon={Inbox} label="Import-Center" isActive={isActive('/import-center')} />
-              )}
-
-              {/* Interne MBK-Konsole (paralleler Pfad zum Export-Center). */}
-              {permissions.kannExportBedienen && (
-                <NavIconLink to="/mbk" icon={Cpu} label="MBK – Interne Builder-KI" isActive={isActive('/mbk')} />
-              )}
-
-              {permissions.kannBenutzerVerwalten && (
-                <NavIconLink to="/aktivitaetengalerie" icon={Shapes} label="Methodengalerie" isActive={isActive('/aktivitaetengalerie')} />
-              )}
-              <NavIconLink to="/praesentation" icon={MonitorPlay} label="Präsentationsmodus" isActive={isActive('/praesentation')} />
-              <NavIconLink to="/fachregister" icon={BookOpen} label="Fachregister" isActive={isActive('/fachregister')} />
-              <NavIconLink to="/folien-designer" icon={Presentation} label="Folien-Designer" isActive={isActive('/folien-designer')} />
-
-              {/* Hilfe: Assistent (mit Dokumentation dahinter) */}
-              <NavIconLink to="/docs" icon={LifeBuoy} label="Hilfe & Assistent" isActive={isActive('/docs')} />
-
-              {/* Schülerbereich */}
-              <NavIconLink to="/lernen" icon={GraduationCap} label="Schülerbereich" isActive={isActive('/lernen')} />
-
-              {/* Problem melden → GitHub-Ticket */}
-              <ProblemMeldenButton einheit={activeEinheit} />
-
-              {/* Admin-Bereich (nur für Admins) */}
-              {permissions.kannBenutzerVerwalten && (
-                <>
-                  <div className="w-px h-6 bg-border mx-1" />
-                  <NavIconLink to="/benutzerverwaltung" icon={User} label="Benutzerverwaltung" isActive={isActive('/benutzerverwaltung')} />
-                  <NavIconLink to="/admin-settings" icon={Settings} label="Einstellungen" isActive={isActive('/admin-settings')} />
-                </>
-              )}
-
-              {/* Benutzer-Profil mit Rolle */}
-              <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-muted/50 border border-border">
-                <div className="flex flex-col items-end">
-                  <span className="text-xs font-semibold text-foreground leading-tight">
-                    {realRolle === 'Administrator' ? 'Admin' : realRolle}
-                  </span>
-                </div>
-              </div>
-
-              <div className="w-px h-6 bg-border mx-1" />
-
-              {/* Logout & Role Switcher */}
-              <NavigationTooltip label="Abmelden">
-                <button
-                  aria-label="Abmelden"
-                  onClick={() => logout(false)}
-                  className="flex items-center justify-center w-8 h-8 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </NavigationTooltip>
-
-
-            </nav>
+        {/* Eine Kopfleiste (Konzept „Benutzeroberfläche“): links das App-Symbol mit dem Navigationsmenü,
+            daneben legt die Seite ihren Pfad, ihre Schubladen-Knöpfe und Aktionen ab (Komponente Kopfleiste).
+            Legt die Seite nichts ab, steht hier der Name des Bereichs bzw. der aktiven Poolzeit-Einheit. */}
+        <div className="flex min-h-12 items-center gap-3 px-4 py-1.5 sm:px-6">
+          <Navigationsmenue einheit={activeEinheit} />
+          <div id={KOPFLEISTE_ID} className="peer flex min-w-0 flex-1 flex-wrap items-center gap-2 empty:hidden" />
+          <div className="hidden min-w-0 flex-1 items-center peer-empty:flex">
+            {activeEinheit ? (
+              <h1 className="truncate text-lg font-extrabold tracking-tight text-red-800" title={activeEinheit.titel_der_einheit}>{activeEinheit.titel_der_einheit}</h1>
+            ) : (
+              <span className="truncate font-display text-base font-bold tracking-tight">{bereichsName(location.pathname)}</span>
+            )}
           </div>
         </div>
       </header>
