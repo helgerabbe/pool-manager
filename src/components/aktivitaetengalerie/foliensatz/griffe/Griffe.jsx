@@ -108,7 +108,7 @@ export function BildGriff({ f, name = 'bild', label = 'Bild', className = '', st
   if (!k) return url ? <img src={url} alt="" className={className} style={lage ? { ...style, ...lageStil(lage) } : style} /> : (leer || null);
   const aktiv = k.gewaehlt === name;
   const rand = aktiv ? 'outline outline-[3px] outline-blue-600' : 'outline-dashed outline-2 outline-blue-400/60 hover:outline-blue-600';
-  if (!url) return (
+  if (!url) return !leer ? null : (
     <div onPointerDown={(e) => { e.stopPropagation(); k.waehle(name); }} className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#9AA1AE] p-6 text-xl text-[#9AA1AE] ${aktiv ? rand : ''}`}>
       <ImagePlus className="h-7 w-7" /> {label} (optional): rechts hinzufügen
     </div>
