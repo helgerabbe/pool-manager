@@ -38,6 +38,7 @@ const Praesentationsmodus = lazyWithRetry(() => import('@/pages/Praesentationsmo
 const PraesentationTafel = lazyWithRetry(() => import('@/pages/PraesentationTafel'));
 const LiveMitmachen = lazyWithRetry(() => import('@/pages/LiveMitmachen'));
 const UebungenBibliothek = lazyWithRetry(() => import('@/pages/UebungenBibliothek'));
+const MeinUnterricht = lazyWithRetry(() => import('@/pages/MeinUnterricht'));
 const StundenbauAssistent = lazyWithRetry(() => import('@/pages/StundenbauAssistent'));
 const BasismoduleListe = lazyWithRetry(() => import('@/pages/BasismoduleListe'));
 const StundenPlayerLehrer = lazyWithRetry(() => import('@/pages/StundenPlayerLehrer'));
@@ -167,7 +168,8 @@ const AuthenticatedApp = () => {
       <Routes>
         <Route element={<AppLayout />}>
           {/* Startseite = Einheiten-Arbeitsbereich (das eigentliche Dashboard) */}
-          <Route path="/" element={<ErrorBoundary fallback="Einheiten konnten nicht geladen werden."><EinheitenListe /></ErrorBoundary>} />
+          {/* Start: Mein Unterricht (2026-12-12). Die bisherige Startseite (Poolzeit-Einheiten) liegt unter /einheiten. */}
+          <Route path="/" element={<ErrorBoundary fallback="Mein Unterricht konnte nicht geladen werden."><MeinUnterricht /></ErrorBoundary>} />
           <Route path="/einheiten" element={<ErrorBoundary fallback="Einheitenliste konnte nicht geladen werden."><EinheitenListe /></ErrorBoundary>} />
           <Route path="/einheiten/:id" element={<ErrorBoundary fallback="Einheitansicht konnte nicht geladen werden."><EinheitViewManager /></ErrorBoundary>} />
           <Route path="/unterricht" element={<ErrorBoundary fallback="Der Fach-Bereich konnte nicht geladen werden."><UnterrichtFachSeite /></ErrorBoundary>} />
