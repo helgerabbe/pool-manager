@@ -13,7 +13,8 @@ const SKIZZE = ['positionierung', 'abstimmung', 'sammlung', 'sammlung_procontra'
 
 /** Zeigt eine Folie: neue Folien über feste Vorlagen, ältere Folien über die freien Elemente. */
 export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf }) {
-  if (!folie.vorlage) return <FolieVorschau elemente={folie[ansicht]} folientyp={folie.folientyp} klein={klein} />;
+  // Freie Folie: das Schülergerät kann genau die Tafel zeigen (Folienfenster „wie die Tafel“).
+  if (!folie.vorlage) return <FolieVorschau elemente={ansicht === 'schueler' && folie.schueler_wie_tafel ? folie.lehrer : folie[ansicht]} folientyp={folie.folientyp} klein={klein} />;
   return (
     <VorlageRahmen folie={folie} klein={klein} tablet={ansicht === 'schueler' && folie.vorlage !== 'standard'} kopf={[kopf?.einheit || 'Fach', kopf?.thema || 'Thema der Einheit'].filter(Boolean).join(' · ')}>
       {folie.vorlage === 'standard' && folie.standard === 'partner' && ansicht === 'lehrer'

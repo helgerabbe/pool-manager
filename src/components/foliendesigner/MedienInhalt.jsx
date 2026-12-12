@@ -8,7 +8,7 @@ const platz = 'flex h-full w-full items-center justify-center gap-2 rounded-lg b
 /** Darstellung von Bild, Video, Audio und Link. */
 export default function MedienInhalt({ el }) {
   const { url } = useSignedUrl(el.typ === 'bild' || el.typ === 'audio' ? el.quelle : null);
-  if (el.typ === 'bild') return url ? <figure className="h-full w-full"><img src={url} alt="" className="h-full w-full object-contain" />{el.nachweis && <figcaption className="text-[10px] text-muted-foreground">{el.nachweis}</figcaption>}</figure> : <div className={platz}><Image className="h-6 w-6" />Bild</div>;
+  if (el.typ === 'bild') return url ? <figure className="h-full w-full"><img src={url} alt="" className={`h-full w-full ${el.fuellen ? 'object-cover' : 'object-contain'}`} />{el.nachweis && <figcaption className="text-[10px] text-muted-foreground">{el.nachweis}</figcaption>}</figure> : <div className={platz}><Image className="h-6 w-6" />Bild</div>;
   if (el.typ === 'video') {
     const v = videoEinbettung(el.quelle);
     if (v && el.darstellung === 'einbetten' && v.art === 'iframe') return <iframe src={v.src} title="Video" className="h-full w-full rounded-lg" allowFullScreen />;

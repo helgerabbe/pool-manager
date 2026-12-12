@@ -10,7 +10,7 @@ import BrueckenInhalte from './BrueckenInhalte';
 import ErweiterteInhalte from './ErweiterteInhalte';
 import LetzteInhalte from './LetzteInhalte';
 import SymbolFreigabeInhalt from './SymbolFreigabeInhalt';
-import { schriftKlasse, UEBERSCHRIFT_GROESSEN } from '@/lib/folienStil';
+import TextInhalt from './TextInhalt';
 
 const platz = 'flex h-full w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/40 bg-primary/5 text-sm text-primary';
 
@@ -22,8 +22,7 @@ export default function ElementInhalt({ el }) {
   if ((typ === 'skala' && el.belegung === 'karten') || (typ === 'kanban' && el.bereiche === 'venn') || (typ === 'abstimmung' && el.zwei_runden)) return <ErweiterteInhalte el={el} />;
   if ((typ === 'markieren' && el.ziel === 'bild') || (typ === 'auswahl' && el.begruendung) || (typ === 'abstimmung' && el.budget > 1)) return <ZusatzInhalte el={el} />;
   switch (typ) {
-    case 'ueberschrift': return <p className={`w-full font-bold leading-tight ${schriftKlasse(el.schrift)}`} style={{ color: farbe, fontSize: UEBERSCHRIFT_GROESSEN[el.stufe] }}>{el.inhalt}</p>;
-    case 'text': return <p className={`w-full whitespace-pre-wrap ${schriftKlasse(el.schrift)}`} style={{ color: farbe, fontSize: el.groesse }}>{el.inhalt}</p>;
+    case 'ueberschrift': case 'text': return <TextInhalt el={el} />;
     case 'rechteck': return <div className={`h-full w-full ${el.form === 'rund' ? 'rounded-2xl' : ''}`} style={{ background: farbe }} />;
     case 'ellipse': return <div className={`rounded-full ${el.form === 'kreis' ? 'aspect-square h-full max-w-full' : 'h-full w-full'}`} style={{ background: farbe }} />;
     case 'dreieck': return <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full"><polygon points={el.form === 'recht' ? '0,0 0,100 100,100' : '50,0 100,100 0,100'} fill={farbe} /></svg>;
