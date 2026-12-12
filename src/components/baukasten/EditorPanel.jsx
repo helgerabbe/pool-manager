@@ -149,14 +149,15 @@ export default function EditorPanel({ b, kopf, stundeKi, startFolie = 0, ausarbe
   const feinAendern = (liste) => setze({ folien: folien.map((f) => (f.id === folie.id ? { ...f, feinschliff: { ...f.feinschliff, [ansicht]: liste } } : f)) });
 
   return (
-    <aside className={`flex h-full shrink-0 flex-col border-l bg-background ${breit ? 'w-[64vw]' : 'w-[32rem]'}`}>
+    // Schublade (Konzept „Benutzeroberfläche“): legt sich von rechts über die Arbeitsfläche, so breit wie nötig.
+    <aside className={`absolute inset-y-0 right-0 z-30 flex flex-col border-l bg-background shadow-2xl animate-in slide-in-from-right duration-200 ${breit ? 'w-[min(72vw,1100px)]' : 'w-[min(36rem,90vw)]'}`}>
       {/* Kopf */}
       <div className="space-y-2 border-b p-4">
         <div className="flex items-center gap-2">
           <Input value={b.titel || ''} onChange={(e) => setze({ titel: e.target.value, titel_auto: false })} placeholder="Titel der Karte" className="h-8 flex-1 font-display font-bold" />
           <Input value={b.minuten || ''} type="number" onChange={(e) => setze({ minuten: Number(e.target.value) || null })} placeholder="Min." className="h-8 w-16" title="Grober Richtwert" />
-          <button onClick={onBreit} title={breit ? 'Schmaler' : 'Breiter'} className="rounded p-1.5 text-muted-foreground hover:bg-muted">{breit ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
-          <button onClick={onSchliessen} title="Editor schließen" className="rounded p-1.5 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
+          <button onClick={onBreit} title={breit ? 'Schublade schmaler' : 'Schublade breiter'} className="rounded p-1.5 text-muted-foreground hover:bg-muted">{breit ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
+          <button onClick={onSchliessen} title="Schublade schließen" className="rounded p-1.5 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {typ === 'methode' ? <span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">Methode · {b.methode}</span> : <KategorieChip b={b} onWahl={onKategorie} gross />}
