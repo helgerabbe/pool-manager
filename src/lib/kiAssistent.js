@@ -1,0 +1,75 @@
+import { base44 } from '@/api/base44Client';
+import { fundamentText } from '@/lib/stundenbaukasten';
+import { KATEGORIEN } from '@/lib/bausteinKatalog';
+
+const MODELL = 'claude_sonnet_4_6';
+
+// Was der Assistent als Erklärer über die App weiß (Konzept „Benutzeroberfläche“, 2026-12-12).
+const APP_WISSEN = `So funktioniert die App:
+- Die Arbeitsfläche zeigt die Stunde als Phasen (z. B. Einstieg, Erarbeitung) mit Karten darin. Phasen lassen sich benennen, verschieben, einfügen und auflösen; Karten zieht man zwischen Phasen.
+- Links liegt die Bibliothek (Bausteine nach Kategorie, Phasen, Methoden, Standardfolien). Ein Klick legt eine Karte in die letzte Phase.
+- Eine Karte ist zuerst „geplant“ (Titel, ein Satz Auftrag). „Ausarbeiten“ stellt ein paar Rückfragen und baut dann die Folien. Danach prüft die Lehrkraft und setzt die Karte auf „fertig“.
+- Ein Klick auf eine Folie öffnet die Großansicht, „Öffnen“ die Karte in einer Schublade (Folien, Vorschau Tafel/Schülergerät, Texte, Arbeitsauftrag).
+- Bei „Arbeiten und üben“ kann man ein Foto einer Buchseite hochladen; daraus entstehen Aufgabenfolie, Lösungsfolie, Zusatzaufgabe und Hausaufgabe. Für Schülergeräte baut die Übungswerkstatt interaktive Übungen und Teamarbeiten.
+- Oben in der Kopfleiste: Schubladen für Fundament, Fachinhalt, Materialien, Lerngruppe und Einheit; „Vorschau“ klickt alle Folien durch; „Unterricht starten“ steuert Tafel und Schülergeräte live.
+- Der Assistent ändert nie etwas eigenmächtig. Vorschläge erscheinen auf der Arbeitsfläche und werden dort übernommen oder verworfen.`;
+
+const kartenZeile = (b, i) => `${i + 1}. ${b.titel || 'ohne Titel'} (${KATEGORIEN[b.kategorie]?.label || b.methode || b.art || 'frei'}${b.minuten ? `, ${b.minuten} Min.` : ''}, ${b.zustand === 'fertig' ? 'fertig' : b.ausgearbeitet ? 'ausgearbeitet' : 'geplant'})${b.beschreibung ? `: ${b.beschreibung}` : ''}`;
+
+function ablaufText(bk) {
+  const bausteine = bk.bausteine || [];
+  return (bk.phasenfolge || []).map((p, i) => {
+    const drin = bausteine.filter((b) => b.phase_id === p.id);
+    return `PHASE ${i + 1} „${p.name || 'ohne Namen'}“:\n${drin.length ? drin.map((b) => `  ${kartenZeile(b, bausteine.indexOf(b))}`).join('\n') : '  (leer)'}`;
+  }).join('\n');
+}
+
+function fokusText(bk, fokus) {
+  if (fokus.ebene === 'phase') {
+    const p = (bk.phasenfolge || []).find((x) => x.id === fokus.pid);
+    return `Die Lehrkraft schaut gerade auf die Phase „${p?.name || 'ohne Namen'}“. Beziehe dich auf diese Phase, behalte aber die ganze Stunde im Blick.`;
+  }
+  if (fokus.ebene === 'karte' || fokus.ebene === 'folie') {
+    const b = (bk.bausteine || []).find((x) => x.id === fokus.bid);
+    return `Die Lehrkraft schaut gerade auf die Karte „${b?.titel || 'ohne Titel'}“${fokus.ebene === 'folie' ? ` (Folie ${(fokus.folie || 0) + 1})` : ''}.`;
+  }
+  return 'Die Lehrkraft schaut auf die ganze Stunde (Struktur, Methodenmix, Abwechslung, Zeit).';
+}
+
+/**
+ * Gespräch mit dem Assistenten (Rollen Berater und Erklärer, Konzept „Der Assistent“): er antwortet kurz und
+ * bezieht sich auf den Fokus. Will die Lehrkraft, dass etwas gebaut wird, sagt er das (bauen = true) und
+ * formuliert den Wunsch für die Grobplanung (wunsch); gebaut wird erst danach, als Vorschlag.
+ */
+export async function beraten({ stunde, bk, fokus, frage, verlauf = [] }) {
+  const r = await base44.integrations.Core.InvokeLLM({
+    model: MODELL,
+    prompt: `Du bist der Assistent in einer App zur Unterrichtsplanung und sprichst mit einer Lehrkraft (duzen, freundlich, knapp, ohne Floskeln).
+Deine Rollen: BERATER (Ideen und Einschätzungen zur Stunde, konkret zum Thema) und ERKLÄRER (wie die App oder eine Methode funktioniert).
+Du änderst nie selbst etwas. Wenn die Lehrkraft ausdrücklich möchte, dass Bausteine/Karten angelegt oder vorgeschlagen werden („mach mir…“, „schlag vor…“, „bau ein…“, „füg … hinzu“), setze "bauen": true und formuliere in "wunsch" in einem Satz, welche Bausteine vorgeschlagen werden sollen. Sonst "bauen": false.
+Antworte in "antwort" mit höchstens 6 kurzen Sätzen oder einer kurzen Liste (Zeilen mit „- “). Keine Überschriften. Wenn du baust, sag in der Antwort kurz, was du vorschlägst (die Vorschläge erscheinen auf der Arbeitsfläche).
+
+STUNDE: Fach ${stunde.fach || '?'}, Jahrgang ${stunde.jahrgangsstufe || '?'}, Titel „${stunde.arbeitstitel || stunde.titel || ''}“.
+FUNDAMENT:
+${fundamentText(bk.fundament)}
+ABLAUF:
+${ablaufText(bk)}
+FOKUS: ${fokusText(bk, fokus)}
+
+${APP_WISSEN}
+
+BISHERIGES GESPRÄCH:
+${verlauf.slice(-6).map((m) => `${m.role === 'user' ? 'Lehrkraft' : 'Assistent'}: ${m.content}`).join('\n') || '(neu)'}
+
+NEUE NACHRICHT DER LEHRKRAFT: ${frage}`,
+    response_json_schema: {
+      type: 'object',
+      properties: { antwort: { type: 'string' }, bauen: { type: 'boolean' }, wunsch: { type: 'string' } },
+      required: ['antwort'],
+    },
+  });
+  return { antwort: r?.antwort || 'Dazu fällt mir gerade nichts ein. Magst du es anders formulieren?', bauen: !!r?.bauen, wunsch: r?.wunsch || '' };
+}
+
+/** Eine Eingabe ist eine Frage (Erklärer/Berater) statt eines Bauauftrags, wenn sie mit „?“ endet. */
+export const istFrage = (text) => /\?\s*$/.test(text.trim());
