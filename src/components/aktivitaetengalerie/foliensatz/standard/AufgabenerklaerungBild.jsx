@@ -1,15 +1,20 @@
 import React from 'react';
 import { Eye, Presentation } from 'lucide-react';
 import { CI_SYMBOL_STIL } from '@/lib/folienCI';
+import { Feld, GriffKontext } from '../griffe/Griffe';
 
 const gross = { background: CI_SYMBOL_STIL.hg, color: CI_SYMBOL_STIL.farbe };
 
 /** Aufgabenerklärung: Tafel zeigt die Aufgabe, das Tablet holt den Blick nach vorne.
  *  aufgabe: Text der Folie (befuellbareStandardfolien.js); ohne ihn der Platzhalter. */
-export default function AufgabenerklaerungBild({ ansicht, aufgabe = '' }) {
+// f = echte Folie: Aufgabe als Griff (Etappe 7).
+export default function AufgabenerklaerungBild({ ansicht, aufgabe = '', f }) {
+  const k = React.useContext(GriffKontext);
   if (ansicht === 'lehrer') return (
     <div className={`flex min-h-[6rem] w-full items-center justify-center rounded-xl border-2 bg-white/70 px-3 py-2 ${aufgabe ? 'border-[#7FA6D6]' : 'border-dashed border-[#7FA6D6]'}`}>
-      {aufgabe
+      {f && (aufgabe || k)
+        ? <Feld f={f} name="inhalt" label="Aufgabe" platzhalter="Hier steht die Aufgabe" className={`whitespace-pre-line text-center font-bold text-[#121721] ${aufgabe.length <= 50 ? 'text-sm' : 'text-[10px] leading-snug'}`} />
+        : aufgabe
         ? <p className={`whitespace-pre-line text-center font-bold text-[#121721] ${aufgabe.length <= 50 ? 'text-sm' : 'text-[10px] leading-snug'}`}>{aufgabe}</p>
         : <p className="text-sm font-bold text-[#7FA6D6]">Hier steht die Aufgabe</p>}
     </div>
