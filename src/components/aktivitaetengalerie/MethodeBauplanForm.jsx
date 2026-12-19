@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, Save, Sparkles, FileText, Palette } from 'lucide-react';
+import { Loader2, Save, Sparkles, ListChecks, Palette } from 'lucide-react';
 import BauplanKompakt from './BauplanKompakt';
 import { modusText } from '@/lib/methodenModus';
 import { urheberText } from '@/lib/methodenUrheber';
@@ -22,7 +22,7 @@ import { toast } from 'sonner';
 import { langeTexteTeilen, mitLangenTexten } from '@/lib/langerText';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
+import MethodenKurzvorschau from './MethodenKurzvorschau';
 
 const PHASEN = [['einstieg', 'Einstieg'], ['erarbeitung', 'Erarbeitung'], ['sicherung', 'Sicherung'], ['uebung', 'Übung'], ['abschluss', 'Abschluss']];
 
@@ -47,6 +47,7 @@ export default function MethodeBauplanForm({ methode, onGespeichert }) {
   const [werte, setWerte] = React.useState(() => mitLangenTexten(methode));
   const [speichert, setSpeichert] = React.useState(false);
   const [vorlageOffen, setVorlageOffen] = React.useState(false);
+  const [kurzvorschauOffen, setKurzvorschauOffen] = React.useState(false);
   const setze = (k, v) => setWerte((w) => ({ ...w, [k]: v }));
   const phasen = werte.phasen || [];
 
@@ -54,7 +55,6 @@ export default function MethodeBauplanForm({ methode, onGespeichert }) {
   const [eingabe, setEingabe] = React.useState(!hatStruktur);
   const beschreibungRef = React.useRef(null);
   const hatBeschreibungsSprung = !eingabe && Object.hasOwn(pilotProfile, methode.name);
-  const [zeigeRoh, setZeigeRoh] = React.useState(false);
   const [strukturiert, setStrukturiert] = React.useState(false);
   const strukturieren = async () => {
     if (!(werte.bauplan_rohtext || '').trim()) return toast.error('Bitte zuerst eine Beschreibung eingeben.');
@@ -73,7 +73,7 @@ export default function MethodeBauplanForm({ methode, onGespeichert }) {
 
   const speichern = async () => {
     setSpeichert(true);
-    const daten = Object.fromEntries([...FELDER.map(([k]) => k), 'phasen', 'stufe', 'auch_kurzform', 'ausbaubar', 'stufe_pruefen', 'fachbezug', 'faecher', 'bauplan_fertig', 'bauplan_rohtext', 'gehoert_dazu', 'gehoert_nicht_dazu', 'info_unterrichtsassistent', 'info_methodenbeschreiber', 'info_wuensche_roh', 'info_wuensche', 'info_grobuebersicht', 'info_grafikassistent', 'info_schrittfolge', 'info_folienliste', 'foliensatz_status_quo'].map((k) => [k, werte[k]]));
+    const daten = Object.fromEntries([...FELDER.map(([k]) => k), 'phasen', 'stufe', 'auch_kurzform', 'ausbaubar', 'stufe_pruefen', 'fachbezug', 'faecher', 'bauplan_rohtext', 'gehoert_dazu', 'gehoert_nicht_dazu', 'info_unterrichtsassistent', 'info_methodenbeschreiber', 'info_wuensche_roh', 'info_wuensche', 'info_grobuebersicht', 'info_grafikassistent', 'info_schrittfolge', 'info_folienliste', 'foliensatz_status_quo'].map((k) => [k, werte[k]]));
     langeTexteTeilen(daten);
     try {
       await base44.entities.MethodenKatalog.update(methode.id, daten);
@@ -86,11 +86,12 @@ export default function MethodeBauplanForm({ methode, onGespeichert }) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 border-b bg-background/95 px-6 py-2 backdrop-blur">
-        <h2 className="inline-block rounded-lg bg-primary px-3 py-1 font-display text-lg font-bold text-primary-foreground">{methode.name}</h2>
-        <Button variant="outline" size="sm" className="float-right gap-2" onClick={() => setVorlageOffen(true)}>
-          <Palette className="h-4 w-4" /> Grafische Vorlage
-        </Button>
+      <div className="sticky top-0 z-20 -mx-6 -mt-6 flex flex-wrap items-center justify-between gap-2 border-b bg-background/95 px-6 py-2 backdrop-blur">
+        <h2 className="rounded-lg bg-primary px-3 py-1 font-display text-lg font-bold text-primary-foreground">{methode.name}</h2>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => setKurzvorschauOffen(true)}><ListChecks /> Kurzvorschau</Button>
+          <Button variant="outline" size="sm" onClick={() => setVorlageOffen(true)}><Palette /> Grafische Vorlage</Button>
+        </div>
       </div>
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-2">
@@ -102,9 +103,6 @@ export default function MethodeBauplanForm({ methode, onGespeichert }) {
             beschreibungRef.current?.scrollIntoView({ block: 'start' });
           }}>Zur allgemeinen Beschreibung</Button>}
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <Switch checked={!!werte.bauplan_fertig} onCheckedChange={(v) => setze('bauplan_fertig', v)} /> Bauplan geprüft
-        </label>
       </div>
       <StufenAuswahl werte={werte} setze={setze} />
       <FachbezugAuswahl werte={werte} setze={setze} />
@@ -130,17 +128,10 @@ export default function MethodeBauplanForm({ methode, onGespeichert }) {
             </section>
           ) : <BauplanKompakt werte={werte} felder={FELDER} />}
           <BauplanUebersicht dazu={werte.gehoert_dazu} nicht={werte.gehoert_nicht_dazu} />
-          {werte.bauplan_rohtext && (
-            <div className="space-y-2">
-              <Button variant="ghost" size="sm" className="gap-2" onClick={() => setZeigeRoh(!zeigeRoh)}>
-                <FileText className="h-4 w-4" /> {zeigeRoh ? 'Ursprüngliche Beschreibung ausblenden' : 'Ursprüngliche Beschreibung anzeigen'}
-              </Button>
-              {zeigeRoh && <p className="whitespace-pre-line rounded-xl border bg-muted/40 p-3 text-sm text-muted-foreground">{werte.bauplan_rohtext}</p>}
-            </div>
-          )}
         </>
       )}
       <AssistentenInfos werte={werte} setze={setze} />
+      <MethodenKurzvorschau open={kurzvorschauOffen} onOpenChange={setKurzvorschauOffen} methode={methode} />
       <GrafikVorlageDialog open={vorlageOffen} onOpenChange={setVorlageOffen} methode={methode} werte={werte} setze={setze} onGespeichert={onGespeichert} />
       <div className="flex flex-wrap gap-2">
         {eingabe && (

@@ -24,7 +24,6 @@ export default function Aktivitaetengalerie() {
   const passtFach = (m) => !fach || m.fachbezug === 'uebergreifend' || (m.faecher || []).includes(fach);
   const liste = galerie.filter((m) => m.name.toLowerCase().includes(suche.toLowerCase()) && (!stufe || m.stufe === stufe) && passtFach(m));
   const auswahl = galerie.find((m) => m.id === auswahlId) || liste[0];
-  const fertig = galerie.filter((m) => m.bauplan_fertig).length;
 
   return (
     <div className="flex h-full">
@@ -39,7 +38,6 @@ export default function Aktivitaetengalerie() {
             <Presentation className="h-4 w-4 text-primary" /> Folienkonzept
           </button>
           <h1 className="font-display text-lg font-bold">Methodengalerie</h1>
-          <p className="text-xs text-muted-foreground">{fertig} von {galerie.length} Bauplänen geprüft</p>
           <StufenFilter stufe={stufe} setStufe={setStufe} />
           <FachFilter fach={fach} setFach={setFach} />
           <div className="relative">
