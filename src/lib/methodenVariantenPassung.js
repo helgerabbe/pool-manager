@@ -9,7 +9,7 @@ import {varianten} from '@/lib/methodenPilot';
 export const VARIANTEN_PASSUNG = {
   ...varianten,
   ...VARIANTEN_PASSUNG_5,
-  ...VARIANTEN_PASSUNG_4,
+  ...Object.fromEntries(Object.entries(VARIANTEN_PASSUNG_4).map(([name, passung]) => [name, { ...varianten[name], ...passung }])),
   ...VARIANTEN_PASSUNG_3,
   ...VARIANTEN_PASSUNG_2,
   'Brain Dump': {

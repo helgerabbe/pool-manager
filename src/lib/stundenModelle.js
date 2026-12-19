@@ -39,7 +39,7 @@ import { EINORDNUNG_ERGAENZUNG_3 } from '@/lib/stundenModelleErgaenzung3';
 import {modelle} from '@/lib/methodenPilot';
 export const EINORDNUNG_PROBE = {
   ...modelle,
-  ...EINORDNUNG_ERGAENZUNG_3,
+  ...Object.fromEntries(Object.entries(EINORDNUNG_ERGAENZUNG_3).map(([name, einordnung]) => [name, { ...modelle[name], ...einordnung }])),
   ...EINORDNUNG_ERGAENZUNG,
   ...EINORDNUNG_ERGAENZUNG_2,
   'Informierender Unterrichtseinstieg': {
