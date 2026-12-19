@@ -62,9 +62,8 @@ export const CI_TIMER = {
 // Teil 4: Folienraster der TAFEL (Lehreransicht, 16:9). Das iPad übernimmt dieselben Zonen (siehe Teil 13). Feste Zonen für Standardelemente; der Rest ist Inhaltsbereich.
 // Angaben in Prozent der Folie (16:9). Zonen bleiben klein, damit Inhalte Platz haben.
 export const CI_RASTER = {
-  kopf:  { name: 'Kopfleiste', hoehe: 6, inhalt: 'Logo (klein, links) · Fach · Einheit · Stunde (klein, grau)' },
-  logo:  { url: 'https://media.base44.com/images/public/69cb7e99726da2a1d81bee50/88cea1b76_PoolManagerLogo.jpg', hoehe: 70 }, // Höhe in % der Kopfleiste
-  oben:  { name: 'Ecke rechts oben', breite: 18, hoehe: 12, inhalt: 'Timer, Sozialform-Symbol' },
+  kopf:  { name: 'Kopfleiste', hoehe: 6, inhalt: 'Fach · Thema (klein, grau, oben links)' },
+  oben:  { name: 'Ecke rechts oben', breite: 18, hoehe: 12, inhalt: 'Von links: Lautstärke · Timer · Sozialform' },
   unten: { name: 'Ecke rechts unten', breite: 30, hoehe: 12, inhalt: 'Steuerung: Prüfen, Fertig, Zurück …' },
 };
 
@@ -247,7 +246,7 @@ export const CI_TABLET = {
     'Gibt es mehrere Bereiche (z. B. Aufgabe, Material, Text 2), zeigt die Leiste nur ein Navigationssymbol mit dem aktuellen Bereich. Ein Tippen klappt die Liste der Bereiche auf.',
     'Steuerung unten rechts schwebt über dem Inhalt (keine eigene Zeile); der Inhalt lässt dort nur etwas Luft.',
     'Hintergrund wie an der Tafel: warmes Off-White mit der weichen Folientyp-Form in der Ecke, damit man die Folienart auch auf dem iPad erkennt.',
-    'Gleiche Orte wie an der Tafel (Teil 4): Status oben rechts, Steuerung unten rechts. Logo, Fach und Einheit entfallen auf dem iPad.',
+    'Gleiche Orte wie an der Tafel (Teil 4): Fach und Thema oben links, Status oben rechts, Steuerung unten rechts.',
     'Hochformat: dieselbe eine Leiste oben; Methodenschild rückt bei Platzmangel unter den Segment-Schalter.',
     'Kein Burger-Menü: Es gibt nur einen Weg nach vorn und zurück, Inhalte liegen nicht in versteckten Menüs.',
     'Wischen vom linken Rand = zurück. Weiter nur über den Weiter-Knopf (Lehrkraft führt).',

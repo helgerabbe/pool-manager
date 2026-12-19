@@ -11,7 +11,7 @@ export function folienCIText() {
 Inhaltsboxen: ${boxen}.
 Überschrift ${CI_TEXT.titel.groesse}px fett, Fließtext ${CI_TEXT.fliess.groesse}px.
 Buttons: Hauptaktion ${CI_BUTTONS.haupt.hg} mit weißer Schrift, Prüfen ${CI_BUTTONS.pruefen.hg}.
-Raster: Kopfleiste oben (${CI_RASTER.kopf.hoehe}% Höhe, klein Fach/Einheit). Ecke rechts oben frei für Timer und Sozialform (${Object.values(CI_SOZIALFORM).map((s) => s.name).join(', ')}). Ecke rechts unten frei für die Steuerung. Die rechte obere Ecke trägt zusätzlich die weiche Folientyp-Form, dort nichts Wichtiges platzieren.
+Raster: Kopfleiste oben (${CI_RASTER.kopf.hoehe}% Höhe, links nur klein Fach und Thema). Rechts oben stehen von links nach rechts Lautstärkezeichen, Timer und ganz rechts die Sozialform (${Object.values(CI_SOZIALFORM).map((s) => s.name).join(', ')}). Ecke rechts unten frei für die Steuerung. Die rechte obere Ecke trägt zusätzlich die weiche Folientyp-Form, dort nichts Wichtiges platzieren.
 Folientypen: ${typen}.
 STANDARDFOLIEN (verwende sie, wo sie passen, statt neu zu gestalten):
 ${standard}

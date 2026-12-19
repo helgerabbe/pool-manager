@@ -12,6 +12,7 @@ import { STANDARD_FOLIEN } from '@/lib/standardFolienBibliothek';
 import FolieErklaerung from './foliensatz/FolieErklaerung';
 import LehrerTutorial from './foliensatz/LehrerTutorial';
 import FolienRegie from './foliensatz/FolienRegie';
+import BrainDumpFolienInfo from './foliensatz/BrainDumpFolienInfo';
 import GestaltungPlatzhalter from './foliensatz/GestaltungPlatzhalter';
 import BauFortschrittLeiste from './foliensatz/BauFortschrittLeiste';
 import StatusQuoButton from './foliensatz/StatusQuoButton';
@@ -32,6 +33,8 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
   const { satz, planen, allesBauen, folieNeu, standardsBauen } = useFoliensatz(methode, werte, fach, kanal, ziel);
   const folien = satz?.folien || [];
   const folie = folien.find((f) => f.id === aktivId) || folien[0];
+  const istBrainDump = satz?.pilot === 'brain-dump';
+  const kopf = { einheit: satz?.fach, thema: satz?.thema };
   const baut = planen || folien.some((f) => f.status === 'baut');
 
   return (
@@ -44,7 +47,7 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
         {schritt === 'standard' && <StandardFolienReiter />}
         {schritt === 'formate' && <UebungsformateReiter />}
         {schritt === 'gestaltung' && <GestaltungPlatzhalter />}
-        {schritt === 'tutorial' && <LehrerTutorial key={kanal + ziel + fach} folien={folien} />}
+        {schritt === 'tutorial' && <LehrerTutorial key={kanal + ziel + fach} folien={folien} kopf={istBrainDump ? kopf : undefined} />}
         {schritt === 'funktion' && <>
         <div className="flex flex-wrap items-center gap-2">
           {hatZielWeiche(methode.name) && <span className="flex gap-1">
@@ -76,19 +79,21 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
               {folie.status === 'fertig' ? (
                 ansicht === 'schueler' && (folie.kanal === 'analog' || (!folie.vorlage && !folie.schueler?.length))
                   ? <p className="flex aspect-video items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">Analoge Folie: keine Tablet-Ansicht.</p>
-                  : <FolieAnzeige folie={ansicht === 'schueler' && folie.vorlage === 'entwurf' && folie.tablet_entwurf ? { ...folie, ...folie.tablet_entwurf } : folie} ansicht={ansicht} kopf={{ thema: satz?.thema }} vorschau={satz.pilot === 'brain-dump'} />
+                  : <FolieAnzeige folie={ansicht === 'schueler' && folie.vorlage === 'entwurf' && folie.tablet_entwurf ? { ...folie, ...folie.tablet_entwurf } : folie} ansicht={ansicht} kopf={kopf} vorschau={istBrainDump} />
               ) : (
                 <div className="flex aspect-video items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
                   {folie.status === 'fehler' ? 'Diese Folie konnte nicht gebaut werden. Bitte neu erzeugen.' : <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Folie wird gebaut …</>}
                 </div>
               )}
-              <FolienRegie regie={folie.regie} />
-              {(() => { const s = STANDARD_FOLIEN.find((x) => x.key === folie.standard); return (
-                <p className="text-sm text-muted-foreground">{s ? <>Standardfolie: <b className="text-foreground">{s.name}</b></> : 'Keine Standardfolie · eigens gestaltete Folie'}</p>
-              ); })()}
-              <p className="flex items-center gap-2 text-sm text-accent"><Lock className="h-4 w-4" /> Weiter: {FREIGABE_TEXT[folie.freigabe] || 'Lehrkraft gibt frei'}{folie.freigabe === 'zeit' && folie.minuten ? ` (${folie.minuten} Min.)` : ''}</p>
+              {istBrainDump ? <BrainDumpFolienInfo folie={folie} /> : <>
+                <FolienRegie regie={folie.regie} />
+                {(() => { const s = STANDARD_FOLIEN.find((x) => x.key === folie.standard); return (
+                  <p className="text-sm text-muted-foreground">{s ? <>Standardfolie: <b className="text-foreground">{s.name}</b></> : 'Keine Standardfolie · eigens gestaltete Folie'}</p>
+                ); })()}
+                <p className="flex items-center gap-2 text-sm text-accent"><Lock className="h-4 w-4" /> Weiter: {FREIGABE_TEXT[folie.freigabe] || 'Lehrkraft gibt frei'}{folie.freigabe === 'zeit' && folie.minuten ? ` (${folie.minuten} Min.)` : ''}</p>
+              </>}
             </div>
-            <FolieErklaerung folie={folie} folien={folien} />
+            {!istBrainDump && <FolieErklaerung folie={folie} folien={folien} />}
           </div>
         )}
         </>}

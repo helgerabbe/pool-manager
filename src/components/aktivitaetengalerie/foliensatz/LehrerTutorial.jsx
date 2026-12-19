@@ -5,7 +5,7 @@ import FolieAnzeige from './FolieAnzeige';
 import FolienRegie from './FolienRegie';
 
 /** Schritt 3 (Prototyp): Zettelkino für Lehrkräfte – kurze Erklärung plus Tafel- und Tablet-„Screenshot“ je Schritt. */
-export default function LehrerTutorial({ folien }) {
+export default function LehrerTutorial({ folien, kopf }) {
   const fertig = folien.filter((f) => f.status === 'fertig');
   const [i, setI] = React.useState(0);
   if (!fertig.length) return <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">Baue zuerst den Funktionsaufbau, daraus entsteht das Tutorial.</p>;
@@ -13,7 +13,7 @@ export default function LehrerTutorial({ folien }) {
   const bild = (titel, Icon, el) => (
     <div className="min-w-0 flex-1 space-y-1">
       <p className="flex items-center gap-1 text-xs font-semibold text-muted-foreground"><Icon className="h-3.5 w-3.5" />{titel}</p>
-      <div className="pointer-events-none">{(f.vorlage ? (el === 'lehrer' || f.kanal === 'digital') : f[el]?.length) ? <FolieAnzeige folie={f} ansicht={el} /> : <p className="flex aspect-video items-center justify-center rounded-xl border border-dashed text-xs text-muted-foreground">Hier nichts zu sehen</p>}</div>
+      <div className="pointer-events-none">{(f.vorlage ? (el === 'lehrer' || f.kanal === 'digital') : f[el]?.length) ? <FolieAnzeige folie={f} ansicht={el} kopf={kopf} /> : <p className="flex aspect-video items-center justify-center rounded-xl border border-dashed text-xs text-muted-foreground">Hier nichts zu sehen</p>}</div>
     </div>
   );
   return (

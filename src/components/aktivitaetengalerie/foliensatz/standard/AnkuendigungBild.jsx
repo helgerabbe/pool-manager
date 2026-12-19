@@ -12,7 +12,7 @@ export const ANKUENDIGUNG_BEISPIEL = {
 export default function AnkuendigungBild() {
   return (
     <div className="-m-4 w-[calc(100%+2rem)] [&>div]:rounded-none [&>div]:ring-0">
-      <VorlageRahmen folie={ANKUENDIGUNG_BEISPIEL} klein kopf="Name der Einheit · Thema der Stunde · Einstieg">
+      <VorlageRahmen folie={ANKUENDIGUNG_BEISPIEL} klein kopf="Fach · Thema der Stunde">
         <VorlagenInhalt f={ANKUENDIGUNG_BEISPIEL} />
       </VorlageRahmen>
     </div>

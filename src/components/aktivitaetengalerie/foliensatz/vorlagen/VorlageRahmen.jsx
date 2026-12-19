@@ -37,18 +37,18 @@ export default function VorlageRahmen({ folie, kopf, klein, tablet, children, vo
         {tablet && !vorschau && <NotizHeft gross />}
         {tablet && hoehe > FOLIE_H + 2 && <div className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dashed border-[#9AA1AE]" style={{ top: FOLIE_H }}><span className="absolute right-4 top-1 text-sm text-[#6A7181]">Bildschirmende · darunter wird gescrollt</span></div>}
         {typ && <div className="absolute -right-32 -top-40 h-[480px] w-[480px] rounded-full" style={{ background: typ.farbe }} />}
-        <div className={`absolute top-0 flex items-center gap-2 text-sm text-muted-foreground ${folie.lernfunktion_zeigen === true ? 'max-w-[52%]' : ''}`} style={{ left: CI_ABSTAND.folienrand, height: folie.lernfunktion_zeigen === true ? FOLIE_H * CI_RASTER.kopf.hoehe / 100 : `${CI_RASTER.kopf.hoehe}%` }}>
-          <img src={CI_RASTER.logo.url} alt="" className="w-auto shrink-0 rounded-sm" style={{ height: `${CI_RASTER.logo.hoehe}%`, maxHeight: 25 }} />
-          {folie.lernfunktion_zeigen === true ? <><LernFunktionsZeichen funktion={folie.lernfunktion} /><span className="min-w-0 truncate" title={kopf}>{kopf}</span></> : kopf}
+        <div className="absolute top-0 flex max-w-[40%] items-center text-sm text-muted-foreground" style={{ left: CI_ABSTAND.folienrand, height: FOLIE_H * CI_RASTER.kopf.hoehe / 100 }}>
+          <span className="truncate" title={kopf}>{kopf}</span>
         </div>
-        <div className={`absolute flex items-center ${tablet ? 'right-6 z-20 gap-2' : 'right-8 gap-3'} ${folie.sozialform ? 'top-2' : tablet ? 'top-3' : 'top-6'}`}>
+        <div className={`absolute top-2 flex h-14 items-center ${tablet ? 'right-6 z-20 gap-2' : 'right-8 gap-3'}`}>
           {tablet && folie.schritte > 1 && <SchrittPunkte schritt={folie.schritt || 1} schritte={folie.schritte} />}
           {tablet && !vorschau && folie.folientyp === 'aufgabe' && <TabletKopfAktionen folie={folie} />}
+          {folie.lernfunktion_zeigen === true && <LernFunktionsZeichen funktion={folie.lernfunktion} kompakt /> }
           {folie.leise && <span title="Bitte leise arbeiten" className={`flex items-center justify-center rounded-full bg-[#E3EFE6] text-[#24553A] ${tablet ? 'h-9 w-9' : 'h-12 w-12'}`}><VolumeX className={tablet ? 'h-5 w-5' : 'h-7 w-7'} /></span>}
           {folie.fluestern && <span title="Bitte mit Flüsterstimme sprechen" className={`flex items-center justify-center rounded-full bg-[#E3EFE6] text-[#24553A] ${tablet ? 'h-9 w-9' : 'h-12 w-12'}`}><Volume1 className={tablet ? 'h-5 w-5' : 'h-7 w-7'} /></span>}
-          {folie.sozialform && <SozialSymbol form={folie.sozialform} kopf />}
           {/* Regiefolien (Runden, Zufall, Raum, Überblick) bringen ihre eigene Steuerung mit: kein zweiter Timer. */}
           {(!vorschau || (!tablet && folie.minuten > 0)) && !['runden', 'zufall', 'raum', 'ablauf'].includes(folie.vorlage) && (['aufgabe', 'reflexion'].includes(folie.folientyp) || (folie.folientyp === 'organisation' && folie.minuten > 0)) && <FolienTimer key={folie.id || folie.titel} start={folie.minuten || 5} nurAnzeige={tablet} />}
+          {folie.sozialform && <SozialSymbol form={folie.sozialform} kopf />}
         </div>
         {tablet
           ? <div className={`relative flex flex-col gap-4 pb-5 pt-16 ${folie.kein_scroll ? 'overflow-hidden' : ''}`} style={{ paddingInline: CI_ABSTAND.folienrand, ...(folie.kein_scroll ? { height: FOLIE_H } : { minHeight: FOLIE_H }) }}><div className="flex flex-1 flex-col">{children}</div>{!vorschau && <Funktionsfeld f={folie} name="weiter" label="Weiter-Knopf" className="ml-auto w-fit"><Knopf knopf={knopf} /></Funktionsfeld>}</div>

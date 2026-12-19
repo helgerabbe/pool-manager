@@ -39,6 +39,6 @@ export default function BrainDumpVorlagenEditor({ startIndex = 0 }) {
     <div className="flex gap-2" aria-label="Vorschau">
       {[['lehrer', 'Tafel'], ['schueler', 'Tablet']].map(([k, label]) => <Button key={k} size="sm" variant={ansicht === k ? 'default' : 'outline'} aria-pressed={ansicht === k} onClick={() => setAnsicht(k)}>{label}</Button>)}
     </div>
-    <FolieAnzeige folie={folie} ansicht={ansicht} kopf={{ thema: satz.thema }} vorschau />
+    <FolieAnzeige folie={folie} ansicht={ansicht} kopf={{ einheit: satz.fach, thema: satz.thema }} vorschau />
   </section>;
 }
