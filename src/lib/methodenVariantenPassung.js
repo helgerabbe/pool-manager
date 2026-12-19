@@ -174,6 +174,10 @@ export const VARIANTEN_PASSUNG = {
   },
 };
 
+// Bestehende Bewertungen behalten; das ausgearbeitete Profil ergänzt fehlende Varianten.
+const wurfball = 'Ketten-Reaktion (Wurfball)';
+VARIANTEN_PASSUNG[wurfball] = { ...varianten[wurfball], ...VARIANTEN_PASSUNG[wurfball] };
+
 // Neue Stundentypen (2026-10-17) ergänzen.
 import { NEUE_VARIANTEN_1 } from '@/lib/methodenNeueModelle1';
 Object.entries(NEUE_VARIANTEN_1).forEach(([n, e]) => { VARIANTEN_PASSUNG[n] = { ...VARIANTEN_PASSUNG[n], ...e }; });
