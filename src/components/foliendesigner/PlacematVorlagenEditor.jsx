@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import PlacematDigitalVorschau from '@/components/aktivitaetengalerie/PlacematDigitalVorschau';
+import PlacematUebernehmenDialog from '@/components/foliendesigner/PlacematUebernehmenDialog';
 import { PLACEMAT_DIGITAL } from '@/lib/placematDigital';
 
 const KEY = 'pool-manager:placemat-vorlagenentwurf';
@@ -35,6 +36,7 @@ export default function PlacematVorlagenEditor() {
       })}
       <div className="flex flex-wrap items-center gap-2"><Button size="sm" type="submit">Entwurf speichern</Button><Button size="sm" type="button" variant="outline" onClick={() => { setEntwurf({}); speichern({}); }}>Muster wiederherstellen</Button><span role="status" className="text-sm text-muted-foreground">{meldung}</span></div>
     </form>
+    <PlacematUebernehmenDialog folien={PLACEMAT_DIGITAL.folien.map((vorlage, i) => ({ ...vorlage, ...entwurf[i] }))} />
     <PlacematDigitalVorschau folie={folie} schritt={schritt} />
   </section>;
 }

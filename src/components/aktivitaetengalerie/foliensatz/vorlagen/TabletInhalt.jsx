@@ -32,7 +32,7 @@ const AufgabeOben = ({ f }) => (
 /** Tablet-Ansicht (Schülergerät): optional Schrittfortschritt, Aufgabe kompakt oben, Arbeitsfläche darunter. */
 export default function TabletInhalt({ f, arbeitsflaeche }) {
   // Schrittfortschritt sitzt kompakt in der Kopfleiste (VorlageRahmen → SchrittPunkte).
-  if (arbeitsflaeche) return <div className="flex flex-1 flex-col gap-4">
+  if (arbeitsflaeche || f.placemat) return <div className="flex flex-1 flex-col gap-4">
     <h2 className="text-[36px] font-bold leading-tight">{f.titel}</h2>
     <AufgabeOben f={f} />
     {arbeitsflaeche}
