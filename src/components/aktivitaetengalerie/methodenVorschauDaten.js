@@ -24,7 +24,7 @@ export function vorschauFragen(text = '') {
   const normalisiert = text.replace(nummer, '\n\n$1. ')
     .replace(/\?[^\S\n]+(?=(?:→|Option(?:en)?\b|Ja:|Nein:))/gu, '?\n')
     .replace(/[^\S\n]+(?=→\s*(?:Option|Ja:|Nein:|Festgelegte))/gu, '\n')
-    .replace(/([^\n])[^\S\n]+(?=Nein:\s)/gu, '$1\n');
+    .replace(/([^\s→])[^\S\n]+(?=Nein:\s)/gu, '$1\n');
   const fragen = [];
   for (const block of normalisiert.trim().split(/\n\s*\n/)) {
     let frage;
