@@ -20,10 +20,10 @@ import { useKanal } from '../live/Kanal';
 const auf = CI_BOXEN.aufgabe;
 const AufgabeOben = ({ f }) => (
   <div className="rounded-xl border-2 px-5 py-3" style={{ background: auf.hg, borderColor: auf.rand, borderLeft: `6px solid ${auf.akzent}`, color: auf.text }}>
-    <Feld f={f} name="methodisch" label="Hinweis zum Vorgehen" platzhalter="So gehst du vor" className="text-sm text-[#6A7181]" />
+    <Feld f={f} name="methodisch" label="Hinweis zum Vorgehen" platzhalter="So gehst du vor" className="whitespace-pre-line text-sm text-[#6A7181]" />
     <Feld f={f} name="inhalt" as="div" label="Aufgabe" platzhalter="Aufgabe" render={(t) => (
-      <div className="mt-1 text-[22px] font-semibold leading-snug">
-        {(t || '').split(/(?<=\?)\s+/).map((z, i) => <p key={i}>{z}</p>)}
+      <div className="mt-1 whitespace-pre-line text-[22px] font-semibold leading-snug">
+        {/[\r\n]/.test(t) ? t : (t || '').split(/(?<=\?)\s+/).map((z, i) => <p key={i}>{z}</p>)}
       </div>
     )} />
   </div>

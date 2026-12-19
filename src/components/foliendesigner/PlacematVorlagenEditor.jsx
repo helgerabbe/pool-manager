@@ -28,6 +28,7 @@ export default function PlacematVorlagenEditor() {
       {['Einzelarbeit', 'Teamarbeit', 'Plenum'].map((name, i) => <Button key={name} size="sm" variant={schritt === i ? 'default' : 'outline'} aria-pressed={schritt === i} onClick={() => setSchritt(i)}>{i + 1}. {name}</Button>)}
     </div>
     <form className="space-y-3 rounded-xl border bg-card p-4" onSubmit={(e) => { e.preventDefault(); speichern(entwurf); }}>
+      <p className="text-sm text-muted-foreground">Mit Enter setzt du in „Arbeitsweise“ und „Fachauftrag“ einen Zeilenumbruch.</p>
       {FELDER.map(([feld, label, max]) => {
         const Control = feld === 'titel' ? Input : Textarea;
         return <label key={feld} className="block space-y-1 text-sm font-medium"><span>{label}</span><Control maxLength={max} value={folie[feld]} onChange={(e) => setzen(feld, e.target.value)} /></label>;

@@ -17,6 +17,7 @@ function Zeile({ text, groesse, min }) {
 }
 
 export default function SatzZeilen({ text = '', groesse, min, className }) {
-  const saetze = text.match(/[^.!?]+[.!?]*/g)?.map((s) => s.trim()).filter(Boolean) || [];
-  return <div className={`min-w-0 leading-snug ${className || ''}`}>{saetze.map((s, i) => <Zeile key={i} text={s} groesse={groesse} min={min} />)}</div>;
+  const manuelleZeilen = text.split(/\r\n?|\n/);
+  const zeilen = manuelleZeilen.length > 1 ? manuelleZeilen : text.match(/[^.!?]+[.!?]*/g)?.map((s) => s.trim()).filter(Boolean) || [];
+  return <div className={`min-w-0 leading-snug ${className || ''}`}>{zeilen.map((s, i) => <Zeile key={i} text={s || '\u00a0'} groesse={groesse} min={min} />)}</div>;
 }
