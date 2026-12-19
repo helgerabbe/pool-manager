@@ -5,6 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import PlacematDigitalVorschau from '@/components/aktivitaetengalerie/PlacematDigitalVorschau';
 import PlacematUebernehmenDialog from '@/components/foliendesigner/PlacematUebernehmenDialog';
 import { PLACEMAT_DIGITAL } from '@/lib/placematDigital';
+import LernFunktionsFeld from '@/components/foliendesigner/LernFunktionsFeld';
 
 const KEY = 'pool-manager:placemat-vorlagenentwurf';
 const FELDER = [['titel', 'Überschrift', 55], ['methodisch', 'Arbeitsweise', 155], ['inhalt', 'Fachauftrag', 180]];
@@ -18,7 +19,8 @@ export default function PlacematVorlagenEditor() {
   const [meldung, setMeldung] = React.useState('');
   const basis = PLACEMAT_DIGITAL.folien[schritt];
   const folie = { ...basis, ...entwurf[schritt] };
-  const setzen = (feld, wert) => { setEntwurf((e) => ({ ...e, [schritt]: { ...e[schritt], [feld]: wert } })); setMeldung(''); };
+  const aendern = (patch) => { setEntwurf((e) => ({ ...e, [schritt]: { ...e[schritt], ...patch } })); setMeldung(''); };
+  const setzen = (feld, wert) => aendern({ [feld]: wert });
   const speichern = (wert) => {
     try { localStorage.setItem(KEY, JSON.stringify(wert)); setMeldung('Entwurf auf diesem Gerät gespeichert.'); }
     catch { setMeldung('Der Entwurf konnte auf diesem Gerät nicht gespeichert werden.'); }
@@ -29,6 +31,7 @@ export default function PlacematVorlagenEditor() {
       {['Einzelarbeit', 'Teamarbeit', 'Plenum'].map((name, i) => <Button key={name} size="sm" variant={schritt === i ? 'default' : 'outline'} aria-pressed={schritt === i} onClick={() => setSchritt(i)}>{i + 1}. {name}</Button>)}
     </div>
     <form className="space-y-3 rounded-xl border bg-card p-4" onSubmit={(e) => { e.preventDefault(); speichern(entwurf); }}>
+      <LernFunktionsFeld folie={folie} onAendern={aendern} />
       <p className="text-sm text-muted-foreground">Mit Enter setzt du in „Arbeitsweise“ und „Fachauftrag“ einen Zeilenumbruch.</p>
       {FELDER.map(([feld, label, max]) => {
         const Control = feld === 'titel' ? Input : Textarea;

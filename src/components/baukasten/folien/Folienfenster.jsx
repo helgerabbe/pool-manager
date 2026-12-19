@@ -11,6 +11,7 @@ import ElementLeiste from './ElementLeiste';
 import GriffLeiste from './GriffLeiste';
 import Probelauf, { kannAusprobieren } from './Probelauf';
 import { GriffKontext } from '@/components/aktivitaetengalerie/foliensatz/griffe/Griffe';
+import LernFunktionsFeld from '@/components/foliendesigner/LernFunktionsFeld';
 
 const neueId = () => `e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const tippt = (t) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName) || t?.isContentEditable;
@@ -170,6 +171,7 @@ export default function Folienfenster({ b, start = 0, kopf, stundeId, onSpeicher
           <Button size="sm" onClick={speichern} disabled={!geaendert}>Speichern</Button>
         </div>
 
+        {!frei && !probe && <div className="border-b px-4 py-2"><LernFunktionsFeld folie={f} onAendern={folieSetzen} /></div>}
         {/* Arbeitsbereich (oder Probelauf) */}
         {probe ? <Probelauf f={f} b={b} kopf={kopf} stundeId={stundeId} onEnde={() => setProbe(false)} /> : (
         <div className="flex min-h-0 flex-1">

@@ -6,6 +6,7 @@ import { BEFUELLBARE_STANDARDS } from '@/lib/befuellbareStandardfolien';
 import { folienName } from '@/lib/stundenbaukasten';
 import { istRegie } from '@/lib/regieFolien';
 import RegieFelder from './RegieFelder';
+import LernFunktionsFeld from '@/components/foliendesigner/LernFunktionsFeld';
 
 const SOZIALFORMEN = [['EA', 'allein'], ['PA', 'zu zweit'], ['GA', 'in Gruppen']];
 
@@ -58,6 +59,8 @@ export default function FolienTexte({ folien, onFolien, planung }) {
           {folien.map((f, i) => (
             <div key={f.id || i} className="grid gap-2 sm:grid-cols-[2rem_1fr]">
               <span className="text-xs font-bold text-muted-foreground">{i + 1}</span>
+              <div className="min-w-0 space-y-2">
+              {f.vorlage && <LernFunktionsFeld folie={f} onAendern={(p) => patch(i, p)} />}
               {istRegie(f) ? (
                 <RegieFelder f={f} aendern={(p) => patch(i, p)} planung={planung} />
               ) : f.vorlage === 'standard' && BEFUELLBARE_STANDARDS[f.standard] ? (
@@ -75,6 +78,7 @@ export default function FolienTexte({ folien, onFolien, planung }) {
                   <Input value={f.bild || ''} onChange={(e) => setze(i, 'bild', e.target.value)} placeholder="Bild-Adresse (optional)" className="h-8 text-xs" />
                 </div>
               )}
+              </div>
             </div>
           ))}
         </div>

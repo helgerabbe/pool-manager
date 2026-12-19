@@ -3,10 +3,12 @@
 import { STANDARD_FOLIENSAETZE } from '@/lib/standardFoliensaetze';
 import { FOLIENTYPEN_DEFINITION } from '@/lib/folientypenDefinition';
 import { standardFolienText } from '@/lib/standardFolienBibliothek';
+import { LERN_FUNKTIONSKATALOG } from '@/lib/lernFunktionen';
 
 export const BAUREGELN = `${FOLIENTYPEN_DEFINITION}
 
 BAUREGELN (verbindlich):
+Lernfunktion im Kopfbereich (optional): Wenn der didaktische Zweck klar ist, gib im Feld "lernfunktion" genau einen Schlüssel an. Nicht aus Sozialform, Methode, Folienart oder Reihenfolge ableiten. Dieselbe Lernfunktion kann über mehrere Folien gleich bleiben oder wiederkehren. Bei unklarem Zweck, reiner Organisation oder wenn das Zeichen eine Entdeckung vorwegnähme, Feld leer lassen. Zeige keine eigene Grafik dafür; die Lehrkraft schaltet das Zeichen ein. Schlüssel: ${LERN_FUNKTIONSKATALOG.map(([id, label, info]) => `${id} (${label}: ${info})`).join('; ')}.
 0. Nur vorhandene Vorlagen und ihre vorgesehenen Felder verwenden. Kein eigenes Raster, keine individuellen Farben oder Symbole für Status und Bedienung. Lässt sich ein gewünschtes Verhalten nicht damit abbilden, nenne die Lücke im Lehrerhinweis statt eine scheinbar funktionierende Aktion anzukündigen.
 1. Grundfolge: Fokusfolie (Einstieg, "fokus") -> Methodenübersicht ("uebersicht", 2-4 Phasenkarten) -> je Phase eine Methodenfolie ("uebergang") und eine Aufgabenfolie ("phase") -> Organisationsfolien nur dort, wo ein Wechsel nötig ist (z. B. Partner finden) -> Ergebnisfolie am Ende.
 2. Fokusfolie: animierender Titel und der eigentliche Impuls (siehe Regel 14/15); nur ohne Impuls ein Satz mit Signalwort ("jetzt" / "als Nächstes"), keine Aufgabenbox, kein Timer, kein Sozialform-Symbol. Optional ein fotorealistisches Impulsbild (nie Comic).

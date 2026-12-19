@@ -46,6 +46,10 @@ export const FOLIEN_KONZEPT = [
     ['Abfrage', 'Die Lehrkraft legt den Inhalt fest. Der Grafikassistent fragt nach oder lässt einen Platzhalter; Beispiele dienen nur der Orientierung.'],
     ['Frei', 'Ziel und Wirkung sind beschrieben, die Umsetzung entscheidet der Grafikassistent.'],
   ] },
+  { titel: 'Didaktische Lernfunktion', punkte: [
+    ['Wozu jetzt?', 'Eine Vorlagenfolie kann in der Kopfleiste ein festes Symbol mit kurzer Bezeichnung zeigen. Die Funktion ist unabhängig von Methode, Sozialform und Folientyp.'],
+    ['Keine Pflichtabfolge', 'Die Funktion kann mehrere Folien lang gleich bleiben, wiederkehren oder fehlen. Die Lehrkraft legt fest, ob sie auf Tafel und Schülergerät sichtbar wird.'],
+  ] },
   { titel: 'Grundsatz für die Gestaltung', punkte: [
     ['Inhalt statt Sonderlayout', 'Die Bauanleitung beschreibt Inhalt und Funktion. Der Grafikassistent wählt eine vorhandene Vorlage und füllt ihre Felder. Raster, Typografie, Farben, Symbole und Bedienung kommen aus dem gemeinsamen Folienrahmen. Fehlt ein passender Baustein, wird die Lücke benannt.'],
     ['Feste Bedeutung', 'Fertig meldet den Arbeitsstand. Weiter wechselt den Schritt. Hilfe sendet eine Anfrage. Prüfen kontrolliert eine Lösung. Farbe unterstützt die Bedeutung, ersetzt aber weder Symbol noch Text.'],

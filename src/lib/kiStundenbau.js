@@ -72,7 +72,7 @@ ${BEFUELLBAR_REGEL}
 ${BAUREGELN}`,
     response_json_schema: { type: 'object', properties: { folien: { type: 'array', items: folieSchema } } },
   });
-  return vorlage.map((v, i) => ({ ...v, ...(r.folien?.[i] || {}), vorlage: v.vorlage, standard: v.standard, folientyp: v.folientyp, id: v.id, phase: phase.name, status: 'fertig' }));
+  return vorlage.map((v, i) => ({ ...v, ...(r.folien?.[i] || {}), vorlage: v.vorlage, standard: v.standard, folientyp: v.folientyp, id: v.id, phase: phase.name, lernfunktion: v.lernfunktion ?? r.folien?.[i]?.lernfunktion, status: 'fertig' }));
 }
 
 const kurzFolie = (f) => `${f.vorlage}${f.standard ? `:${f.standard}` : ''} „${f.titel || ''}“`;
@@ -146,7 +146,7 @@ ${editorVorlagenText()}`,
     response_json_schema: editorSchema,
   });
   const vorlage = BEFUELLBAR.includes(r.vorlage) ? r.vorlage : 'fokus';
-  return { ...folie, ...r, vorlage, standard: undefined, folientyp: FOLIEN_VORLAGEN[vorlage]?.folientyp || folie.folientyp, id: folie.id, verbund: folie.verbund, status: 'fertig' };
+  return { ...folie, ...r, vorlage, standard: undefined, folientyp: FOLIEN_VORLAGEN[vorlage]?.folientyp || folie.folientyp, id: folie.id, verbund: folie.verbund, lernfunktion: folie.lernfunktion ?? r.lernfunktion, status: 'fertig' };
 }
 
 /**

@@ -12,8 +12,8 @@ export async function placematUebernehmen(id, email, vorlagen) {
   const bk = normalisieren(aktuell?.version === 2 ? aktuell : ueberfuehren(stunde));
   const phase = neuePhase('Placemat digital');
   const leer = bk.phasenfolge.length === 1 && !bk.phasenfolge[0].name && !bk.bausteine.length;
-  const folien = vorlagen.map(({ vorlage, folientyp, kanal, freigabe, titel, sozialform, minuten, leise, methodisch, inhalt }) => ({
-    vorlage, folientyp, kanal, freigabe, titel, sozialform, minuten, leise, methodisch, inhalt,
+  const folien = vorlagen.map(({ vorlage, folientyp, kanal, freigabe, titel, sozialform, minuten, leise, methodisch, inhalt, lernfunktion, lernfunktion_zeigen }) => ({
+    vorlage, folientyp, kanal, freigabe, titel, sozialform, minuten, leise, methodisch, inhalt, lernfunktion, lernfunktion_zeigen,
     id: neueId(), status: 'fertig', placemat: true,
   }));
   const baustein = neuerBaustein('methode', {

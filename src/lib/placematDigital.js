@@ -20,5 +20,5 @@ export const PLACEMAT_DIGITAL = {
       'Sichte zuerst die Mittelfelder. Schalte ausgewählte Teamvorschläge gezielt für die Tafel frei, ohne Einzelbeiträge oder Namen zu zeigen.',
       'Zwei umsetzbare Ideen und ihre Voraussetzungen sind benannt. Halte fest, was die Klasse zuerst ausprobieren will.',
       'Zwei unterschiedliche Vorschläge gegenüberstellen statt alle vorlesen zu lassen. Bei Technikproblemen liest die Schreibperson nur das Mittelfeld vor.'),
-  ],
+  ].map((folie, i) => ({ ...folie, lernfunktion: i < 2 ? 'erarbeiten' : 'sichern' })),
 };

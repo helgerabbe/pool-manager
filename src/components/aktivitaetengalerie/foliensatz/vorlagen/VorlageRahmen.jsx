@@ -10,6 +10,7 @@ import SchrittPunkte from './SchrittPunkte';
 import NotizHeft from './NotizHeft';
 import { Funktionsfeld, GriffKontext, AnsichtKontext } from '../griffe/Griffe';
 import ElementInhalt from '@/components/foliendesigner/ElementInhalt';
+import LernFunktionsZeichen from '@/components/foliendesigner/LernFunktionsZeichen';
 
 /** Fester Folienrahmen: Off-White, Folientyp-Ecke, Kopfleiste, Status oben rechts, Steuerung unten rechts. */
 export default function VorlageRahmen({ folie, kopf, klein, tablet, children, vorschau = false }) {
@@ -36,9 +37,9 @@ export default function VorlageRahmen({ folie, kopf, klein, tablet, children, vo
         {tablet && !vorschau && <NotizHeft gross />}
         {tablet && hoehe > FOLIE_H + 2 && <div className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dashed border-[#9AA1AE]" style={{ top: FOLIE_H }}><span className="absolute right-4 top-1 text-sm text-[#6A7181]">Bildschirmende · darunter wird gescrollt</span></div>}
         {typ && <div className="absolute -right-32 -top-40 h-[480px] w-[480px] rounded-full" style={{ background: typ.farbe }} />}
-        <div className="absolute top-0 flex items-center gap-2 text-sm text-muted-foreground" style={{ left: CI_ABSTAND.folienrand, height: `${CI_RASTER.kopf.hoehe}%` }}>
-          <img src={CI_RASTER.logo.url} alt="" className="w-auto rounded-sm" style={{ height: `${CI_RASTER.logo.hoehe}%`, maxHeight: 25 }} />
-          {kopf}
+        <div className={`absolute top-0 flex items-center gap-2 text-sm text-muted-foreground ${folie.lernfunktion_zeigen === true ? 'max-w-[52%]' : ''}`} style={{ left: CI_ABSTAND.folienrand, height: folie.lernfunktion_zeigen === true ? FOLIE_H * CI_RASTER.kopf.hoehe / 100 : `${CI_RASTER.kopf.hoehe}%` }}>
+          <img src={CI_RASTER.logo.url} alt="" className="w-auto shrink-0 rounded-sm" style={{ height: `${CI_RASTER.logo.hoehe}%`, maxHeight: 25 }} />
+          {folie.lernfunktion_zeigen === true ? <><LernFunktionsZeichen funktion={folie.lernfunktion} /><span className="min-w-0 truncate" title={kopf}>{kopf}</span></> : kopf}
         </div>
         <div className={`absolute flex items-center ${tablet ? 'right-6 top-3 z-20 gap-2' : 'right-8 top-6 gap-3'}`}>
           {tablet && folie.schritte > 1 && <SchrittPunkte schritt={folie.schritt || 1} schritte={folie.schritte} />}

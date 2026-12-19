@@ -1,5 +1,6 @@
 // Feste Folienvorlagen (2026-10-23): Das Aussehen ist im Code gebaut, die KI wählt nur die Vorlage und füllt kurze Texte.
 import { CI_STANDARDFOLIEN } from '@/lib/folienCIStandard';
+import { LERN_FUNKTIONS_IDS } from '@/lib/lernFunktionen';
 
 export const FOLIEN_VORLAGEN = {
   uebersicht: { name: 'Methodenübersicht', folientyp: 'methode', felder: 'titel (max. 40 Zeichen), untertitel (max. 60), phasen: 2-4 Einträge je { name (max. 14), sozialform EA|PA|GA|PL, satz (max. 70) }' },
@@ -26,6 +27,7 @@ export const vorlagenText = () => Object.entries(FOLIEN_VORLAGEN).map(([k, v]) =
 
 const t = { type: 'string' };
 export const folieSchema = { type: 'object', properties: {
+  lernfunktion: { type: 'string', enum: ['', ...LERN_FUNKTIONS_IDS] },
   titel: t, phase: t, kanal: { type: 'string', enum: ['analog', 'digital'] }, freigabe: t, minuten: { type: 'number' },
   vorlage: { type: 'string', enum: Object.keys(FOLIEN_VORLAGEN) }, standard: t,
   untertitel: t, sozialform: { type: 'string', enum: ['EA', 'PA', 'GA', 'PL'] }, auftrag: t, hinweis: t, satz: t, frage: t, methodisch: t, inhalt: t, leise: { type: 'boolean' }, fluestern: { type: 'boolean' }, liegt: { type: 'array', items: t }, entscheidungen: { type: 'array', items: t }, partnersuche: { type: 'string', enum: ['frei', 'nachbar', 'los', 'duett'] }, abstimmung: { type: 'string', enum: ['gewichten', 'bewerten', 'auswaehlen'] },
