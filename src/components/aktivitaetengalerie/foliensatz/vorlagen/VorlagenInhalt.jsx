@@ -16,7 +16,7 @@ import AblaufInhalt from './AblaufInhalt';
 import { Feld, BildGriff } from '../griffe/Griffe';
 
 // Überschrift jeder Vorlage als Griff (Konzept „Folien“): im Folienfenster direkt änderbar.
-const Titel = ({ f }) => <Feld f={f} name="titel" as="h2" label="Überschrift" platzhalter="Überschrift" className="line-clamp-1 text-[40px] font-bold leading-tight" />;
+const Titel = ({ f }) => <Feld f={f} name="titel" as="h2" label="Überschrift" platzhalter="Überschrift" className={`text-[40px] font-bold leading-tight ${f.id?.startsWith('brain-dump-') ? 'break-words' : 'line-clamp-1'}`} />;
 const Box = ({ art, children }) => {
   const b = CI_BOXEN[art];
   const Icon = art === 'merksatz' ? Lightbulb : art === 'hinweis' ? Info : PenLine;

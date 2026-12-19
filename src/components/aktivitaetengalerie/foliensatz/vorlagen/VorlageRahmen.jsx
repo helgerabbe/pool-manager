@@ -32,7 +32,7 @@ export default function VorlageRahmen({ folie, kopf, klein, tablet, children, vo
   const typ = CI_FOLIENTYPEN[(folie.vorlage === 'standard' && CI_STANDARDFOLIEN[folie.standard]?.folientyp) || folie.folientyp];
   const knopf = folie.freigabe === 'lehrkraft' || !folie.freigabe ? CI_BUTTONS.weiter_gesperrt : CI_BUTTONS.weiter;
   return (
-    <div ref={ref} className={`relative w-full overflow-hidden ring-1 ring-border ${tablet ? '' : 'aspect-video'} ${klein ? 'rounded-md' : 'rounded-xl shadow-lg'}`} style={tablet ? { height: hoehe * faktor } : undefined}>
+    <div ref={ref} className={`relative w-full overflow-hidden ring-1 ring-border ${tablet ? '' : 'aspect-video shrink-0'} ${klein ? 'rounded-md' : 'rounded-xl shadow-lg'}`} style={tablet ? { height: hoehe * faktor } : undefined}>
       <div ref={innen} className="absolute left-0 top-0 origin-top-left font-inter" style={{ width: FOLIE_B, height: tablet ? undefined : FOLIE_H, minHeight: FOLIE_H, transform: `scale(${faktor})`, background: CI_GRUND.hintergrund, color: CI_GRUND.text }}>
         {tablet && !vorschau && <NotizHeft gross />}
         {tablet && hoehe > FOLIE_H + 2 && <div className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dashed border-[#9AA1AE]" style={{ top: FOLIE_H }}><span className="absolute right-4 top-1 text-sm text-[#6A7181]">Bildschirmende · darunter wird gescrollt</span></div>}
