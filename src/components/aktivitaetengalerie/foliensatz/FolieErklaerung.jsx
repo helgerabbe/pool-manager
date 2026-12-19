@@ -4,15 +4,15 @@ import { STANDARD_FOLIEN } from '@/lib/standardFolienBibliothek';
 import { CI_REGELN } from '@/lib/standardFolienRegeln';
 import { FREIGABE_TEXT } from '@/lib/folienSymbole';
 import FolienRegie from './FolienRegie';
+import Folienaufbau from './Folienaufbau';
 
 const alsListe = (x) => (Array.isArray(x) ? x : x ? [x] : []);
 const istOptional = (f) => /^(soll|sollen|gibt es|wird|werden|ist .* zuschaltbar)/i.test(f.trim());
 
-export default function FolieErklaerung({ folie }) {
+export default function FolieErklaerung({ folie, ansichtFolie, ansicht, vorschau }) {
   const standard = STANDARD_FOLIEN.find((s) => s.key === folie.standard);
   const art = folie.folienart || standard?.name || CI_FOLIENTYPEN[folie.folientyp]?.name || 'Folie';
   const zweck = folie.zweck || folie.erklaerung || folie.beschreibung || standard?.lehrer;
-  const elemente = alsListe(folie.liegt);
   const fragen = [...new Set(CI_REGELN[folie.standard]?.klaeren || alsListe(folie.entscheidungen || folie.abfrage))];
   return <div className="space-y-3 pb-1">
     <section aria-label="Folienart und Zweck" className="text-sm">
@@ -28,9 +28,6 @@ export default function FolieErklaerung({ folie }) {
         <ul className="list-disc space-y-1 pl-5">{fragen.map((frage) => <li key={frage}>{istOptional(frage) ? 'Optional: ' : ''}{frage}</li>)}</ul>
       </div>}
     </section>
-    {elemente.length > 0 && <details key={folie.id} className="rounded-lg border px-3 py-2 text-sm text-muted-foreground">
-      <summary className="cursor-pointer font-medium">Folienaufbau</summary>
-      <ul className="mt-2 list-disc space-y-1 pl-5">{elemente.map((element) => <li key={element}>{element}</li>)}</ul>
-    </details>}
+    {ansichtFolie && <Folienaufbau key={folie.id} folie={ansichtFolie} ansicht={ansicht} vorschau={vorschau} />}
   </div>;
 }

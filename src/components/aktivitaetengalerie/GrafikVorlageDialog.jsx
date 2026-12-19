@@ -31,6 +31,8 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
   const { satz, planen, allesBauen, folieNeu, standardsBauen } = useFoliensatz(methode, werte, fach, kanal, ziel);
   const folien = satz?.folien || [];
   const folie = folien.find((f) => f.id === aktivId) || folien[0];
+  const ansichtFehlt = ansicht === 'schueler' && (folie?.kanal === 'analog' || (!folie?.vorlage && !folie?.schueler?.length));
+  const ansichtFolie = ansicht === 'schueler' && folie?.vorlage === 'entwurf' && folie.tablet_entwurf ? { ...folie, ...folie.tablet_entwurf } : folie;
   const istBrainDump = satz?.pilot === 'brain-dump';
   const kopf = { einheit: satz?.fach, thema: satz?.thema };
   const baut = planen || folien.some((f) => f.status === 'baut');
@@ -78,15 +80,15 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
                 </div>
               </div>
               {folie.status === 'fertig' ? (
-                ansicht === 'schueler' && (folie.kanal === 'analog' || (!folie.vorlage && !folie.schueler?.length))
+                ansichtFehlt
                   ? <p className="flex aspect-video items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">Analoge Folie: keine Tablet-Ansicht.</p>
-                  : <FolieAnzeige folie={ansicht === 'schueler' && folie.vorlage === 'entwurf' && folie.tablet_entwurf ? { ...folie, ...folie.tablet_entwurf } : folie} ansicht={ansicht} kopf={kopf} vorschau={istBrainDump} />
+                  : <FolieAnzeige folie={ansichtFolie} ansicht={ansicht} kopf={kopf} vorschau={istBrainDump} />
               ) : (
                 <div className="flex aspect-video items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
                   {folie.status === 'fehler' ? 'Diese Folie konnte nicht gebaut werden. Bitte neu erzeugen.' : <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Folie wird gebaut …</>}
                 </div>
               )}
-              <FolieErklaerung folie={folie} />
+              <FolieErklaerung folie={folie} ansichtFolie={folie.status === 'fertig' && !ansichtFehlt ? ansichtFolie : null} ansicht={ansicht} vorschau={istBrainDump} />
             </div>
           </div>
         )}
