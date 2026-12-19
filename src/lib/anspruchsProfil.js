@@ -1,7 +1,7 @@
 // Anspruchsprofil einer Aktivität (Entwurf 2026-10-06): Warum Methoden im Unterricht scheitern können.
 // Skalen 1 = gering … 5 = sehr hoch.
-// MASSSTAB (2026-10-06): Gesamtschule mit heterogenen Lerngruppen, nicht Gymnasium.
-// Die Jahrgangseignung beschreibt, ab wann eine durchschnittliche Gesamtschulklasse die Methode trägt.
+// Maßstab: heterogene Gesamtschulklasse ohne eingeübte Methodenroutine.
+import { KALIBRIERTE_ANSPRUCHSPROFILE } from '@/lib/anspruchsKalibrierung';
 export const PROFIL_SKALEN = [
   { key: 'komplexitaet', label: 'Methodische Komplexität', frage: 'Wie viel methodisches Können brauchen die Schüler?' },
   { key: 'einuebung', label: 'Einübungsbedarf', frage: 'Wie oft muss die Klasse sie gemacht haben, bis sie gut läuft?' },
@@ -28,7 +28,7 @@ import { PROFIL_ERGAENZUNG } from '@/lib/anspruchsProfilErgaenzung';
 import { PROFIL_ERGAENZUNG_2 } from '@/lib/anspruchsProfilErgaenzung2';
 
 import {profile} from '@/lib/methodenPilot';
-export const PROFIL_PROBE = {
+const ALT_PROFILE = {
   ...profile,
   ...PROFIL_ERGAENZUNG,
   ...PROFIL_ERGAENZUNG_2,
@@ -238,3 +238,5 @@ export const PROFIL_PROBE = {
     fazit: 'Braucht gleichwertige Teilaufgaben und eine klare Zusammenführung, sonst kennt jede Gruppe nur ihren Teil. Rollenkarten und ein Ergebnisblatt für alle sichern das Wissen der ganzen Klasse.',
   },
 };
+
+export const PROFIL_PROBE = { ...ALT_PROFILE, ...KALIBRIERTE_ANSPRUCHSPROFILE };
