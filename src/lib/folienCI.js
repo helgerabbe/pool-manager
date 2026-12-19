@@ -96,13 +96,13 @@ export const CI_SCHATTEN = {
   gehoben: '0 8px 24px rgba(46,52,64,0.16)',       // nur aktive/gezogene Elemente
 };
 
-// Teil 6: Symbole (lucide-Namen). Immer gleiche Form: runder Pastell-Kreis, Symbol in Akzentfarbe.
+// Teil 6: Sozialformen als Szenen-Piktogramme, Tätigkeiten als Lucide-Zeichen im Pastellkreis.
 export const CI_SYMBOL_STIL = { hg: '#E3EEF9', farbe: '#1E3A6E', groesse: 40 };
 export const CI_SOZIALFORM = {
-  EA: { name: 'Einzelarbeit', symbol: 'User' },
-  PA: { name: 'Partnerarbeit', symbol: 'Users' },
-  GA: { name: 'Gruppenarbeit', symbol: 'Network' },
-  PL: { name: 'Plenum', symbol: 'Presentation' },
+  EA: { name: 'Einzelarbeit', symbol: 'einzel' },
+  PA: { name: 'Partnerarbeit', symbol: 'partner' },
+  GA: { name: 'Teamarbeit', symbol: 'gruppe' },
+  PL: { name: 'Plenum', symbol: 'plenum' },
 };
 export const CI_TAETIGKEIT = {
   lesen:     { name: 'Lesen', symbol: 'BookOpen' },

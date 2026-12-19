@@ -17,7 +17,7 @@ export default function SymbolFreigabeOptionen({ el, setze }) {
       <div className="grid grid-cols-5 gap-1">
         {FOLIEN_SYMBOLE.map(([k, label, Icon]) => (
           <button key={k} title={label} onClick={() => setze({ symbol: k })}
-            className={`flex aspect-square items-center justify-center rounded-md border ${(el.symbol || 'lesen') === k ? 'border-primary bg-primary/10 text-primary' : 'hover:border-primary'}`}><Icon className="h-4 w-4" /></button>
+            className={`flex aspect-square items-center justify-center rounded-md border ${(el.symbol || 'lesen') === k ? 'border-primary bg-primary/10 text-primary' : 'hover:border-primary'}`}><Icon className={['einzel', 'partner', 'gruppe', 'plenum', 'praesentation', 'klasse', 'lehrervortrag'].includes(k) ? 'h-7 w-8' : 'h-4 w-4'} /></button>
         ))}
       </div>
       <label className="flex items-center justify-between text-sm">Beschriftung zeigen<Switch checked={el.beschriftung !== false} onCheckedChange={(v) => setze({ beschriftung: v })} /></label>

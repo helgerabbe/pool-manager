@@ -1,9 +1,13 @@
-import { BookOpen, PenLine, MessageSquare, Ear, User, Users, UsersRound, Lightbulb, Clock, VolumeX, Search, Presentation, CheckCircle2, HelpCircle, Star } from 'lucide-react';
+import { BookOpen, PenLine, MessageSquare, Ear, Lightbulb, Clock, VolumeX, Search, CheckCircle2, HelpCircle, Star } from 'lucide-react';
+import { sozialPiktogramm } from '@/components/foliendesigner/SozialPiktogramm';
 
 // Piktogramme für Arbeitsanweisungen (2026-10-21): einheitlich, damit Schüler sie wiedererkennen.
 export const FOLIEN_SYMBOLE = [
   ['lesen', 'Lesen', BookOpen], ['schreiben', 'Schreiben', PenLine], ['sprechen', 'Sprechen', MessageSquare], ['zuhoeren', 'Zuhören', Ear],
-  ['einzel', 'Einzelarbeit', User], ['partner', 'Partnerarbeit', Users], ['gruppe', 'Gruppenarbeit', UsersRound], ['plenum', 'Plenum', Presentation],
+  ['einzel', 'Einzelarbeit', sozialPiktogramm('einzel')], ['partner', 'Partnerarbeit', sozialPiktogramm('partner')],
+  ['gruppe', 'Teamarbeit', sozialPiktogramm('gruppe')], ['plenum', 'Plenum', sozialPiktogramm('plenum')],
+  ['praesentation', 'Präsentation', sozialPiktogramm('praesentation')], ['klasse', 'Klasse', sozialPiktogramm('klasse')],
+  ['lehrervortrag', 'Lehrervortrag', sozialPiktogramm('lehrervortrag')],
   ['denken', 'Nachdenken', Lightbulb], ['recherche', 'Recherchieren', Search], ['zeit', 'Zeit', Clock], ['leise', 'Leise arbeiten', VolumeX],
   ['kontrolle', 'Kontrollieren', CheckCircle2], ['frage', 'Frage', HelpCircle], ['zusatz', 'Zusatzaufgabe', Star],
 ];

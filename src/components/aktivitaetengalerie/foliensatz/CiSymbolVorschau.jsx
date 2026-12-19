@@ -1,8 +1,9 @@
 import React from 'react';
-import { User, Users, Network, Presentation, BookOpen, PenLine, MessageCircle, Ear, Eye, Brain, Hand, Pencil, Calculator, Search, Tablet, Notebook, Handshake, ArrowLeftRight, CheckCheck, Megaphone, ThumbsUp, ClipboardList, Send, Package, Footprints, Hourglass, Vote, MessagesSquare } from 'lucide-react';
-import { CI_GRUND, CI_SYMBOL_STIL, CI_SOZIALFORM, CI_TAETIGKEIT, CI_ORGANISATION } from '@/lib/folienCI';
+import { BookOpen, PenLine, MessageCircle, Ear, Eye, Brain, Hand, Pencil, Calculator, Search, Tablet, Notebook, Handshake, ArrowLeftRight, CheckCheck, Megaphone, ThumbsUp, ClipboardList, Send, Package, Footprints, Hourglass, Vote, MessagesSquare } from 'lucide-react';
+import { CI_GRUND, CI_SYMBOL_STIL, CI_TAETIGKEIT, CI_ORGANISATION } from '@/lib/folienCI';
+import SozialSymbol from './vorlagen/SozialSymbol';
 
-const ICONS = { User, Users, Network, Presentation, BookOpen, PenLine, MessageCircle, Ear, Eye, Brain, Hand, Pencil, Calculator, Search, Tablet, Notebook, Handshake, ArrowLeftRight, CheckCheck, Megaphone, ThumbsUp, ClipboardList, Send, Package, Footprints, Hourglass, Vote, MessagesSquare };
+const ICONS = { BookOpen, PenLine, MessageCircle, Ear, Eye, Brain, Hand, Pencil, Calculator, Search, Tablet, Notebook, Handshake, ArrowLeftRight, CheckCheck, Megaphone, ThumbsUp, ClipboardList, Send, Package, Footprints, Hourglass, Vote, MessagesSquare };
 
 function Gruppe({ titel, eintraege }) {
   const s = CI_SYMBOL_STIL;
@@ -28,7 +29,12 @@ function Gruppe({ titel, eintraege }) {
 export default function CiSymbolVorschau() {
   return (
     <div className="space-y-4 rounded-xl p-4 ring-1 ring-border" style={{ background: CI_GRUND.hintergrund }}>
-      <Gruppe titel="Sozialform (Ecke rechts oben)" eintraege={CI_SOZIALFORM} />
+      <div>
+        <p className="mb-2 text-xs font-semibold text-muted-foreground">Sozialformen und Unterrichtssituationen</p>
+        <div className="flex flex-wrap gap-x-6 gap-y-4">
+          {['EA', 'PA', 'GA', 'praesentation', 'PL', 'klasse', 'lehrervortrag'].map((form) => <SozialSymbol key={form} form={form} mitName />)}
+        </div>
+      </div>
       <Gruppe titel="Tätigkeit (neben dem Arbeitsauftrag)" eintraege={CI_TAETIGKEIT} />
       <Gruppe titel="Organisation (Ablauf, Wechsel, Kontrolle)" eintraege={CI_ORGANISATION} />
       <p className="text-xs text-muted-foreground">Höchstens ein Sozialform- und zwei Tätigkeitssymbole je Folie.</p>

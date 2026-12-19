@@ -41,12 +41,12 @@ export default function VorlageRahmen({ folie, kopf, klein, tablet, children, vo
           <img src={CI_RASTER.logo.url} alt="" className="w-auto shrink-0 rounded-sm" style={{ height: `${CI_RASTER.logo.hoehe}%`, maxHeight: 25 }} />
           {folie.lernfunktion_zeigen === true ? <><LernFunktionsZeichen funktion={folie.lernfunktion} /><span className="min-w-0 truncate" title={kopf}>{kopf}</span></> : kopf}
         </div>
-        <div className={`absolute flex items-center ${tablet ? 'right-6 top-3 z-20 gap-2' : 'right-8 top-6 gap-3'}`}>
+        <div className={`absolute flex items-center ${tablet ? 'right-6 z-20 gap-2' : 'right-8 gap-3'} ${folie.sozialform ? 'top-2' : tablet ? 'top-3' : 'top-6'}`}>
           {tablet && folie.schritte > 1 && <SchrittPunkte schritt={folie.schritt || 1} schritte={folie.schritte} />}
           {tablet && !vorschau && folie.folientyp === 'aufgabe' && <TabletKopfAktionen folie={folie} />}
           {folie.leise && <span title="Bitte leise arbeiten" className={`flex items-center justify-center rounded-full bg-[#E3EFE6] text-[#24553A] ${tablet ? 'h-9 w-9' : 'h-12 w-12'}`}><VolumeX className={tablet ? 'h-5 w-5' : 'h-7 w-7'} /></span>}
           {folie.fluestern && <span title="Bitte mit Flüsterstimme sprechen" className={`flex items-center justify-center rounded-full bg-[#E3EFE6] text-[#24553A] ${tablet ? 'h-9 w-9' : 'h-12 w-12'}`}><Volume1 className={tablet ? 'h-5 w-5' : 'h-7 w-7'} /></span>}
-          {folie.sozialform && <span className={tablet ? 'origin-right scale-75' : ''}><SozialSymbol form={folie.sozialform} /></span>}
+          {folie.sozialform && <SozialSymbol form={folie.sozialform} kopf />}
           {/* Regiefolien (Runden, Zufall, Raum, Überblick) bringen ihre eigene Steuerung mit: kein zweiter Timer. */}
           {(!vorschau || (!tablet && folie.minuten > 0)) && !['runden', 'zufall', 'raum', 'ablauf'].includes(folie.vorlage) && (['aufgabe', 'reflexion'].includes(folie.folientyp) || (folie.folientyp === 'organisation' && folie.minuten > 0)) && <FolienTimer key={folie.id || folie.titel} start={folie.minuten || 5} nurAnzeige={tablet} />}
         </div>
