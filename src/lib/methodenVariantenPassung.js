@@ -175,7 +175,7 @@ export const VARIANTEN_PASSUNG = {
 };
 
 // Bestehende Bewertungen behalten; das ausgearbeitete Profil ergänzt fehlende Varianten.
-for (const name of ['Ketten-Reaktion (Wurfball)', 'Stimmungsbarometer']) {
+for (const name of ['Ketten-Reaktion (Wurfball)', 'Stimmungsbarometer', 'Tabu (Sag es ohne …)']) {
   VARIANTEN_PASSUNG[name] = { ...varianten[name], ...VARIANTEN_PASSUNG[name] };
 }
 
