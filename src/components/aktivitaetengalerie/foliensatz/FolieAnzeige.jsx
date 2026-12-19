@@ -3,6 +3,7 @@ import FolieVorschau from './FolieVorschau';
 import VorlageRahmen from './vorlagen/VorlageRahmen';
 import VorlagenInhalt from './vorlagen/VorlagenInhalt';
 import TabletInhalt from './vorlagen/TabletInhalt';
+import BrainDumpTablet from './vorlagen/BrainDumpTablet';
 import CiStandardBild from './CiStandardBild';
 import PartnerTafel from './standard/PartnerTafel';
 import { ANKUENDIGUNG_BEISPIEL } from './standard/AnkuendigungBild';
@@ -17,6 +18,8 @@ const SKIZZE_GERAET = ['kartenabfrage'];
 
 /** Zeigt eine Folie: neue Folien über feste Vorlagen, ältere Folien über die freien Elemente. */
 export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf, arbeitsflaeche, vorschau }) {
+  const [notizen, setNotizen] = React.useState({});
+  const brainDumpTablet = ansicht === 'schueler' && folie.kanal === 'digital' && folie.brain_dump_tablet && !arbeitsflaeche;
   // Freie Folie: das Schülergerät kann genau die Tafel zeigen (Folienfenster „wie die Tafel“).
   if (!folie.vorlage) return <FolieVorschau elemente={ansicht === 'schueler' && folie.schueler_wie_tafel ? folie.lehrer : folie[ansicht]} folientyp={folie.folientyp} klein={klein} />;
   // AnsichtKontext: Griffe der Vorlage wissen, ob Tafel oder Schülergerät (Lage je Ansicht).
@@ -30,6 +33,7 @@ export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf, a
         ? <VorlagenInhalt f={{ ...ANKUENDIGUNG_BEISPIEL, ...folie, vorlage: 'fokus', titel: folie.titel ?? '', satz: folie.satz ?? folie.text ?? '', bild: folie.bild ?? null }} />
         : folie.vorlage === 'standard'
         ? <div className={`flex flex-1 items-center justify-center ${SKIZZE.includes(folie.standard) || (ansicht === 'schueler' && SKIZZE_GERAET.includes(folie.standard)) ? 'mx-auto w-[55%] origin-center scale-[1.8]' : 'w-full'}`}><CiStandardBild art={folie.standard} ansicht={ansicht} folie={folie} kopf={kopf} /></div>
+        : brainDumpTablet ? <BrainDumpTablet folie={folie} notizen={notizen} schreiben={(feld, text) => setNotizen((n) => ({ ...n, [feld]: text }))} />
         : ansicht === 'schueler' && !folie.tablet_mitlesen ? <TabletInhalt f={folie} arbeitsflaeche={arbeitsflaeche} /> : <VorlagenInhalt f={folie} />}
       {ansicht === 'lehrer' && arbeitsflaeche}
     </VorlageRahmen>

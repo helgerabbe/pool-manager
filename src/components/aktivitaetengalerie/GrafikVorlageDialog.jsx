@@ -23,7 +23,9 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
   const fach = 'Fächerübergreifend';
   const [ansicht, setAnsicht] = React.useState('lehrer');
   const [aktivId, setAktivId] = React.useState(null);
-  const kanal = 'digital'; // ein gemeinsamer Satz; kanalspezifische Folien sind mit „nur analog/digital“ gekennzeichnet
+  const [brainDumpKanal, setBrainDumpKanal] = React.useState('digital');
+  const brainDumpVarianten = methode.grafik_vorlagen?.[`${fach} · digital`]?.pilot === 'brain-dump' && !!methode.grafik_vorlagen?.[fach]?.folien?.length;
+  const kanal = brainDumpVarianten ? brainDumpKanal : 'digital';
   const [schritt, setSchritt] = React.useState('funktion');
   const [ziel, setZiel] = React.useState('divergierend');
   const { satz, planen, allesBauen, folieNeu, standardsBauen } = useFoliensatz(methode, werte, fach, kanal, ziel);
@@ -43,7 +45,10 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
         {schritt === 'standard' && <StandardFolienReiter />}
         {schritt === 'formate' && <UebungsformateReiter />}
         {schritt === 'gestaltung' && <GestaltungPlatzhalter />}
-        {schritt === 'tutorial' && <LehrerTutorial key={kanal + ziel + fach} folien={folien} kopf={istBrainDump ? kopf : undefined} />}
+        {brainDumpVarianten && ['funktion', 'tutorial'].includes(schritt) && <div className="flex gap-2" aria-label="Methodenvariante">
+          {[['digital', 'Digital'], ['analog', 'Analog']].map(([k, label]) => <Button key={k} size="sm" variant={kanal === k ? 'default' : 'outline'} aria-pressed={kanal === k} disabled={baut} onClick={() => { if (k !== kanal) { setBrainDumpKanal(k); setAktivId(null); setAnsicht('lehrer'); } }}>{label}</Button>)}
+        </div>}
+        {schritt === 'tutorial' && <LehrerTutorial key={kanal + ziel + fach} folien={folien} kopf={istBrainDump ? kopf : undefined} ohneTablet={brainDumpVarianten && kanal === 'analog'} />}
         {schritt === 'funktion' && <>
         <div className="flex flex-wrap items-center gap-2">
           {hatZielWeiche(methode.name) && <span className="flex gap-1">
@@ -66,7 +71,7 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
             <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant={ansicht === 'lehrer' ? 'default' : 'outline'} size="sm" onClick={() => setAnsicht('lehrer')}><Monitor /> Tafel</Button>
-                <Button variant={ansicht === 'schueler' ? 'default' : 'outline'} size="sm" disabled={folie.kanal === 'analog'} title={folie.kanal === 'analog' ? 'Analoge Folien haben keine Tablet-Ansicht' : undefined} onClick={() => setAnsicht('schueler')}><Tablet /> Tablet</Button>
+                {(!brainDumpVarianten || kanal === 'digital') && <Button variant={ansicht === 'schueler' ? 'default' : 'outline'} size="sm" disabled={folie.kanal === 'analog'} title={folie.kanal === 'analog' ? 'Analoge Folien haben keine Tablet-Ansicht' : undefined} onClick={() => setAnsicht('schueler')}><Tablet /> Tablet</Button>}
                 <div className="ml-auto flex gap-2">
                   <Button variant="outline" size="sm" disabled={folie.status === 'baut' || planen} onClick={() => folieNeu(folie)}>{folie.vorlage === 'entwurf' ? <><Sparkles /> Folie nach Vorlagen erstellen</> : <><RefreshCw /> Folie neu erzeugen</>}</Button>
                   <Button variant="outline" size="sm" disabled={folie.status !== 'fertig' || (!!folie.vorlage && satz.pilot !== 'brain-dump')} title={folie.vorlage && satz.pilot !== 'brain-dump' ? 'Vorlagenfolien sind fest gestaltet' : undefined} onClick={() => navigate('/folien-designer', { state: satz.pilot === 'brain-dump' ? { vorlage: 'brain-dump', folienIndex: folien.indexOf(folie) } : { elemente: folie[ansicht] } })}><PenTool /> Im Folien-Designer öffnen</Button>

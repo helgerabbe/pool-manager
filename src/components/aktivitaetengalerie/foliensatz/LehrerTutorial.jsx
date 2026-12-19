@@ -5,7 +5,7 @@ import FolieAnzeige from './FolieAnzeige';
 import FolienRegie from './FolienRegie';
 
 /** Schritt 3 (Prototyp): Zettelkino für Lehrkräfte – kurze Erklärung plus Tafel- und Tablet-„Screenshot“ je Schritt. */
-export default function LehrerTutorial({ folien, kopf }) {
+export default function LehrerTutorial({ folien, kopf, ohneTablet }) {
   const fertig = folien.filter((f) => f.status === 'fertig');
   const [i, setI] = React.useState(0);
   if (!fertig.length) return <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">Baue zuerst den Funktionsaufbau, daraus entsteht das Tutorial.</p>;
@@ -26,7 +26,7 @@ export default function LehrerTutorial({ folien, kopf }) {
       </div>
       <div className="flex gap-4">
         {bild('Das sieht die Klasse (Tafel)', Monitor, 'lehrer')}
-        {bild('Das sehen die Schüler (Tablet)', Tablet, 'schueler')}
+        {!ohneTablet && bild('Das sehen die Schüler (Tablet)', Tablet, 'schueler')}
       </div>
       <FolienRegie regie={f.regie} />
       <div className="flex justify-between">
