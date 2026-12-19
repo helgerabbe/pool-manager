@@ -69,13 +69,13 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
                 <Button variant={ansicht === 'schueler' ? 'default' : 'outline'} size="sm" disabled={folie.kanal === 'analog'} title={folie.kanal === 'analog' ? 'Analoge Folien haben keine Tablet-Ansicht' : undefined} onClick={() => setAnsicht('schueler')}><Tablet /> Tablet</Button>
                 <div className="ml-auto flex gap-2">
                   <Button variant="outline" size="sm" disabled={folie.status === 'baut' || planen} onClick={() => folieNeu(folie)}>{folie.vorlage === 'entwurf' ? <><Sparkles /> Folie nach Vorlagen erstellen</> : <><RefreshCw /> Folie neu erzeugen</>}</Button>
-                  <Button variant="outline" size="sm" disabled={folie.status !== 'fertig' || !!folie.vorlage} title={folie.vorlage ? 'Vorlagenfolien sind fest gestaltet' : undefined} onClick={() => navigate('/folien-designer', { state: { elemente: folie[ansicht] } })}><PenTool /> Im Folien-Designer öffnen</Button>
+                  <Button variant="outline" size="sm" disabled={folie.status !== 'fertig' || (!!folie.vorlage && satz.pilot !== 'brain-dump')} title={folie.vorlage && satz.pilot !== 'brain-dump' ? 'Vorlagenfolien sind fest gestaltet' : undefined} onClick={() => navigate('/folien-designer', { state: satz.pilot === 'brain-dump' ? { vorlage: 'brain-dump', folienIndex: folien.indexOf(folie) } : { elemente: folie[ansicht] } })}><PenTool /> Im Folien-Designer öffnen</Button>
                 </div>
               </div>
               {folie.status === 'fertig' ? (
                 ansicht === 'schueler' && (folie.kanal === 'analog' || (!folie.vorlage && !folie.schueler?.length))
                   ? <p className="flex aspect-video items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">Analoge Folie: keine Tablet-Ansicht.</p>
-                  : <FolieAnzeige folie={ansicht === 'schueler' && folie.vorlage === 'entwurf' && folie.tablet_entwurf ? { ...folie, ...folie.tablet_entwurf } : folie} ansicht={ansicht} kopf={{ thema: satz?.thema }} />
+                  : <FolieAnzeige folie={ansicht === 'schueler' && folie.vorlage === 'entwurf' && folie.tablet_entwurf ? { ...folie, ...folie.tablet_entwurf } : folie} ansicht={ansicht} kopf={{ thema: satz?.thema }} vorschau={satz.pilot === 'brain-dump'} />
               ) : (
                 <div className="flex aspect-video items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
                   {folie.status === 'fehler' ? 'Diese Folie konnte nicht gebaut werden. Bitte neu erzeugen.' : <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Folie wird gebaut …</>}

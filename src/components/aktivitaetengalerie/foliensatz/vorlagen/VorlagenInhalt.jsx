@@ -85,7 +85,7 @@ export default function VorlagenInhalt({ f, passiv }) {
       <Box art="merksatz"><ul className="space-y-2 text-[22px]">{(f.punkte || []).slice(0, 4).map((p, i) => <li key={i} className={f.punkte.length === 1 ? 'whitespace-pre-wrap break-words' : 'line-clamp-1'}>• {p}</li>)}</ul></Box>
     </div>
   );
-  if (f.inhalt) return (
+  if (f.inhalt || (f.tablet_mitlesen && f.vorlage === 'phase')) return (
     <div className="flex flex-1 flex-col gap-4 pr-16">
       <div className="pr-32"><Titel f={f} /></div>
       <Box art="hinweis"><Feld f={f} name="methodisch" label="Hinweis zum Vorgehen" platzhalter="So gehst du vor" render={(t) => <SatzZeilen text={t} groesse={20} min={16} />} /></Box>

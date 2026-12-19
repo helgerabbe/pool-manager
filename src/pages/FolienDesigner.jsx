@@ -13,6 +13,7 @@ import LayoutKonzeptDialog from '@/components/foliendesigner/LayoutKonzeptDialog
 import LehrerSteuerung from '@/components/foliendesigner/LehrerSteuerung';
 import PlacematVorlagenEditor from '@/components/foliendesigner/PlacematVorlagenEditor';
 import BlitzlichtRasterProbe from '@/components/foliendesigner/BlitzlichtRasterProbe';
+import BrainDumpVorlagenEditor from '@/components/foliendesigner/BrainDumpVorlagenEditor';
 
 /** Folien-Designer: Übersicht der Bausteine, auf die der Grafikassistent zurückgreifen kann (noch ohne Funktion). */
 export default function FolienDesigner() {
@@ -21,7 +22,7 @@ export default function FolienDesigner() {
   const [gewaehlt, setGewaehlt] = React.useState(null);
   const [organisation, setOrganisation] = React.useState(ORGANISATION_START);
   const [vorlagenmodus, setVorlagenmodus] = React.useState(!location.state?.elemente);
-  const [blitzlicht, setBlitzlicht] = React.useState(false);
+  const [muster, setMuster] = React.useState(location.state?.vorlage === 'brain-dump' ? 'brain-dump' : 'placemat');
   const gewaehltEl = elemente.find((e) => e.id === gewaehlt);
   const aktiv = FOLIEN_ELEMENT[gewaehltEl?.typ];
 
@@ -45,10 +46,9 @@ export default function FolienDesigner() {
         </div>
         {vorlagenmodus ? <>
           <div className="flex w-full max-w-5xl flex-wrap gap-2" aria-label="Muster wählen">
-            <Button size="sm" variant={blitzlicht ? 'ghost' : 'secondary'} aria-pressed={!blitzlicht} onClick={() => setBlitzlicht(false)}>Placemat digital</Button>
-            <Button size="sm" variant={blitzlicht ? 'secondary' : 'ghost'} aria-pressed={blitzlicht} onClick={() => setBlitzlicht(true)}>Blitzlicht · Gegenprobe</Button>
+            {[['placemat', 'Placemat digital'], ['blitzlicht', 'Blitzlicht · Gegenprobe'], ['brain-dump', 'Brain Dump']].map(([k, label]) => <Button key={k} size="sm" variant={muster === k ? 'secondary' : 'ghost'} aria-pressed={muster === k} onClick={() => setMuster(k)}>{label}</Button>)}
           </div>
-          {blitzlicht ? <BlitzlichtRasterProbe /> : <PlacematVorlagenEditor />}
+          {muster === 'brain-dump' ? <BrainDumpVorlagenEditor startIndex={location.state?.folienIndex} /> : muster === 'blitzlicht' ? <BlitzlichtRasterProbe /> : <PlacematVorlagenEditor />}
         </> : <>
           <LehrerSteuerung o={organisation} />
           <FolienArbeitsflaeche elemente={elemente} setElemente={setElemente} gewaehlt={gewaehlt} setGewaehlt={setGewaehlt} />

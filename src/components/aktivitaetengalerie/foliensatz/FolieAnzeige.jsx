@@ -30,7 +30,7 @@ export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf, a
         ? <VorlagenInhalt f={{ ...ANKUENDIGUNG_BEISPIEL, ...folie, vorlage: 'fokus', titel: folie.titel ?? '', satz: folie.satz ?? folie.text ?? '', bild: folie.bild ?? null }} />
         : folie.vorlage === 'standard'
         ? <div className={`flex flex-1 items-center justify-center ${SKIZZE.includes(folie.standard) || (ansicht === 'schueler' && SKIZZE_GERAET.includes(folie.standard)) ? 'mx-auto w-[55%] origin-center scale-[1.8]' : 'w-full'}`}><CiStandardBild art={folie.standard} ansicht={ansicht} folie={folie} kopf={kopf} /></div>
-        : ansicht === 'schueler' ? <TabletInhalt f={folie} arbeitsflaeche={arbeitsflaeche} /> : <VorlagenInhalt f={folie} />}
+        : ansicht === 'schueler' && !folie.tablet_mitlesen ? <TabletInhalt f={folie} arbeitsflaeche={arbeitsflaeche} /> : <VorlagenInhalt f={folie} />}
       {ansicht === 'lehrer' && arbeitsflaeche}
     </VorlageRahmen>
     </AnsichtKontext.Provider>
