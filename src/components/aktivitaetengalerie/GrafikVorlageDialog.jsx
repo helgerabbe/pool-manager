@@ -1,18 +1,14 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Sparkles, Monitor, Tablet, RefreshCw, PenTool, Lock } from 'lucide-react';
+import { Loader2, Sparkles, Monitor, Tablet, RefreshCw, PenTool } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { FREIGABE_TEXT } from '@/lib/folienSymbole';
 import useFoliensatz from '@/hooks/useFoliensatz';
 import { ZIELE, hatZielWeiche } from '@/lib/standardFoliensaetze';
 import FolienLeiste from './foliensatz/FolienLeiste';
 import FolieAnzeige from './foliensatz/FolieAnzeige';
-import { STANDARD_FOLIEN } from '@/lib/standardFolienBibliothek';
 import FolieErklaerung from './foliensatz/FolieErklaerung';
 import LehrerTutorial from './foliensatz/LehrerTutorial';
-import FolienRegie from './foliensatz/FolienRegie';
-import BrainDumpFolienInfo from './foliensatz/BrainDumpFolienInfo';
 import GestaltungPlatzhalter from './foliensatz/GestaltungPlatzhalter';
 import BauFortschrittLeiste from './foliensatz/BauFortschrittLeiste';
 import StatusQuoButton from './foliensatz/StatusQuoButton';
@@ -85,15 +81,8 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
                   {folie.status === 'fehler' ? 'Diese Folie konnte nicht gebaut werden. Bitte neu erzeugen.' : <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Folie wird gebaut …</>}
                 </div>
               )}
-              {istBrainDump ? <BrainDumpFolienInfo folie={folie} /> : <>
-                <FolienRegie regie={folie.regie} />
-                {(() => { const s = STANDARD_FOLIEN.find((x) => x.key === folie.standard); return (
-                  <p className="text-sm text-muted-foreground">{s ? <>Standardfolie: <b className="text-foreground">{s.name}</b></> : 'Keine Standardfolie · eigens gestaltete Folie'}</p>
-                ); })()}
-                <p className="flex items-center gap-2 text-sm text-accent"><Lock className="h-4 w-4" /> Weiter: {FREIGABE_TEXT[folie.freigabe] || 'Lehrkraft gibt frei'}{folie.freigabe === 'zeit' && folie.minuten ? ` (${folie.minuten} Min.)` : ''}</p>
-              </>}
+              <FolieErklaerung folie={folie} />
             </div>
-            {!istBrainDump && <FolieErklaerung folie={folie} folien={folien} />}
           </div>
         )}
         </>}
