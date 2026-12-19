@@ -13,6 +13,7 @@ import StundenmodellRaster from './StundenmodellRaster';
 import { VARIANTEN_PASSUNG } from '@/lib/methodenVariantenPassung';
 import { EINORDNUNG_PROBE } from '@/lib/stundenModelle';
 import { PROFIL_PROBE } from '@/lib/anspruchsProfil';
+import { profile as pilotProfile } from '@/lib/methodenPilot';
 import AnspruchsProfil from './AnspruchsProfil';
 import StufenAuswahl from './StufenAuswahl';
 import EinsatzEmpfehlung from './EinsatzEmpfehlung';
@@ -51,6 +52,8 @@ export default function MethodeBauplanForm({ methode, onGespeichert }) {
 
   const hatStruktur = FELDER.some(([k]) => (methode[k] || '').trim());
   const [eingabe, setEingabe] = React.useState(!hatStruktur);
+  const beschreibungRef = React.useRef(null);
+  const hatBeschreibungsSprung = !eingabe && Object.hasOwn(pilotProfile, methode.name);
   const [zeigeRoh, setZeigeRoh] = React.useState(false);
   const [strukturiert, setStrukturiert] = React.useState(false);
   const strukturieren = async () => {
@@ -94,6 +97,10 @@ export default function MethodeBauplanForm({ methode, onGespeichert }) {
           {urheberText(methode.name) && <p className="text-xs font-semibold uppercase tracking-wide text-accent">{urheberText(methode.name)}</p>}
           <p className="text-sm text-muted-foreground">{modusText(methode.modus)}</p>
           <KategorieBadges name={methode.name} />
+          {hatBeschreibungsSprung && <Button type="button" variant="link" size="sm" className="px-0" onClick={() => {
+            beschreibungRef.current?.focus({ preventScroll: true });
+            beschreibungRef.current?.scrollIntoView({ block: 'start' });
+          }}>Zur allgemeinen Beschreibung</Button>}
         </div>
         <label className="flex items-center gap-2 text-sm">
           <Switch checked={!!werte.bauplan_fertig} onCheckedChange={(v) => setze('bauplan_fertig', v)} /> Bauplan geprüft
@@ -116,7 +123,12 @@ export default function MethodeBauplanForm({ methode, onGespeichert }) {
         <BauplanRohEingabe felder={FELDER} value={werte.bauplan_rohtext || ''} onChange={(v) => setze('bauplan_rohtext', v)} />
       ) : (
         <>
-          <BauplanKompakt werte={werte} felder={FELDER} />
+          {hatBeschreibungsSprung ? (
+            <section ref={beschreibungRef} tabIndex={-1} aria-label="Allgemeine Beschreibung" className="scroll-mt-16 space-y-2">
+              <h3 className="text-sm font-semibold">Allgemeine Beschreibung</h3>
+              <BauplanKompakt werte={werte} felder={FELDER} />
+            </section>
+          ) : <BauplanKompakt werte={werte} felder={FELDER} />}
           <BauplanUebersicht dazu={werte.gehoert_dazu} nicht={werte.gehoert_nicht_dazu} />
           {werte.bauplan_rohtext && (
             <div className="space-y-2">
