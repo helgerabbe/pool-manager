@@ -11,6 +11,7 @@ import ErweiterteInhalte from './ErweiterteInhalte';
 import LetzteInhalte from './LetzteInhalte';
 import SymbolFreigabeInhalt from './SymbolFreigabeInhalt';
 import TextInhalt from './TextInhalt';
+import FreieSchreibflaeche from './FreieSchreibflaeche';
 
 const platz = 'flex h-full w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/40 bg-primary/5 text-sm text-primary';
 
@@ -23,6 +24,7 @@ export default function ElementInhalt({ el }) {
   if ((typ === 'markieren' && el.ziel === 'bild') || (typ === 'auswahl' && el.begruendung) || (typ === 'abstimmung' && el.budget > 1)) return <ZusatzInhalte el={el} />;
   switch (typ) {
     case 'ueberschrift': case 'text': return <TextInhalt el={el} />;
+    case 'schreibflaeche': return <FreieSchreibflaeche statisch />;
     case 'rechteck': return <div className={`h-full w-full ${el.form === 'rund' ? 'rounded-2xl' : ''}`} style={{ background: farbe }} />;
     case 'ellipse': return <div className={`rounded-full ${el.form === 'kreis' ? 'aspect-square h-full max-w-full' : 'h-full w-full'}`} style={{ background: farbe }} />;
     case 'dreieck': return <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full"><polygon points={el.form === 'recht' ? '0,0 0,100 100,100' : '50,0 100,100 0,100'} fill={farbe} /></svg>;

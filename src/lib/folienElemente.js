@@ -28,6 +28,7 @@ export const FOLIEN_GRUPPEN = [
     { typ: 'animation_interaktiv', label: 'Interaktive Animation (KI)', icon: Sparkles, b: 260, h: 190 },
   ] },
   { titel: 'Interaktiv', hinweis: 'Schüler ↔ Folie: Die Eingabe bleibt beim Schüler.', elemente: [
+    { typ: 'schreibflaeche', label: 'Freie Schreibfläche', icon: PenTool, b: 620, h: 270, art: 'interaktiv' },
     { typ: 'eingabe', label: 'Eingabefeld (kurz)', icon: TextCursorInput, b: 280, h: 80, art: 'interaktiv' },
     { typ: 'texteingabe', label: 'Texteingabe (lang)', icon: FileText, b: 340, h: 170, art: 'interaktiv' },
     { typ: 'regler', label: 'Regler', icon: SlidersHorizontal, b: 260, h: 60, art: 'interaktiv' },

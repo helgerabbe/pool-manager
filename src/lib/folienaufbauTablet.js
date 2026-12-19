@@ -22,8 +22,8 @@ export function tabletAufbau(f) {
     if (f.untertitel) zeilen.push(['Inhaltsbereich · unter Titel bzw. Einleitung', CI_TEXT.zwischen.name, f.untertitel]);
     if (modus === 'orientierung') (f.phasen || []).forEach((p, i) => zeilen.push([`Inhaltsbereich · Karte ${i + 1} von links`, 'Ablaufkarte · Tablet-Variante', `${p.name}: ${p.satz} (Sozialform-Piktogramm oben, nummerierte Zwischenüberschrift und Text darunter)`]));
     if (['abruf', 'abgleich', 'plenum', 'transfer'].includes(modus)) zeilen.push(['Inhaltsbereich · über der Arbeitsfläche', `Inhaltsbox „${CI_BOXEN.aufgabe.titel}“`, [f.inhalt, f.methodisch, ...(f.punkte || [])].filter(Boolean).join(' · ') || 'Arbeitsauftrag']);
-    if (modus === 'abruf') zeilen.push(notiz('Arbeitsfläche · unter dem Auftrag', 'Meine ersten Notizen (bearbeitbar)'));
-    if (['abgleich', 'plenum'].includes(modus)) zeilen.push(notiz('Arbeitsfläche · linke Spalte', 'Meine ersten Notizen (nur zum Lesen)'), notiz('Arbeitsfläche · rechte Spalte', `Meine Ergänzungen und Korrekturen (${modus === 'abgleich' ? 'bearbeitbar' : 'nur zum Lesen'})`));
+    if (modus === 'abruf') zeilen.push(['Arbeitsfläche · unter dem Auftrag', 'Freie Schreibfläche', 'Meine ersten Notizen: Handschrift und Skizzen']);
+    if (['abgleich', 'plenum'].includes(modus)) zeilen.push(['Arbeitsfläche · linke Spalte', 'Freie Schreibfläche', 'Meine ersten Notizen (nur ansehen)'], ['Arbeitsfläche · rechte Spalte', 'Freie Schreibfläche', `Meine Ergänzungen und Korrekturen (${modus === 'abgleich' ? 'mit dem Stift bearbeiten' : 'nur ansehen'})`]);
     if (modus === 'transfer') zeilen.push(notiz('Arbeitsfläche · unter dem Auftrag', 'Meine Erklärung in einem Satz (bearbeitbar)'));
     return zeilen;
   }

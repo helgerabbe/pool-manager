@@ -91,7 +91,7 @@ export default function Folienfenster({ b, start = 0, kopf, stundeId, onSpeicher
 
   const hinzu = (k, x, y) => {
     const w = WERKZEUG[k];
-    if (!w || !f) return;
+    if (!w || !f || (k === 'schreibflaeche' && (ansicht !== 'schueler' || (frei && f.schueler_wie_tafel)))) return;
     setGriffWahl(null);
     const el = { ...w.neu(), id: neueId() };
     el.x = Math.round(Math.max(0, Math.min((x ?? FOLIE_B / 2) - el.b / 2, FOLIE_B - el.b)));
@@ -175,7 +175,7 @@ export default function Folienfenster({ b, start = 0, kopf, stundeId, onSpeicher
         {/* Arbeitsbereich (oder Probelauf) */}
         {probe ? <Probelauf f={f} b={b} kopf={kopf} stundeId={stundeId} onEnde={() => setProbe(false)} /> : (
         <div className="flex min-h-0 flex-1">
-          <Werkzeugleiste onNeu={(k) => hinzu(k)} />
+          <Werkzeugleiste onNeu={(k) => hinzu(k)} schreibflaecheAktiv={ansicht === 'schueler' && !(frei && f.schueler_wie_tafel)} />
           <div className="relative min-h-0 min-w-0 flex-1 bg-muted/40 p-5">
             {frei ? (
               <FolienLeinwand elemente={elemente} folientyp={f.folientyp} gewaehlt={gewaehlt} setGewaehlt={setGewaehlt} bearbeite={bearbeite} setBearbeite={setBearbeite}

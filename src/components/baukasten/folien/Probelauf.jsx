@@ -14,7 +14,9 @@ const SCHUELER = ['Schüler 1', 'Schüler 2', 'Schüler 3'];
 const MIT_ROLLE = ['kartenabfrage', 'abstimmung', 'positionierung', 'reflexion', 'lernort', 'sammlung', 'begruessung', 'partner'];
 
 /** Lohnt der Probelauf? Folien mit Funktionen für Schüler oder eine Karte mit Übung. */
-export const kannAusprobieren = (f, b) => !!b?.uebung_id || (f?.vorlage === 'standard' && MIT_ROLLE.includes(f.standard));
+export const kannAusprobieren = (f, b) => !!b?.uebung_id || (f?.vorlage === 'standard' && MIT_ROLLE.includes(f.standard))
+  || ['abruf', 'abgleich'].includes(f?.brain_dump_tablet)
+  || (f?.vorlage ? f.ebene?.schueler : f?.schueler_wie_tafel ? [] : f?.schueler)?.some((el) => el.typ === 'schreibflaeche');
 
 function Eingepasst({ children }) {
   const [platz, breite] = useEinpassen();

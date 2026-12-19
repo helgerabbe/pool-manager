@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heading, Type, List, Image, Square, Circle, Triangle, Minus, MoveRight, ArrowBigRight, Sigma, Shapes, Video, Link } from 'lucide-react';
+import { Heading, Type, List, Image, Square, Circle, Triangle, Minus, MoveRight, ArrowBigRight, Sigma, Shapes, Video, Link, PenLine } from 'lucide-react';
 import { VORGABEN } from '@/lib/folienStil';
 import { FOLIEN_ELEMENT } from '@/lib/folienElemente';
 
@@ -27,6 +27,9 @@ export const WERKZEUG_GRUPPEN = [
     { k: 'pfeil_duenn', label: 'Pfeil', icon: MoveRight, neu: aus('pfeil_duenn') },
     { k: 'pfeil_breit', label: 'Blockpfeil', icon: ArrowBigRight, neu: aus('pfeil_breit') },
   ] },
+  { titel: 'Schülergerät', werkzeuge: [
+    { k: 'schreibflaeche', label: 'Freie Schreibfläche', icon: PenLine, neu: aus('schreibflaeche') },
+  ] },
   { titel: 'Mehr', werkzeuge: [
     { k: 'formel', label: 'Formel', icon: Sigma, neu: aus('formel', { groesse: 36 }) },
     { k: 'symbol', label: 'Symbol', icon: Shapes, neu: aus('symbol') },
@@ -35,18 +38,19 @@ export const WERKZEUG_GRUPPEN = [
 export const WERKZEUG = Object.fromEntries(WERKZEUG_GRUPPEN.flatMap((g) => g.werkzeuge.map((w) => [w.k, w])));
 
 /** Linke Leiste des Folienfensters: Klick legt das Element in die Mitte, Ziehen an die gewünschte Stelle. */
-export default function Werkzeugleiste({ onNeu }) {
+export default function Werkzeugleiste({ onNeu, schreibflaecheAktiv }) {
   return (
     <nav className="w-24 shrink-0 space-y-3 overflow-y-auto border-r bg-card p-2">
       {WERKZEUG_GRUPPEN.map((g) => (
         <div key={g.titel} className="space-y-1">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{g.titel}</p>
-          {g.werkzeuge.map(({ k, label, icon: I }) => (
-            <button key={k} onClick={() => onNeu(k)} draggable onDragStart={(e) => e.dataTransfer.setData('folienwerkzeug', k)}
-              className="flex w-full flex-col items-center gap-0.5 rounded-lg p-1.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground">
+          {g.werkzeuge.map(({ k, label, icon: I }) => {
+            const gesperrt = k === 'schreibflaeche' && !schreibflaecheAktiv;
+            return <button key={k} onClick={() => onNeu(k)} disabled={gesperrt} title={gesperrt ? 'Schülergerät mit eigener Folie wählen' : undefined} draggable={!gesperrt} onDragStart={(e) => e.dataTransfer.setData('folienwerkzeug', k)}
+              className="flex w-full flex-col items-center gap-0.5 rounded-lg p-1.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40">
               <I className="h-5 w-5" />{label}
-            </button>
-          ))}
+            </button>;
+          })}
         </div>
       ))}
     </nav>

@@ -16,7 +16,7 @@ const FORMEN = {
   pfeil_duenn: ['spitze', 'Spitze', [['gefuellt', 'Gefüllt'], ['linie', 'Aus Linien']]],
   pfeil_breit: ['fuellung', 'Füllung', [['gefuellt', 'Gefüllt'], ['umriss', 'Nur Umriss']]],
 };
-const NAMEN = { ueberschrift: 'Überschrift', text: 'Text', bild: 'Bild', video: 'Video', link: 'Link', rechteck: 'Rechteck', ellipse: 'Ellipse', dreieck: 'Dreieck', linie: 'Linie', pfeil_duenn: 'Pfeil', pfeil_breit: 'Blockpfeil', formel: 'Formel', symbol: 'Symbol' };
+const NAMEN = { ueberschrift: 'Überschrift', text: 'Text', bild: 'Bild', video: 'Video', link: 'Link', rechteck: 'Rechteck', ellipse: 'Ellipse', dreieck: 'Dreieck', linie: 'Linie', pfeil_duenn: 'Pfeil', pfeil_breit: 'Blockpfeil', formel: 'Formel', symbol: 'Symbol', schreibflaeche: 'Freie Schreibfläche' };
 
 const Knopf = ({ aktiv, children, ...p }) => (
   <button {...p} className={`flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-xs ${aktiv ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{children}</button>
@@ -59,6 +59,7 @@ export default function ElementLeiste({ el, setze, onDuplizieren, onVorn, onHint
   else if (el.typ === 'formel') felder = <><FormelEditor teile={el.teile} setze={(teile) => setze({ teile })} />
     <div className="space-y-2"><Titel>Größe der Formel</Titel><Slider min={16} max={96} step={4} value={[el.groesse || 24]} onValueChange={([v]) => setze({ groesse: v })} /></div><FarbWahl wert={el.farbe} setze={(v) => setze({ farbe: v })} /></>;
   else if (el.typ === 'symbol') felder = <SymbolFreigabeOptionen el={el} setze={setze} />;
+  else if (el.typ === 'schreibflaeche') felder = <p className="text-sm text-muted-foreground">Auf dem Schülergerät mit Stift beschreibbar. In „Ausprobieren“ kannst du die Schreibfläche testen.</p>;
   else felder = <p className="text-sm text-muted-foreground">Dieses ältere Element lässt sich hier nur verschieben, vergrößern oder löschen.</p>;
 
   return (

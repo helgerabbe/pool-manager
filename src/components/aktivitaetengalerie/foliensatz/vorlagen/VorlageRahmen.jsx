@@ -13,7 +13,7 @@ import ElementInhalt from '@/components/foliendesigner/ElementInhalt';
 import LernFunktionsZeichen from '@/components/foliendesigner/LernFunktionsZeichen';
 
 /** Fester Folienrahmen: Off-White, Folientyp-Ecke, Kopfleiste, Status oben rechts, Steuerung unten rechts. */
-export default function VorlageRahmen({ folie, kopf, klein, tablet, children, vorschau = false }) {
+export default function VorlageRahmen({ folie, kopf, klein, tablet, children, elementZeigen, vorschau = false }) {
   const griffe = React.useContext(GriffKontext);
   const ansicht = React.useContext(AnsichtKontext);
   const ebene = folie.ebene?.[ansicht] || [];
@@ -59,7 +59,7 @@ export default function VorlageRahmen({ folie, kopf, klein, tablet, children, vo
           : ebene.length > 0 && (
             <div className="pointer-events-none absolute inset-0 z-30">
               {ebene.map((el) => (
-                <div key={el.id} className="pointer-events-auto absolute flex items-center justify-center" style={{ left: el.x, top: el.y, width: el.b, height: el.h }}><ElementInhalt el={el} /></div>
+                <div key={el.id} className="pointer-events-auto absolute flex items-center justify-center" style={{ left: el.x, top: el.y, width: el.b, height: el.h }}>{elementZeigen ? elementZeigen(el) : <ElementInhalt el={el} />}</div>
               ))}
             </div>
           )}
