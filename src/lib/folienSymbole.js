@@ -1,5 +1,6 @@
-import { BookOpen, PenLine, MessageSquare, Ear, Lightbulb, Clock, VolumeX, Search, CheckCircle2, HelpCircle, Star } from 'lucide-react';
+import { BookOpen, PenLine, MessageSquare, Ear, Lightbulb, Clock, VolumeX, Search, FlaskConical, CheckCircle2, HelpCircle, Star } from 'lucide-react';
 import { sozialPiktogramm } from '@/components/foliendesigner/SozialPiktogramm';
+import { CI_TAETIGKEIT } from '@/lib/folienCI';
 
 // Piktogramme für Arbeitsanweisungen (2026-10-21): einheitlich, damit Schüler sie wiedererkennen.
 export const FOLIEN_SYMBOLE = [
@@ -8,7 +9,8 @@ export const FOLIEN_SYMBOLE = [
   ['gruppe', 'Teamarbeit', sozialPiktogramm('gruppe')], ['plenum', 'Plenum', sozialPiktogramm('plenum')],
   ['praesentation', 'Präsentation', sozialPiktogramm('praesentation')], ['klasse', 'Klasse', sozialPiktogramm('klasse')],
   ['lehrervortrag', 'Lehrervortrag', sozialPiktogramm('lehrervortrag')],
-  ['denken', 'Nachdenken', Lightbulb], ['recherche', 'Recherchieren', Search], ['zeit', 'Zeit', Clock], ['leise', 'Leise arbeiten', VolumeX],
+  ['denken', 'Nachdenken', Lightbulb], ['recherche', CI_TAETIGKEIT.recherche.name, Search],
+  ['experiment', CI_TAETIGKEIT.experiment.name, FlaskConical], ['zeit', 'Zeit', Clock], ['leise', 'Leise arbeiten', VolumeX],
   ['kontrolle', 'Kontrollieren', CheckCircle2], ['frage', 'Frage', HelpCircle], ['zusatz', 'Zusatzaufgabe', Star],
 ];
 export const SYMBOL = Object.fromEntries(FOLIEN_SYMBOLE.map(([k, label, icon]) => [k, { label, icon }]));

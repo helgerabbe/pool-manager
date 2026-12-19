@@ -114,7 +114,8 @@ export const CI_TAETIGKEIT = {
   melden:    { name: 'Melden', symbol: 'Hand' },
   zeichnen:  { name: 'Zeichnen / Skizzieren', symbol: 'Pencil' },
   rechnen:   { name: 'Rechnen', symbol: 'Calculator' },
-  recherche: { name: 'Recherchieren', symbol: 'Search' },
+  recherche: { name: 'Recherchieren / Untersuchen', symbol: 'Search' },
+  experiment: { name: 'Experimentieren', symbol: 'FlaskConical' },
   geraet:    { name: 'Am Gerät arbeiten', symbol: 'Tablet' },
   heft:      { name: 'Im Heft arbeiten', symbol: 'Notebook' },
 };

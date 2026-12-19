@@ -1,9 +1,9 @@
 import React from 'react';
-import { BookOpen, PenLine, MessageCircle, Ear, Eye, Brain, Hand, Pencil, Calculator, Search, Tablet, Notebook, Handshake, ArrowLeftRight, CheckCheck, Megaphone, ThumbsUp, ClipboardList, Send, Package, Footprints, Hourglass, Vote, MessagesSquare } from 'lucide-react';
+import { BookOpen, PenLine, MessageCircle, Ear, Eye, Brain, Hand, Pencil, Calculator, Search, FlaskConical, Tablet, Notebook, Handshake, ArrowLeftRight, CheckCheck, Megaphone, ThumbsUp, ClipboardList, Send, Package, Footprints, Hourglass, Vote, MessagesSquare } from 'lucide-react';
 import { CI_GRUND, CI_SYMBOL_STIL, CI_TAETIGKEIT, CI_ORGANISATION } from '@/lib/folienCI';
 import SozialSymbol from './vorlagen/SozialSymbol';
 
-const ICONS = { BookOpen, PenLine, MessageCircle, Ear, Eye, Brain, Hand, Pencil, Calculator, Search, Tablet, Notebook, Handshake, ArrowLeftRight, CheckCheck, Megaphone, ThumbsUp, ClipboardList, Send, Package, Footprints, Hourglass, Vote, MessagesSquare };
+const ICONS = { BookOpen, PenLine, MessageCircle, Ear, Eye, Brain, Hand, Pencil, Calculator, Search, FlaskConical, Tablet, Notebook, Handshake, ArrowLeftRight, CheckCheck, Megaphone, ThumbsUp, ClipboardList, Send, Package, Footprints, Hourglass, Vote, MessagesSquare };
 
 function Gruppe({ titel, eintraege }) {
   const s = CI_SYMBOL_STIL;
@@ -14,7 +14,7 @@ function Gruppe({ titel, eintraege }) {
         {Object.entries(eintraege).map(([k, e]) => {
           const Icon = ICONS[e.symbol];
           return (
-            <div key={k} className="flex w-20 flex-col items-center gap-1 text-center text-xs">
+            <div key={k} className={`flex flex-col items-center gap-1 text-center text-xs ${k === 'recherche' || k === 'experiment' ? 'w-28' : 'w-20'}`}>
               <span className="flex items-center justify-center rounded-full" style={{ background: s.hg, color: s.farbe, width: s.groesse, height: s.groesse }}><Icon className="h-5 w-5" /></span>
               {e.name}
             </div>
