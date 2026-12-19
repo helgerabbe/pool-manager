@@ -27,7 +27,9 @@ const jg = (...w) => Object.fromEntries(JAHRGAENGE.map((j, i) => [j, w[i]]));
 import { PROFIL_ERGAENZUNG } from '@/lib/anspruchsProfilErgaenzung';
 import { PROFIL_ERGAENZUNG_2 } from '@/lib/anspruchsProfilErgaenzung2';
 
+import {profile} from '@/lib/methodenPilot';
 export const PROFIL_PROBE = {
+  ...profile,
   ...PROFIL_ERGAENZUNG,
   ...PROFIL_ERGAENZUNG_2,
   'Informierender Unterrichtseinstieg': {

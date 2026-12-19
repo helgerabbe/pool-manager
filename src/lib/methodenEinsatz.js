@@ -10,7 +10,9 @@ export const EINSATZ_STUFEN = {
 // Probe: die ersten zehn Methoden aus „Einstieg & Aktivierung“.
 import { EINSATZ_ERGAENZUNG } from '@/lib/methodenEinsatzErgaenzung';
 
+import {einsatz} from '@/lib/methodenPilot';
 export const EINSATZ_PROBE = {
+  ...einsatz,
   ...EINSATZ_ERGAENZUNG,
   'Stummer Impuls': { stufe: 1, begruendung: 'Ein Bild oder Gegenstand genügt, die Schüler kennen das Vorgehen sofort.' },
   'Provokante These': { stufe: 1, begruendung: 'Eine These an der Tafel reicht; die Gesprächsführung trägt die Methode.' },

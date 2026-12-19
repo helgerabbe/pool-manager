@@ -5,7 +5,9 @@ import { VARIANTEN_PASSUNG_3 } from '@/lib/methodenVariantenPassung3';
 import { VARIANTEN_PASSUNG_4 } from '@/lib/methodenVariantenPassung4';
 import { VARIANTEN_PASSUNG_5 } from '@/lib/methodenVariantenPassung5';
 
+import {varianten} from '@/lib/methodenPilot';
 export const VARIANTEN_PASSUNG = {
+  ...varianten,
   ...VARIANTEN_PASSUNG_5,
   ...VARIANTEN_PASSUNG_4,
   ...VARIANTEN_PASSUNG_3,

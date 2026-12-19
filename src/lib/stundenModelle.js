@@ -36,7 +36,9 @@ import { EINORDNUNG_ERGAENZUNG } from '@/lib/stundenModelleErgaenzung';
 import { EINORDNUNG_ERGAENZUNG_2 } from '@/lib/stundenModelleErgaenzung2';
 import { EINORDNUNG_ERGAENZUNG_3 } from '@/lib/stundenModelleErgaenzung3';
 
+import {modelle} from '@/lib/methodenPilot';
 export const EINORDNUNG_PROBE = {
+  ...modelle,
   ...EINORDNUNG_ERGAENZUNG_3,
   ...EINORDNUNG_ERGAENZUNG,
   ...EINORDNUNG_ERGAENZUNG_2,
