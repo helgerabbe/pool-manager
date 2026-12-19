@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronLeft, ChevronRight, Monitor, Tablet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import FolieAnzeige from './FolieAnzeige';
+import FolienRegie from './FolienRegie';
 
 /** Schritt 3 (Prototyp): Zettelkino für Lehrkräfte – kurze Erklärung plus Tafel- und Tablet-„Screenshot“ je Schritt. */
 export default function LehrerTutorial({ folien }) {
@@ -27,6 +28,7 @@ export default function LehrerTutorial({ folien }) {
         {bild('Das sieht die Klasse (Tafel)', Monitor, 'lehrer')}
         {bild('Das sehen die Schüler (Tablet)', Tablet, 'schueler')}
       </div>
+      <FolienRegie regie={f.regie} />
       <div className="flex justify-between">
         <Button variant="outline" disabled={i === 0} onClick={() => setI(i - 1)}><ChevronLeft /> Zurück</Button>
         <Button disabled={i >= fertig.length - 1} onClick={() => setI(i + 1)}>Weiter <ChevronRight /></Button>

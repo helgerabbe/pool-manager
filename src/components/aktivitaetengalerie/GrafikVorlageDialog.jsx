@@ -11,6 +11,7 @@ import FolieAnzeige from './foliensatz/FolieAnzeige';
 import { STANDARD_FOLIEN } from '@/lib/standardFolienBibliothek';
 import FolieErklaerung from './foliensatz/FolieErklaerung';
 import LehrerTutorial from './foliensatz/LehrerTutorial';
+import FolienRegie from './foliensatz/FolienRegie';
 import GestaltungPlatzhalter from './foliensatz/GestaltungPlatzhalter';
 import BauFortschrittLeiste from './foliensatz/BauFortschrittLeiste';
 import StatusQuoButton from './foliensatz/StatusQuoButton';
@@ -81,6 +82,7 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
                   {folie.status === 'fehler' ? 'Diese Folie konnte nicht gebaut werden. Bitte neu erzeugen.' : <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Folie wird gebaut …</>}
                 </div>
               )}
+              <FolienRegie regie={folie.regie} />
               {(() => { const s = STANDARD_FOLIEN.find((x) => x.key === folie.standard); return (
                 <p className="text-sm text-muted-foreground">{s ? <>Standardfolie: <b className="text-foreground">{s.name}</b></> : 'Keine Standardfolie · eigens gestaltete Folie'}</p>
               ); })()}
