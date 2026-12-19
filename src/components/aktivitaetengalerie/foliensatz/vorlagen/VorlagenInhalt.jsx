@@ -3,6 +3,7 @@ import { PenLine, Lightbulb, Info } from 'lucide-react';
 import { CI_BOXEN } from '@/lib/folienCI';
 import SozialSymbol from './SozialSymbol';
 import AblaufKarten from './AblaufKarten';
+import MindmapRaster from './MindmapRaster';
 import SatzZeilen from './SatzZeilen';
 import PartnersucheInhalt from './PartnersucheInhalt';
 import SammlungInhalt from './SammlungInhalt';
@@ -16,7 +17,7 @@ import AblaufInhalt from './AblaufInhalt';
 import { Feld, BildGriff } from '../griffe/Griffe';
 
 // Überschrift jeder Vorlage als Griff (Konzept „Folien“): im Folienfenster direkt änderbar.
-const Titel = ({ f }) => <Feld f={f} name="titel" as="h2" label="Überschrift" platzhalter="Überschrift" className={`text-[40px] font-bold leading-tight ${f.id?.startsWith('brain-dump-') ? 'break-words' : 'line-clamp-1'}`} />;
+const Titel = ({ f }) => <Feld f={f} name="titel" as="h2" label="Überschrift" platzhalter="Überschrift" className={`text-[40px] font-bold leading-tight ${['brain-dump-', 'brainstorming-mindmap-'].some((praefix) => f.id?.startsWith(praefix)) ? 'break-words' : 'line-clamp-1'}`} />;
 const Box = ({ art, children }) => {
   const b = CI_BOXEN[art];
   const Icon = art === 'merksatz' ? Lightbulb : art === 'hinweis' ? Info : PenLine;
@@ -49,6 +50,11 @@ export default function VorlagenInhalt({ f, passiv }) {
       <Feld f={f} name="satz" label="Satz" platzhalter="Ein Satz zur nächsten Phase" className="line-clamp-2 max-w-2xl text-[26px]" />
     </div>
   );
+  if (f.mindmap_zeigen) return <div className="flex flex-1 flex-col gap-4">
+    <Titel f={f} />
+    <Feld f={f} name="satz" label="Einordnung" className="text-xl text-[#3E5C8A]" />
+    <MindmapRaster zentrum={f.mindmap_zentrum} aeste={f.mindmap_aeste} />
+  </div>;
   if (f.vorlage === 'impuls') return (
     <div className="flex min-h-0 flex-1 items-center justify-center py-4">
       <BildGriff f={f} label="Impuls-Bild" className="h-full max-w-[75%] rounded-xl object-contain shadow-lg"

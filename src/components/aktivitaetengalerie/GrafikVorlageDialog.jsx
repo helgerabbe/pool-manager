@@ -23,9 +23,11 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
   const fach = 'Fächerübergreifend';
   const [ansicht, setAnsicht] = React.useState('lehrer');
   const [aktivId, setAktivId] = React.useState(null);
-  const [brainDumpKanal, setBrainDumpKanal] = React.useState('digital');
-  const brainDumpVarianten = methode.grafik_vorlagen?.[`${fach} · digital`]?.pilot === 'brain-dump' && !!methode.grafik_vorlagen?.[fach]?.folien?.length;
-  const kanal = brainDumpVarianten ? brainDumpKanal : 'digital';
+  const [vorlagenKanal, setVorlagenKanal] = React.useState('digital');
+  const pilot = methode.grafik_vorlagen?.[`${fach} · digital`]?.pilot;
+  const festeVorlage = ['brain-dump', 'brainstorming-mindmap'].includes(pilot);
+  const hatVarianten = festeVorlage && !!methode.grafik_vorlagen?.[fach]?.folien?.length;
+  const kanal = hatVarianten ? vorlagenKanal : 'digital';
   const [schritt, setSchritt] = React.useState('funktion');
   const [ziel, setZiel] = React.useState('divergierend');
   const { satz, planen, allesBauen, folieNeu, standardsBauen } = useFoliensatz(methode, werte, fach, kanal, ziel);
@@ -34,6 +36,8 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
   const ansichtFehlt = ansicht === 'schueler' && (folie?.kanal === 'analog' || (!folie?.vorlage && !folie?.schueler?.length));
   const ansichtFolie = ansicht === 'schueler' && folie?.vorlage === 'entwurf' && folie.tablet_entwurf ? { ...folie, ...folie.tablet_entwurf } : folie;
   const istBrainDump = satz?.pilot === 'brain-dump';
+  const istBrainstorming = pilot === 'brainstorming-mindmap';
+  const festeVorschau = istBrainDump || istBrainstorming;
   const kopf = { einheit: satz?.fach, thema: satz?.thema };
   const baut = planen || folien.some((f) => f.status === 'baut');
 
@@ -47,10 +51,10 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
         {schritt === 'standard' && <StandardFolienReiter />}
         {schritt === 'formate' && <UebungsformateReiter />}
         {schritt === 'gestaltung' && <GestaltungPlatzhalter />}
-        {brainDumpVarianten && ['funktion', 'tutorial'].includes(schritt) && <div className="flex gap-2" aria-label="Methodenvariante">
-          {[['digital', 'Digital'], ['analog', 'Analog']].map(([k, label]) => <Button key={k} size="sm" variant={kanal === k ? 'default' : 'outline'} aria-pressed={kanal === k} disabled={baut} onClick={() => { if (k !== kanal) { setBrainDumpKanal(k); setAktivId(null); setAnsicht('lehrer'); } }}>{label}</Button>)}
+        {hatVarianten && ['funktion', 'tutorial'].includes(schritt) && <div className="flex gap-2" aria-label="Methodenvariante">
+          {[['digital', 'Digital'], ['analog', 'Analog']].map(([k, label]) => <Button key={k} size="sm" variant={kanal === k ? 'default' : 'outline'} aria-pressed={kanal === k} disabled={baut} onClick={() => { if (k !== kanal) { setVorlagenKanal(k); setAktivId(null); setAnsicht('lehrer'); } }}>{label}</Button>)}
         </div>}
-        {schritt === 'tutorial' && <LehrerTutorial key={kanal + ziel + fach} folien={folien} kopf={istBrainDump ? kopf : undefined} ohneTablet={brainDumpVarianten && kanal === 'analog'} />}
+        {schritt === 'tutorial' && <LehrerTutorial key={kanal + ziel + fach} folien={folien} kopf={festeVorschau ? kopf : undefined} vorschau={istBrainstorming} ohneTablet={hatVarianten && kanal === 'analog'} />}
         {schritt === 'funktion' && <>
         <div className="flex flex-wrap items-center gap-2">
           {hatZielWeiche(methode.name) && <span className="flex gap-1">
@@ -58,7 +62,7 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
           </span>}
           {setze && <span className="ml-auto"><StatusQuoButton methode={methode} folien={folien} setze={setze} onGespeichert={onGespeichert} disabled={baut || !folien.length || folien.some((f) => f.status !== 'fertig')} /></span>}
           {folien.some((f) => f.standard && f.vorlage === 'entwurf') && <Button size="sm" variant="outline" className={`${setze ? '' : 'ml-auto '}gap-2`} disabled={baut} onClick={standardsBauen}><Sparkles className="h-4 w-4" /> Standardfolien erstellen</Button>}
-          <Button size="sm" className={`${setze ? '' : 'ml-auto '}gap-2`} disabled={baut || !werte.info_grafikassistent} onClick={allesBauen}>
+          <Button size="sm" className={`${setze ? '' : 'ml-auto '}gap-2`} disabled={baut || istBrainstorming || !werte.info_grafikassistent} onClick={allesBauen}>
             {baut ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {satz ? 'Foliensatz neu bauen' : 'Foliensatz bauen'}
           </Button>
         </div>
@@ -73,22 +77,22 @@ export default function GrafikVorlageDialog({ open, onOpenChange, methode, werte
             <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant={ansicht === 'lehrer' ? 'default' : 'outline'} size="sm" onClick={() => setAnsicht('lehrer')}><Monitor /> Tafel</Button>
-                {(!brainDumpVarianten || kanal === 'digital') && <Button variant={ansicht === 'schueler' ? 'default' : 'outline'} size="sm" disabled={folie.kanal === 'analog'} title={folie.kanal === 'analog' ? 'Analoge Folien haben keine Tablet-Ansicht' : undefined} onClick={() => setAnsicht('schueler')}><Tablet /> Tablet</Button>}
+                {(!hatVarianten || kanal === 'digital') && <Button variant={ansicht === 'schueler' ? 'default' : 'outline'} size="sm" disabled={folie.kanal === 'analog'} title={folie.kanal === 'analog' ? 'Analoge Folien haben keine Tablet-Ansicht' : undefined} onClick={() => setAnsicht('schueler')}><Tablet /> Tablet</Button>}
                 <div className="ml-auto flex gap-2">
-                  <Button variant="outline" size="sm" disabled={folie.status === 'baut' || planen} onClick={() => folieNeu(folie)}>{folie.vorlage === 'entwurf' ? <><Sparkles /> Folie nach Vorlagen erstellen</> : <><RefreshCw /> Folie neu erzeugen</>}</Button>
-                  <Button variant="outline" size="sm" disabled={folie.status !== 'fertig' || (!!folie.vorlage && satz.pilot !== 'brain-dump')} title={folie.vorlage && satz.pilot !== 'brain-dump' ? 'Vorlagenfolien sind fest gestaltet' : undefined} onClick={() => navigate('/folien-designer', { state: satz.pilot === 'brain-dump' ? { vorlage: 'brain-dump', folienIndex: folien.indexOf(folie) } : { elemente: folie[ansicht] } })}><PenTool /> Im Folien-Designer öffnen</Button>
+                  {!istBrainstorming && <Button variant="outline" size="sm" disabled={folie.status === 'baut' || planen} onClick={() => folieNeu(folie)}>{folie.vorlage === 'entwurf' ? <><Sparkles /> Folie nach Vorlagen erstellen</> : <><RefreshCw /> Folie neu erzeugen</>}</Button>}
+                  <Button variant="outline" size="sm" disabled={folie.status !== 'fertig' || (!!folie.vorlage && !festeVorschau)} title={folie.vorlage && !festeVorschau ? 'Vorlagenfolien sind fest gestaltet' : undefined} onClick={() => navigate('/folien-designer', { state: festeVorschau ? { vorlage: pilot, kanal: istBrainstorming ? kanal : 'digital', folienIndex: folien.indexOf(folie) } : { elemente: folie[ansicht] } })}><PenTool /> Im Folien-Designer öffnen</Button>
                 </div>
               </div>
               {folie.status === 'fertig' ? (
                 ansichtFehlt
                   ? <p className="flex aspect-video items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">Analoge Folie: keine Tablet-Ansicht.</p>
-                  : <FolieAnzeige folie={ansichtFolie} ansicht={ansicht} kopf={kopf} vorschau={istBrainDump} />
+                  : <FolieAnzeige folie={ansichtFolie} ansicht={ansicht} kopf={kopf} vorschau={festeVorschau} />
               ) : (
                 <div className="flex aspect-video items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
                   {folie.status === 'fehler' ? 'Diese Folie konnte nicht gebaut werden. Bitte neu erzeugen.' : <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Folie wird gebaut …</>}
                 </div>
               )}
-              <FolieErklaerung folie={folie} ansichtFolie={folie.status === 'fertig' && !ansichtFehlt ? ansichtFolie : null} ansicht={ansicht} vorschau={istBrainDump} />
+              <FolieErklaerung folie={folie} ansichtFolie={folie.status === 'fertig' && !ansichtFehlt ? ansichtFolie : null} ansicht={ansicht} vorschau={festeVorschau} />
             </div>
           </div>
         )}

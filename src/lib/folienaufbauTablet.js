@@ -6,6 +6,15 @@ const notiz = (ort, inhalt) => [ort, 'Texteingabe (lang) · Notizfeld', inhalt];
 const uebungen = { lueckentext: 'Lückentext', zuordnen: 'Zuordnen', reihenfolge: 'Reihenfolge', richtig_falsch: 'Richtig/Falsch', multiple_choice: 'Multiple Choice', bildbeschriftung: 'Bildbeschriftung', zuordnungstraining: 'Zuordnungstraining', ki_quiz: 'KI-Quiz', materialaufgabe: 'Materialaufgabe', sprechaufgabe: 'Sprechaufgabe' };
 
 export function tabletAufbau(f) {
+  if (f.brainstorming_tablet && f.kanal === 'digital') {
+    const m = f.brainstorming_tablet;
+    const zeilen = [titel(f), ['Inhaltsbereich · direkt unter dem Titel', `Inhaltsbox „${CI_BOXEN.aufgabe.titel}“`, [f.inhalt, f.methodisch].filter(Boolean).join(' · ')]];
+    if (['sammeln', 'sichten'].includes(m)) zeilen.push(['Arbeitsfläche · unter dem Auftrag, drei Spalten', 'Eingabefeld (kurz) · Ideenkarten', 'Je ein Stichwort pro Karte, beim Sichten auch überarbeitbar']);
+    if (m === 'ordnen') zeilen.push(['Arbeitsfläche · oberhalb der Mindmap', CI_TEXT.fliess.name, 'Eigene Notizen aus der Sammlung']);
+    if (['ordnen', 'mindmap'].includes(m)) zeilen.push(['Mindmap · mittig über den Ästen', 'Ellipse · Text', f.mindmap_zentrum], ['Mindmap · zwischen Zentrum und Ästen', 'Linie', 'Drei Verbindungen vom Zentrum zur Astreihe'], ['Mindmap · darunter, drei Spalten', m === 'ordnen' ? 'Eingabefeld (kurz) · je zwei je Ast' : 'Textfeld · Zwischenüberschrift und Fließtext', 'Oberbegriff steht jeweils über seinen Stichwörtern']);
+    if (m === 'auswerten') zeilen.push(['Arbeitsfläche · unter dem Auftrag', 'Eingabefeld (kurz)', 'Mein sinnvollster nächster Schritt']);
+    return zeilen;
+  }
   const modus = f.kanal === 'digital' && f.brain_dump_tablet;
   if (modus) {
     const zeilen = [titel(f)];

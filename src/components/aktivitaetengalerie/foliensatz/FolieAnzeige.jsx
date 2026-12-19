@@ -4,6 +4,7 @@ import VorlageRahmen from './vorlagen/VorlageRahmen';
 import VorlagenInhalt from './vorlagen/VorlagenInhalt';
 import TabletInhalt from './vorlagen/TabletInhalt';
 import BrainDumpTablet from './vorlagen/BrainDumpTablet';
+import BrainstormingTablet from './vorlagen/BrainstormingTablet';
 import CiStandardBild from './CiStandardBild';
 import PartnerTafel from './standard/PartnerTafel';
 import { ANKUENDIGUNG_BEISPIEL } from './standard/AnkuendigungBild';
@@ -33,6 +34,7 @@ export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf, a
         ? <VorlagenInhalt f={{ ...ANKUENDIGUNG_BEISPIEL, ...folie, vorlage: 'fokus', titel: folie.titel ?? '', satz: folie.satz ?? folie.text ?? '', bild: folie.bild ?? null }} />
         : folie.vorlage === 'standard'
         ? <div className={`flex flex-1 items-center justify-center ${SKIZZE.includes(folie.standard) || (ansicht === 'schueler' && SKIZZE_GERAET.includes(folie.standard)) ? 'mx-auto w-[55%] origin-center scale-[1.8]' : 'w-full'}`}><CiStandardBild art={folie.standard} ansicht={ansicht} folie={folie} kopf={kopf} /></div>
+        : ansicht === 'schueler' && folie.brainstorming_tablet && folie.kanal === 'digital' && !arbeitsflaeche ? <BrainstormingTablet folie={folie} stand={notizen} schreiben={(feld, wert) => setNotizen((n) => ({ ...n, [feld]: wert }))} />
         : brainDumpTablet ? <BrainDumpTablet folie={folie} notizen={notizen} schreiben={(feld, text) => setNotizen((n) => ({ ...n, [feld]: text }))} />
         : ansicht === 'schueler' && !folie.tablet_mitlesen ? <TabletInhalt f={folie} arbeitsflaeche={arbeitsflaeche} /> : <VorlagenInhalt f={folie} />}
       {ansicht === 'lehrer' && arbeitsflaeche}

@@ -8,6 +8,11 @@ const entwurf = (f) => [['Inhaltsbereich · oben', CI_TEXT.klein.name, 'Kennzeic
 const blick = (p) => [p.name, p.satz].filter(Boolean).join(': ');
 
 export function vorlagenAufbau(f) {
+  if (f.mindmap_zeigen) return [titel(f), text('Inhaltsbereich · unter dem Titel', f.satz),
+    ['Mindmap · mittig über den Ästen', 'Ellipse · Text', f.mindmap_zentrum],
+    ['Mindmap · zwischen Zentrum und Ästen', 'Linie', 'Drei Verbindungen zeigen die Zuordnung zum Thema'],
+    ...(f.mindmap_aeste || []).map((a, i) => [`Mindmap · Ast ${i + 1} von links`, 'Textfeld · Zwischenüberschrift und Fließtext', `${a.name}: ${a.ideen}`]),
+  ];
   switch (f.vorlage) {
     case 'fokus': return [...(f.titel ? [titel(f)] : []), ...(f.satz ? [text(f.titel ? 'Inhaltsbereich · links unter dem Titel' : 'Inhaltsbereich · oben links', f.satz)] : []), ...(f.bild ? [[f.bild_verblassend ? 'Inhaltsbereich · am unteren Rand, über die Breite' : 'Inhaltsbereich · rechts unten', 'Bild · verblassend', 'Motiv zum Fokus-Satz']] : [])];
     case 'uebersicht': return [titel(f), ['Inhaltsbereich · unter dem Titel', CI_TEXT.zwischen.name, f.untertitel || 'Einordnung des Ablaufs'], ...(f.phasen || []).slice(0, 4).map((p, i) => [`Inhaltsbereich · Ablaufreihe, Karte ${i + 1} von links`, 'Ablaufkarte', `${blick(p)} (${p.sozialform ? 'Sozialform-Piktogramm' : 'Schrittnummer'} oben, Zwischenüberschrift und Text darunter)`]), ...((f.phasen?.length || 0) > 1 ? [['Inhaltsbereich · zwischen den Karten', 'Pfeil (dünn)', 'Markiert die Leserichtung von links nach rechts']] : [])];

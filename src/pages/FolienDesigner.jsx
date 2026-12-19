@@ -22,7 +22,7 @@ export default function FolienDesigner() {
   const [gewaehlt, setGewaehlt] = React.useState(null);
   const [organisation, setOrganisation] = React.useState(ORGANISATION_START);
   const [vorlagenmodus, setVorlagenmodus] = React.useState(!location.state?.elemente);
-  const [muster, setMuster] = React.useState(location.state?.vorlage === 'brain-dump' ? 'brain-dump' : 'placemat');
+  const [muster, setMuster] = React.useState(['brain-dump', 'brainstorming-mindmap'].includes(location.state?.vorlage) ? location.state.vorlage : 'placemat');
   const gewaehltEl = elemente.find((e) => e.id === gewaehlt);
   const aktiv = FOLIEN_ELEMENT[gewaehltEl?.typ];
 
@@ -46,9 +46,9 @@ export default function FolienDesigner() {
         </div>
         {vorlagenmodus ? <>
           <div className="flex w-full max-w-5xl flex-wrap gap-2" aria-label="Muster wählen">
-            {[['placemat', 'Placemat digital'], ['blitzlicht', 'Blitzlicht · Gegenprobe'], ['brain-dump', 'Brain Dump']].map(([k, label]) => <Button key={k} size="sm" variant={muster === k ? 'secondary' : 'ghost'} aria-pressed={muster === k} onClick={() => setMuster(k)}>{label}</Button>)}
+            {[['placemat', 'Placemat digital'], ['blitzlicht', 'Blitzlicht · Gegenprobe'], ['brain-dump', 'Brain Dump'], ['brainstorming-mindmap', 'Brainstorming / Mindmap']].map(([k, label]) => <Button key={k} size="sm" variant={muster === k ? 'secondary' : 'ghost'} aria-pressed={muster === k} onClick={() => setMuster(k)}>{label}</Button>)}
           </div>
-          {muster === 'brain-dump' ? <BrainDumpVorlagenEditor startIndex={location.state?.folienIndex} /> : muster === 'blitzlicht' ? <BlitzlichtRasterProbe /> : <PlacematVorlagenEditor />}
+          {['brain-dump', 'brainstorming-mindmap'].includes(muster) ? <BrainDumpVorlagenEditor key={muster} vorlage={muster} kanal={muster === location.state?.vorlage ? location.state?.kanal : 'digital'} startIndex={muster === location.state?.vorlage ? location.state?.folienIndex : 0} /> : muster === 'blitzlicht' ? <BlitzlichtRasterProbe /> : <PlacematVorlagenEditor />}
         </> : <>
           <LehrerSteuerung o={organisation} />
           <FolienArbeitsflaeche elemente={elemente} setElemente={setElemente} gewaehlt={gewaehlt} setGewaehlt={setGewaehlt} />
