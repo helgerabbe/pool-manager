@@ -76,6 +76,10 @@ ${musterText()}
 ${regeln}`,
     response_json_schema: folieSchema,
   });
-  const vorlage = FOLIEN_VORLAGEN[r.vorlage] && r.vorlage !== 'entwurf' ? r.vorlage : 'fokus';
-  return fertig({ ...r, vorlage, id: folie.id, kanal: folie.kanal, beschreibung: folie.beschreibung, tablet_entwurf: folie.tablet_entwurf, standard: folie.standard || r.standard }, 0);
+  const vorlage = r.vorlage;
+  const standard = folie.standard || r.standard;
+  if (!Object.hasOwn(FOLIEN_VORLAGEN, vorlage) || vorlage === 'entwurf' || (vorlage === 'standard' && !Object.hasOwn(CI_STANDARDFOLIEN, standard))) {
+    throw new Error('Für diese Folie wurde keine gültige Vorlage gefunden. Bitte den Bauauftrag konkretisieren.');
+  }
+  return fertig({ ...r, vorlage, id: folie.id, kanal: folie.kanal, beschreibung: folie.beschreibung, tablet_entwurf: folie.tablet_entwurf, standard }, 0);
 }

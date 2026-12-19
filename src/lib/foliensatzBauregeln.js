@@ -7,6 +7,7 @@ import { standardFolienText } from '@/lib/standardFolienBibliothek';
 export const BAUREGELN = `${FOLIENTYPEN_DEFINITION}
 
 BAUREGELN (verbindlich):
+0. Nur vorhandene Vorlagen und ihre vorgesehenen Felder verwenden. Kein eigenes Raster, keine individuellen Farben oder Symbole für Status und Bedienung. Lässt sich ein gewünschtes Verhalten nicht damit abbilden, nenne die Lücke im Lehrerhinweis statt eine scheinbar funktionierende Aktion anzukündigen.
 1. Grundfolge: Fokusfolie (Einstieg, "fokus") -> Methodenübersicht ("uebersicht", 2-4 Phasenkarten) -> je Phase eine Methodenfolie ("uebergang") und eine Aufgabenfolie ("phase") -> Organisationsfolien nur dort, wo ein Wechsel nötig ist (z. B. Partner finden) -> Ergebnisfolie am Ende.
 2. Fokusfolie: animierender Titel und der eigentliche Impuls (siehe Regel 14/15); nur ohne Impuls ein Satz mit Signalwort ("jetzt" / "als Nächstes"), keine Aufgabenbox, kein Timer, kein Sozialform-Symbol. Optional ein fotorealistisches Impulsbild (nie Comic).
 3. Phasenfolie trennt IMMER zwei Ebenen: "methodisch" = feststehende Arbeitsweise der Methode (gleich in jedem Fach, z. B. "Denke allein und leise nach."), "inhalt" = konkrete fachliche Aufgabe zum Beispielthema. Nie beides in einem Feld.

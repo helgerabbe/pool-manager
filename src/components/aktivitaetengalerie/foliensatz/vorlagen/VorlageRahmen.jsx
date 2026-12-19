@@ -1,7 +1,7 @@
 import React from 'react';
 import { Lock, ArrowRight, VolumeX, Volume1 } from 'lucide-react';
 import { FOLIE_B, FOLIE_H } from '@/lib/kiFoliensatz';
-import { CI_GRUND, CI_FOLIENTYPEN, CI_BUTTONS } from '@/lib/folienCI';
+import { CI_GRUND, CI_FOLIENTYPEN, CI_BUTTONS, CI_ABSTAND, CI_RASTER } from '@/lib/folienCI';
 import { CI_STANDARDFOLIEN } from '@/lib/folienCIStandard';
 import SozialSymbol from './SozialSymbol';
 import FolienTimer from './FolienTimer';
@@ -12,7 +12,7 @@ import { Funktionsfeld, GriffKontext, AnsichtKontext } from '../griffe/Griffe';
 import ElementInhalt from '@/components/foliendesigner/ElementInhalt';
 
 /** Fester Folienrahmen: Off-White, Folientyp-Ecke, Kopfleiste, Status oben rechts, Steuerung unten rechts. */
-export default function VorlageRahmen({ folie, kopf, klein, tablet, children }) {
+export default function VorlageRahmen({ folie, kopf, klein, tablet, children, vorschau = false }) {
   const griffe = React.useContext(GriffKontext);
   const ansicht = React.useContext(AnsichtKontext);
   const ebene = folie.ebene?.[ansicht] || [];
@@ -33,22 +33,25 @@ export default function VorlageRahmen({ folie, kopf, klein, tablet, children }) 
   return (
     <div ref={ref} className={`relative w-full overflow-hidden ring-1 ring-border ${tablet ? '' : 'aspect-video'} ${klein ? 'rounded-md' : 'rounded-xl shadow-lg'}`} style={tablet ? { height: hoehe * faktor } : undefined}>
       <div ref={innen} className="absolute left-0 top-0 origin-top-left font-inter" style={{ width: FOLIE_B, height: tablet ? undefined : FOLIE_H, minHeight: FOLIE_H, transform: `scale(${faktor})`, background: CI_GRUND.hintergrund, color: CI_GRUND.text }}>
-        {tablet && <NotizHeft gross />}
+        {tablet && !vorschau && <NotizHeft gross />}
         {tablet && hoehe > FOLIE_H + 2 && <div className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dashed border-[#9AA1AE]" style={{ top: FOLIE_H }}><span className="absolute right-4 top-1 text-sm text-[#6A7181]">Bildschirmende · darunter wird gescrollt</span></div>}
         {typ && <div className="absolute -right-32 -top-40 h-[480px] w-[480px] rounded-full" style={{ background: typ.farbe }} />}
-        <div className="absolute left-10 top-4 text-sm text-[#6A7181]">{kopf}</div>
+        <div className="absolute top-0 flex items-center gap-2 text-sm text-muted-foreground" style={{ left: CI_ABSTAND.folienrand, height: `${CI_RASTER.kopf.hoehe}%` }}>
+          <img src={CI_RASTER.logo.url} alt="" className="w-auto rounded-sm" style={{ height: `${CI_RASTER.logo.hoehe}%`, maxHeight: 25 }} />
+          {kopf}
+        </div>
         <div className={`absolute flex items-center ${tablet ? 'right-6 top-3 z-20 gap-2' : 'right-8 top-6 gap-3'}`}>
           {tablet && folie.schritte > 1 && <SchrittPunkte schritt={folie.schritt || 1} schritte={folie.schritte} />}
-          {tablet && folie.folientyp === 'aufgabe' && <TabletKopfAktionen folie={folie} />}
+          {tablet && !vorschau && folie.folientyp === 'aufgabe' && <TabletKopfAktionen folie={folie} />}
           {folie.leise && <span title="Bitte leise arbeiten" className={`flex items-center justify-center rounded-full bg-[#E3EFE6] text-[#24553A] ${tablet ? 'h-9 w-9' : 'h-12 w-12'}`}><VolumeX className={tablet ? 'h-5 w-5' : 'h-7 w-7'} /></span>}
           {folie.fluestern && <span title="Bitte mit Flüsterstimme sprechen" className={`flex items-center justify-center rounded-full bg-[#E3EFE6] text-[#24553A] ${tablet ? 'h-9 w-9' : 'h-12 w-12'}`}><Volume1 className={tablet ? 'h-5 w-5' : 'h-7 w-7'} /></span>}
           {folie.sozialform && <span className={tablet ? 'origin-right scale-75' : ''}><SozialSymbol form={folie.sozialform} /></span>}
           {/* Regiefolien (Runden, Zufall, Raum, Überblick) bringen ihre eigene Steuerung mit: kein zweiter Timer. */}
-          {!['runden', 'zufall', 'raum', 'ablauf'].includes(folie.vorlage) && (['aufgabe', 'reflexion'].includes(folie.folientyp) || (folie.folientyp === 'organisation' && folie.minuten > 0)) && <FolienTimer key={folie.id || folie.titel} start={folie.minuten || 5} nurAnzeige={tablet} />}
+          {(!vorschau || (!tablet && folie.minuten > 0)) && !['runden', 'zufall', 'raum', 'ablauf'].includes(folie.vorlage) && (['aufgabe', 'reflexion'].includes(folie.folientyp) || (folie.folientyp === 'organisation' && folie.minuten > 0)) && <FolienTimer key={folie.id || folie.titel} start={folie.minuten || 5} nurAnzeige={tablet} />}
         </div>
         {tablet
-          ? <div className={`relative flex flex-col gap-4 px-10 pb-5 pt-16 ${folie.kein_scroll ? 'overflow-hidden' : ''}`} style={folie.kein_scroll ? { height: FOLIE_H } : { minHeight: FOLIE_H }}><div className="flex flex-1 flex-col">{children}</div><Funktionsfeld f={folie} name="weiter" label="Weiter-Knopf" className="ml-auto w-fit"><Knopf knopf={knopf} /></Funktionsfeld></div>
-          : <><div className="absolute inset-x-10 bottom-24 top-16 flex flex-col">{children}</div><div className="absolute bottom-6 right-8"><Funktionsfeld f={folie} name="weiter" label="Weiter-Knopf"><Knopf knopf={knopf} /></Funktionsfeld></div></>}
+          ? <div className={`relative flex flex-col gap-4 pb-5 pt-16 ${folie.kein_scroll ? 'overflow-hidden' : ''}`} style={{ paddingInline: CI_ABSTAND.folienrand, ...(folie.kein_scroll ? { height: FOLIE_H } : { minHeight: FOLIE_H }) }}><div className="flex flex-1 flex-col">{children}</div>{!vorschau && <Funktionsfeld f={folie} name="weiter" label="Weiter-Knopf" className="ml-auto w-fit"><Knopf knopf={knopf} /></Funktionsfeld>}</div>
+          : <><div className="absolute bottom-24 top-16 flex flex-col" style={{ insetInline: CI_ABSTAND.folienrand }}>{children}</div>{!vorschau && <div className="absolute bottom-6 right-8"><Funktionsfeld f={folie} name="weiter" label="Weiter-Knopf"><Knopf knopf={knopf} /></Funktionsfeld></div>}</>}
         {/* Freie Ebene über der Vorlage (Etappe 7): eigene Texte, Bilder, Pfeile; im Folienfenster bearbeitbar. */}
         {griffe?.schicht
           ? <div className="pointer-events-none absolute inset-0 z-30">{griffe.schicht(faktor)}</div>

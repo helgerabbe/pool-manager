@@ -11,6 +11,8 @@ import { ORGANISATION_START } from '@/lib/folienOrganisation';
 import FolienKonzeptDialog from '@/components/foliendesigner/FolienKonzeptDialog';
 import LayoutKonzeptDialog from '@/components/foliendesigner/LayoutKonzeptDialog';
 import LehrerSteuerung from '@/components/foliendesigner/LehrerSteuerung';
+import PlacematVorlagenEditor from '@/components/foliendesigner/PlacematVorlagenEditor';
+import BlitzlichtRasterProbe from '@/components/foliendesigner/BlitzlichtRasterProbe';
 
 /** Folien-Designer: Übersicht der Bausteine, auf die der Grafikassistent zurückgreifen kann (noch ohne Funktion). */
 export default function FolienDesigner() {
@@ -18,27 +20,41 @@ export default function FolienDesigner() {
   const [elemente, setElemente] = React.useState(location.state?.elemente || []);
   const [gewaehlt, setGewaehlt] = React.useState(null);
   const [organisation, setOrganisation] = React.useState(ORGANISATION_START);
+  const [vorlagenmodus, setVorlagenmodus] = React.useState(!location.state?.elemente);
+  const [blitzlicht, setBlitzlicht] = React.useState(false);
   const gewaehltEl = elemente.find((e) => e.id === gewaehlt);
   const aktiv = FOLIEN_ELEMENT[gewaehltEl?.typ];
 
   return (
     <div className="flex h-full">
-      <ElementPalette />
+      {!vorlagenmodus && <ElementPalette />}
       <div className="flex flex-1 flex-col items-center gap-4 overflow-auto bg-muted/40 p-6">
         <div className="flex w-full max-w-5xl items-center justify-between">
           <div>
             <h1 className="font-display text-xl font-bold">Folien-Designer</h1>
             <p className="text-sm text-muted-foreground">
-              {aktiv ? `${aktiv.label}${aktiv.modus ? ' · später wählbar: Einzelmodus oder Gruppenmodus' : ''}` : 'Vorschau der Bausteine des Grafikassistenten, noch ohne hinterlegte Funktion.'}
+              {vorlagenmodus ? 'Inhalte bearbeiten und in Tafel- und Tabletansicht ausprobieren.' : aktiv?.label || 'Freie Gestaltung für Fachinhalte.'}
             </p>
           </div>
-          <div className="flex gap-2"><FolienKonzeptDialog /><LayoutKonzeptDialog /><OrganisationDialog o={organisation} setO={setOrganisation} />
-          <Button variant="outline" size="sm" disabled={!elemente.length} onClick={() => { setElemente([]); setGewaehlt(null); }}><Trash2 />Folie leeren</Button></div>
+          <div className="flex flex-wrap gap-2"><FolienKonzeptDialog /><LayoutKonzeptDialog />
+          {!vorlagenmodus && <><OrganisationDialog o={organisation} setO={setOrganisation} /><Button variant="outline" size="sm" disabled={!elemente.length} onClick={() => { setElemente([]); setGewaehlt(null); }}><Trash2 />Folie leeren</Button></>}</div>
         </div>
-        <LehrerSteuerung o={organisation} />
-        <FolienArbeitsflaeche elemente={elemente} setElemente={setElemente} gewaehlt={gewaehlt} setGewaehlt={setGewaehlt} />
+        <div className="flex w-full max-w-5xl gap-2" aria-label="Arbeitsmodus">
+          <Button size="sm" variant={vorlagenmodus ? 'default' : 'outline'} aria-pressed={vorlagenmodus} onClick={() => setVorlagenmodus(true)}>Vorlage bearbeiten</Button>
+          <Button size="sm" variant={!vorlagenmodus ? 'default' : 'outline'} aria-pressed={!vorlagenmodus} onClick={() => setVorlagenmodus(false)}>Freie Gestaltung</Button>
+        </div>
+        {vorlagenmodus ? <>
+          <div className="flex w-full max-w-5xl flex-wrap gap-2" aria-label="Muster wählen">
+            <Button size="sm" variant={blitzlicht ? 'ghost' : 'secondary'} aria-pressed={!blitzlicht} onClick={() => setBlitzlicht(false)}>Placemat digital</Button>
+            <Button size="sm" variant={blitzlicht ? 'secondary' : 'ghost'} aria-pressed={blitzlicht} onClick={() => setBlitzlicht(true)}>Blitzlicht · Gegenprobe</Button>
+          </div>
+          {blitzlicht ? <BlitzlichtRasterProbe /> : <PlacematVorlagenEditor />}
+        </> : <>
+          <LehrerSteuerung o={organisation} />
+          <FolienArbeitsflaeche elemente={elemente} setElemente={setElemente} gewaehlt={gewaehlt} setGewaehlt={setGewaehlt} />
+        </>}
       </div>
-      {gewaehltEl && <ElementEinstellungen el={gewaehltEl} setze={(p) => setElemente(elemente.map((e) => (e.id === gewaehlt ? { ...e, ...p } : e)))} />}
+      {!vorlagenmodus && gewaehltEl && <ElementEinstellungen el={gewaehltEl} setze={(p) => setElemente(elemente.map((e) => (e.id === gewaehlt ? { ...e, ...p } : e)))} />}
     </div>
   );
 }

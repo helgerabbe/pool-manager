@@ -82,7 +82,7 @@ export default function VorlagenInhalt({ f, passiv }) {
   );
   if (f.vorlage === 'sicherung') return (
     <div className="flex flex-1 flex-col gap-5 pr-48"><Titel f={f} />
-      <Box art="merksatz"><ul className="space-y-2 text-[22px]">{(f.punkte || []).slice(0, 4).map((p, i) => <li key={i} className="line-clamp-1">• {p}</li>)}</ul></Box>
+      <Box art="merksatz"><ul className="space-y-2 text-[22px]">{(f.punkte || []).slice(0, 4).map((p, i) => <li key={i} className={f.punkte.length === 1 ? 'whitespace-pre-wrap break-words' : 'line-clamp-1'}>• {p}</li>)}</ul></Box>
     </div>
   );
   if (f.inhalt) return (

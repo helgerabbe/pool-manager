@@ -21,7 +21,7 @@ export default function LehrerSteuerung({ o }) {
 
   return (
     <div className="flex w-full max-w-5xl flex-wrap items-center gap-4 rounded-xl border border-border bg-card px-4 py-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lehrer-Steuerung</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lehrer-Steuerung · Simulation</p>
       <div className="flex items-center gap-2">
         <Button size="sm" variant={frei ? 'default' : 'outline'} onClick={() => setFrei(!frei)}>{frei ? <Unlock /> : <Lock />}{frei ? 'Phase freigegeben' : 'Phase freigeben'}</Button>
         {o.freigabe !== 'lehrkraft' && <span className="text-xs text-muted-foreground">sonst: {freigabeText}</span>}

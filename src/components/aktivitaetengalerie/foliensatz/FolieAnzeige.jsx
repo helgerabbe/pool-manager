@@ -16,13 +16,13 @@ const SKIZZE = ['positionierung', 'abstimmung', 'sammlung', 'sammlung_procontra'
 const SKIZZE_GERAET = ['kartenabfrage'];
 
 /** Zeigt eine Folie: neue Folien über feste Vorlagen, ältere Folien über die freien Elemente. */
-export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf }) {
+export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf, arbeitsflaeche, vorschau }) {
   // Freie Folie: das Schülergerät kann genau die Tafel zeigen (Folienfenster „wie die Tafel“).
   if (!folie.vorlage) return <FolieVorschau elemente={ansicht === 'schueler' && folie.schueler_wie_tafel ? folie.lehrer : folie[ansicht]} folientyp={folie.folientyp} klein={klein} />;
   // AnsichtKontext: Griffe der Vorlage wissen, ob Tafel oder Schülergerät (Lage je Ansicht).
   return (
     <AnsichtKontext.Provider value={ansicht}>
-    <VorlageRahmen folie={folie} klein={klein} tablet={ansicht === 'schueler' && folie.vorlage !== 'standard'} kopf={[kopf?.einheit || 'Fach', kopf?.thema || 'Thema der Einheit'].filter(Boolean).join(' · ')}>
+    <VorlageRahmen folie={folie} klein={klein} vorschau={vorschau} tablet={ansicht === 'schueler' && folie.vorlage !== 'standard'} kopf={[kopf?.einheit ?? 'Fach', kopf?.thema ?? 'Thema der Einheit'].filter(Boolean).join(' · ')}>
       {folie.vorlage === 'standard' && folie.standard === 'partner' && ansicht === 'lehrer'
         ? <PartnerTafel folie={folie} />
         : folie.vorlage === 'standard' && folie.standard === 'ankuendigung'
@@ -30,7 +30,8 @@ export default function FolieAnzeige({ folie, ansicht = 'lehrer', klein, kopf })
         ? <VorlagenInhalt f={{ ...ANKUENDIGUNG_BEISPIEL, ...folie, vorlage: 'fokus', titel: folie.titel ?? '', satz: folie.satz ?? folie.text ?? '', bild: folie.bild ?? null }} />
         : folie.vorlage === 'standard'
         ? <div className={`flex flex-1 items-center justify-center ${SKIZZE.includes(folie.standard) || (ansicht === 'schueler' && SKIZZE_GERAET.includes(folie.standard)) ? 'mx-auto w-[55%] origin-center scale-[1.8]' : 'w-full'}`}><CiStandardBild art={folie.standard} ansicht={ansicht} folie={folie} kopf={kopf} /></div>
-        : ansicht === 'schueler' ? <TabletInhalt f={folie} /> : <VorlagenInhalt f={folie} />}
+        : ansicht === 'schueler' ? <TabletInhalt f={folie} arbeitsflaeche={arbeitsflaeche} /> : <VorlagenInhalt f={folie} />}
+      {ansicht === 'lehrer' && arbeitsflaeche}
     </VorlageRahmen>
     </AnsichtKontext.Provider>
   );

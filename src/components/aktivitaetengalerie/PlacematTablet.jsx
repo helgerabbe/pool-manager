@@ -18,7 +18,7 @@ export default function PlacematTablet({ schritt, idee, setIdee, mitte, setMitte
           {BEISPIELE.map((text, i) => <p key={text} className="rounded-lg border bg-card p-3 text-sm"><strong>Außenfeld {i + 2}:</strong> {text}</p>)}
           <label className="space-y-2 rounded-lg border border-primary/30 bg-card p-3 text-sm font-medium sm:col-span-2">
             <span>Gemeinsames Mittelfeld · nur die Schreibperson bearbeitet es</span>
-            <Textarea value={mitte} onChange={(e) => setMitte(e.target.value)} placeholder="Wir schlagen … vor, weil …" />
+            <Textarea maxLength={160} value={mitte} onChange={(e) => setMitte(e.target.value)} placeholder="Wir schlagen … vor, weil …" />
           </label>
         </div>
       ) : (

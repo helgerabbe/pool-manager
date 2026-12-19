@@ -47,7 +47,8 @@ export const FOLIEN_KONZEPT = [
     ['Frei', 'Ziel und Wirkung sind beschrieben, die Umsetzung entscheidet der Grafikassistent.'],
   ] },
   { titel: 'Grundsatz für die Gestaltung', punkte: [
-    ['Funktion statt Layout', 'Die Bauanleitung nennt nur, welche Elemente es braucht und was sie leisten müssen. Anordnung, Größe und Farbe wählt der Grafikassistent.'],
-    ['Ausnahme', 'Größe oder Farbe werden nur vorgegeben, wenn die Funktion davon abhängt (z. B. Timer aus der ganzen Klasse lesbar).'],
+    ['Inhalt statt Sonderlayout', 'Die Bauanleitung beschreibt Inhalt und Funktion. Der Grafikassistent wählt eine vorhandene Vorlage und füllt ihre Felder. Raster, Typografie, Farben, Symbole und Bedienung kommen aus dem gemeinsamen Folienrahmen. Fehlt ein passender Baustein, wird die Lücke benannt.'],
+    ['Feste Bedeutung', 'Fertig meldet den Arbeitsstand. Weiter wechselt den Schritt. Hilfe sendet eine Anfrage. Prüfen kontrolliert eine Lösung. Farbe unterstützt die Bedeutung, ersetzt aber weder Symbol noch Text.'],
+    ['Drei getrennte Entscheidungen', 'Wer darf weiter? Wer darf einen Beitrag sehen? Wer darf ihn ändern? Die Stunde gibt Standards vor; einzelne Arbeitsphasen können abweichen. Vorschauen simulieren nur, was noch nicht im Live-Unterricht angebunden ist.'],
   ] },
 ];
