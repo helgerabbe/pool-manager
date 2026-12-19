@@ -7,6 +7,8 @@ import { melden } from '@/lib/liveRaum';
 import LiveCodeEingabe from '@/components/praesentation/LiveCodeEingabe';
 import NotizHeft from '@/components/aktivitaetengalerie/foliensatz/vorlagen/NotizHeft';
 import FolieAnzeige from '@/components/aktivitaetengalerie/foliensatz/FolieAnzeige';
+import usePlacematLive from '@/hooks/usePlacematLive';
+import PlacematLiveTablet from '@/components/praesentation/PlacematLiveTablet';
 
 /** Schülergerät im Präsentationsmodus: Code eingeben, dann folgt das Tablet der Tafel. */
 export default function LiveMitmachen() {
@@ -14,9 +16,15 @@ export default function LiveMitmachen() {
   const [raumId, setRaumId] = React.useState(sessionStorage.getItem('live_raum') || '');
   const raum = useLiveRaum(raumId);
   const [gesendet, setGesendet] = React.useState({});
+  const [code, setCode] = React.useState(sessionStorage.getItem('live_raum_code') || '');
+  const hatPlacemat = raum?.id === raumId && raum?.aktiv && raum.schritte.some((s) => s.folie?.placemat);
+  const placemat = usePlacematLive(hatPlacemat ? raumId : null, 'schueler', code, raum?.aktueller_schritt);
 
-  const beitreten = (r) => { sessionStorage.setItem('live_raum', r.id); setRaumId(r.id); melden(r, 'beitritt', user?.full_name); };
-  const verlassen = () => { sessionStorage.removeItem('live_raum'); setRaumId(''); };
+  const beitreten = (r) => {
+    sessionStorage.setItem('live_raum', r.id); sessionStorage.setItem('live_raum_code', r.code);
+    setRaumId(r.id); setCode(r.code); setGesendet({}); melden(r, 'beitritt', user?.full_name);
+  };
+  const verlassen = () => { sessionStorage.removeItem('live_raum'); sessionStorage.removeItem('live_raum_code'); setRaumId(''); setCode(''); };
 
   if (!raumId || raum === null || raum?.aktiv === false) {
     return <div className="h-full overflow-y-auto">{raum?.aktiv === false && <p className="text-center text-sm text-muted-foreground mt-6">Die Stunde ist beendet.</p>}<LiveCodeEingabe onGefunden={beitreten} /></div>;
@@ -25,6 +33,7 @@ export default function LiveMitmachen() {
 
   const nr = raum.aktueller_schritt;
   const schritt = raum.schritte[nr];
+  const istPlacemat = !!schritt?.folie?.placemat;
   const senden = async (art) => { await melden(raum, art, user?.full_name); setGesendet((g) => ({ ...g, [`${art}${nr}`]: true })); };
 
   return (
@@ -33,9 +42,12 @@ export default function LiveMitmachen() {
         <span className="font-medium text-foreground truncate">{raum.titel}</span>
         <button type="button" onClick={verlassen} className="ml-auto hover:underline">Verlassen</button>
       </div>
-      <div className="relative flex-1 flex flex-col items-center justify-center p-6 text-center gap-4">
-        {nr >= 0 && <NotizHeft gross />}
-        {nr < 0 ? <p className="text-lg">Du bist dabei. Gleich geht es los …</p> : schritt.folie && (schritt.folie.vorlage || schritt.folie.schueler?.length) ? (
+      <div className={`relative min-h-0 flex-1 flex flex-col items-center p-6 text-center gap-4 ${istPlacemat ? 'overflow-y-auto' : 'justify-center'}`}>
+        {nr >= 0 && !istPlacemat && <NotizHeft gross />}
+        {istPlacemat ? <div className="w-full max-w-4xl shrink-0">
+          {code ? <FolieAnzeige folie={schritt.folie} ansicht="schueler" kopf={schritt.kopf} vorschau arbeitsflaeche={<PlacematLiveTablet key={`${raumId}-${nr}`} live={placemat} nr={nr} />} />
+            : <Button onClick={verlassen}>Mit Raum-Code erneut beitreten</Button>}
+        </div> : nr < 0 ? <p className="text-lg">Du bist dabei. Gleich geht es los …</p> : schritt.folie && (schritt.folie.vorlage || schritt.folie.schueler?.length) ? (
           <div className="w-full max-w-4xl"><FolieAnzeige folie={schritt.folie} ansicht="schueler" kopf={schritt.kopf} /></div>
         ) : (
           <>

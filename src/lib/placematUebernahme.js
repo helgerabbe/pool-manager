@@ -19,7 +19,7 @@ export async function placematUebernehmen(id, email, vorlagen) {
   const baustein = neuerBaustein('methode', {
     phase_id: phase.id, titel: 'Placemat digital', methode: 'Placemat', geraet: 'geraet', kategorie: 'arbeiten', zustand: 'fertig',
     minuten: folien.reduce((summe, folie) => summe + folie.minuten, 0), folien,
-    beschreibung: 'Einzelarbeit, Teamentscheidung und Plenum. Notizen und Teamvorschläge außerhalb der App festhalten; die Folien zeigen die Aufträge.',
+    beschreibung: 'Einzelarbeit, Teamentscheidung und Plenum. Im Live-Raum Teams auf der ersten Folie bilden und ausgewählte Teamvorschläge im Plenum für die Tafel freigeben.',
   });
   const stundenbau = normalisieren({ ...bk, phasenfolge: [...(leer ? [] : bk.phasenfolge), phase], bausteine: [...bk.bausteine, baustein] });
   await base44.entities.Unterrichtsstunde.update(stunde.id, { stundenbau });
